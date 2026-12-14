@@ -9,10 +9,12 @@ from ..infrastructure.model_card import inspect_snapshot
 
 def describe_model() -> dict:
     """只读检查已缓存的锁定模型，不运行推理。"""
-    from huggingface_hub import snapshot_download
+    from huggingface_hub import hf_hub_download
 
     cfg = dict(model_config)
     root = Path(
-        snapshot_download(cfg["repo"], revision=cfg["revision"], local_files_only=True)
-    )
+        hf_hub_download(
+            cfg["repo"], "config.json", revision=cfg["revision"], local_files_only=True
+        )
+    ).parent
     return {"model": cfg, **inspect_snapshot(root)}
