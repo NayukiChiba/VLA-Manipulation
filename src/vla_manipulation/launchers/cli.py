@@ -20,6 +20,7 @@ def main() -> None:
             describe_model,
             export_model,
             prepare_data,
+            reproduce,
             run,
             serve,
             smoke,
@@ -29,7 +30,9 @@ def main() -> None:
             verify,
         )
 
-        if args.command == "track":
+        if args.command == "reproduce":
+            result = reproduce(args.through, args.plan)
+        elif args.command == "track":
             result = track(args.kind, Path(args.source), args.online)
         elif args.command == "verify-model":
             result = smoke(Path(args.directory), args.group)

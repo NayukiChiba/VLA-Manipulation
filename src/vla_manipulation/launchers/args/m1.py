@@ -67,4 +67,11 @@ def parser() -> ArgumentParser:
     )
     tracking.add_argument("source")
     tracking.add_argument("--online", action="store_true", help="上传至独立项目")
+    flow = subs.add_parser("reproduce", help="顺序执行并复核冻结实验")
+    flow.add_argument(
+        "--through",
+        choices=["benchmark", "training", "curve", "pilot", "controlled"],
+        default="controlled",
+    )
+    flow.add_argument("--plan", action="store_true", help="只核对版本和实验预算")
     return cli
