@@ -21,12 +21,21 @@ def main() -> None:
             export_model,
             prepare_data,
             run,
+            serve,
             study,
             train,
             verify,
         )
 
-        if args.command == "export-model":
+        if args.command == "serve":
+            import sys
+            from contextlib import redirect_stdout
+
+            sink = sys.stdout
+            with redirect_stdout(sys.stderr):
+                serve(Path(args.directory), args.group, sys.stdin, sink)
+            return
+        elif args.command == "export-model":
             result = export_model(args.act_run, Path(args.directory))
         elif args.command == "describe-model":
             result = describe_model()
