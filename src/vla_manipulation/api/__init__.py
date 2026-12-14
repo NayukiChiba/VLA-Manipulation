@@ -3,6 +3,7 @@
 from ._wiring import run, verify
 from .audit import audit
 from .colab import archive
+from .data import prepare_data
 from .study import study
 
-__all__ = ["audit", "archive", "study", "run", "verify"]
+__all__ = ["audit", "prepare_data", "archive", "study", "run", "verify"]
