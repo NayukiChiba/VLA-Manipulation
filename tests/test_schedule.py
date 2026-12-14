@@ -31,3 +31,11 @@ def test_gripper_ignores_jitter_and_discarded_suffix():
     second = schedule([_a()] * 10, first["last_sign"], schedule_config)
     assert second["event"] == 1 and second["steps"] == 3
     assert schedule([_a()] * 10, 0, schedule_config)["reason"] == "fixed"
+
+
+def test_schedule_only_accepts_dev(tmp_path):
+    from src.vla_manipulation.api import check_schedule
+
+    (tmp_path / "plan.json").write_bytes(b"{}")
+    with pytest.raises(ValueError, match="开发"):
+        check_schedule(tmp_path)
