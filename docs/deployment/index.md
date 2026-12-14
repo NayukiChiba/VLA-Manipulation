@@ -1,6 +1,6 @@
 # 环境与验收
 
-**当前为部署计划，尚未在 GPU 上验证。** 文档编辑和 TeX 编译可在本机完成。[LeRobot 的 LIBERO 集成](https://huggingface.co/docs/lerobot/libero)要求 Linux。仿真优先使用 [Colab](./colab.md)，备选[本地 Linux GPU](./local-gpu.md)。
+**完整评测待 GPU 验证。** Mac 用于单元测试与文档编辑。按 [LeRobot 的 LIBERO 集成说明](https://huggingface.co/docs/lerobot/libero)准备 Linux 环境。仿真优先使用 [Colab](./colab.md)，备选[本地 Linux GPU](./local-gpu.md)。
 
 ## 第一次运行前
 
@@ -10,6 +10,6 @@
 | NVIDIA 与 PyTorch | GPU 型号、显存、驱动、CUDA 可用性与峰值显存 |
 | MuJoCo 与 EGL | 无窗口渲染的两路非空图像，检查方向和颜色 |
 | 模型与处理器 | 下载修订号、加载日志、动作维度和控制模式 |
-| 存储与记录 | 原始 CSV、回放、配置快照能跨会话读取，日志无令牌 |
+| 存储与记录 | 逐步 JSONL、回放、配置快照能跨会话读取，日志无令牌 |
 
 先以单环境、单任务、单回合验证，再依据耗时与显存决定并发。未接入 SwanLab 时也须保留本地原始记录。通过标准见 [M1](../course/plan/m1-environment.md)。
