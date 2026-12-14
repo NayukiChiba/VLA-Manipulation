@@ -1,11 +1,11 @@
-"""注册 M1 的独立子命令。"""
+"""注册评测、训练与验证子命令。"""
 
 from argparse import ArgumentParser
 
 
 def parser() -> ArgumentParser:
-    """返回首帧预检和单回合评测的命令行解析器。"""
-    cli = ArgumentParser(description="SmolVLA × LIBERO 单回合验证")
+    """返回项目统一命令行解析器。"""
+    cli = ArgumentParser(description="SmolVLA × LIBERO 训练与评测")
     subs = cli.add_subparsers(dest="command", required=True)
     for name, help_text in [
         ("setup", "检查设备、渲染和双视角首帧"),
@@ -47,4 +47,5 @@ def parser() -> ArgumentParser:
     ablate.add_argument(
         "--curve", action="store_true", help="生成检查点开发成功率曲线的数据"
     )
+    subs.add_parser("describe-model", help="从本地缓存核验基座权重和处理器")
     return cli

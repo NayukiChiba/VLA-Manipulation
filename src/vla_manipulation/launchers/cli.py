@@ -17,6 +17,7 @@ def main() -> None:
             audit,
             check_language,
             check_schedule,
+            describe_model,
             prepare_data,
             run,
             study,
@@ -24,7 +25,9 @@ def main() -> None:
             verify,
         )
 
-        if args.command == "ablate":
+        if args.command == "describe-model":
+            result = describe_model()
+        elif args.command == "ablate":
             result = ablate(
                 args.act_run, args.development, args.limit, args.plan, args.curve
             )
