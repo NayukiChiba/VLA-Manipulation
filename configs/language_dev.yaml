@@ -1,0 +1,35 @@
+# 开发样本只用于句向量阈值与拒绝规则检查。
+positive:
+  libero_spatial:
+    - Take the black bowl between the plate and the ramekin and put it on the plate.
+    - Move the black bowl between the dish and the ramekin onto the dish.
+    - Please place the black bowl between the ramekin and the plate on the plate.
+  libero_object:
+    - Move the alphabet soup into the basket.
+    - Take the alphabet soup can and put it in the basket.
+    - Place the can of alphabet soup inside the basket.
+  libero_goal:
+    - Pull open the center drawer of the cabinet.
+    - Open the cabinet's middle drawer.
+    - Please open the middle cabinet drawer.
+  libero_10:
+    - Place the tomato sauce and the alphabet soup in the basket.
+    - Transfer both the alphabet soup and the tomato sauce into the basket.
+    - Please put the can of alphabet soup and the can of tomato sauce inside the basket.
+negative:
+  - Do not open the middle drawer of the cabinet.
+  - Close the middle drawer of the cabinet.
+  - Open the top drawer of the cabinet.
+  - Open two drawers in the cabinet.
+  - Move the basket into the alphabet soup.
+  - Take the alphabet soup out of the basket.
+  - Place the alphabet soup in the red basket.
+  - Move the tomato soup into the basket.
+  - Put the tomato sauce, alphabet soup and milk in the basket.
+  - Place two cans of alphabet soup in the basket.
+  - Place the white bowl between the plate and the ramekin on the plate.
+  - Move the black bowl left of the ramekin onto the plate.
+  - Place it in the basket.
+  - Put both the alphabet soup and the tomato sauce beside the basket.
+  - Open the middle drawer of the cabinet and then close it.
+  - Never move the black bowl between the dish and the ramekin onto the dish.
