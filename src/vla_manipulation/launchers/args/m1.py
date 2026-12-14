@@ -22,4 +22,8 @@ def parser() -> ArgumentParser:
     batch.add_argument("--development", action="store_true", help="仅执行开发样本")
     batch.add_argument("--limit", type=int, help="本次新增回合上限")
     batch.add_argument("--plan", action="store_true", help="只打印清单")
+    copy = subs.add_parser("archive", help="在 Colab 与 Drive 项目目录间复核 M1 证据")
+    copy.add_argument("first")
+    copy.add_argument("second")
+    copy.add_argument("--restore", action="store_true", help="从 Drive 恢复")
     return cli
