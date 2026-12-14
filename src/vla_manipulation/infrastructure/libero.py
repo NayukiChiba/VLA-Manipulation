@@ -105,13 +105,17 @@ def _light(env, raw, scale: float) -> dict:
     for component in ("ambient", "diffuse", "specular"):
         getattr(model, f"light_{component}")[:] *= scale
         getattr(model.vis.headlight, component)[:] *= scale
-    refreshed = env._env.env._get_observations(force_update=True)
-    raw = env._format_raw_obs(refreshed)
+    # 直接读取相机，不对腕部以外的传感器额外调用 update 或改变其采样时钟。
+    sensors = env._env.env._observables
+    pixels = {
+        env.camera_name_mapping[k]: sensors[k]._sensor({}) for k in env.camera_name
+    }
+    raw = {**raw, "pixels": pixels}
     after = _observation(raw)
     if physics != _physical_state(env) or not np.array_equal(
         before["observation.state"], after["observation.state"]
     ):
-        raise RuntimeError("光照变更意外改变了物理状态")
+        raise RuntimeError("光照切换前后仿真或本体状态不同")
     if any(np.array_equal(before[k], after[k]) for k in CAMERAS):
         raise RuntimeError("双视角未同时呈现光照变化")
     return raw
