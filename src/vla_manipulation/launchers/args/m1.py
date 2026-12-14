@@ -15,9 +15,23 @@ def parser() -> ArgumentParser:
         sub.add_argument(
             "--device", choices=["cuda", "cpu"], help="覆盖模型配置中的设备"
         )
-    verify = subs.add_parser("verify", help="比对两个独立回合的记录和视频摘要")
-    verify.add_argument("first")
-    verify.add_argument("second")
+    verify = subs.add_parser(
+        "verify", help="无参数复算公开实验，给两个编号则比对独立回合"
+    )
+    verify.add_argument("first", nargs="?")
+    verify.add_argument("second", nargs="?")
+    download = subs.add_parser("download", help="核验并安装匿名复核附件")
+    download.add_argument("--file")
+    play = subs.add_parser("play", help="播放已核验的仿真回放")
+    play.add_argument(
+        "--video",
+        choices=["baseline_failure", "improved_success", "long_horizon"],
+        default="improved_success",
+    )
+    freeze = subs.add_parser("freeze", help="从完整结果创建匿名复核附件")
+    freeze.add_argument("study")
+    freeze.add_argument("model")
+    freeze.add_argument("sources")
     batch = subs.add_parser("study", help="按冻结清单评测，按样本校验续跑")
     batch.add_argument("--development", action="store_true", help="仅执行开发样本")
     batch.add_argument("--limit", type=int, help="本次新增回合上限")

@@ -1,4 +1,4 @@
-"""公开 M1 环境检查和单回合评测入口。"""
+"""公开训练、推理、统计与复核入口。"""
 
 from ._wiring import run, verify
 from .audit import audit
@@ -11,6 +11,7 @@ from .language import check_language
 from .media import media
 from .model import describe_model
 from .reproduction import reproduce
+from .review import download_release, freeze, play, review
 from .schedule import check_schedule
 from .service import serve
 from .smoke import smoke
@@ -19,6 +20,10 @@ from .tracking import track
 from .training import train
 
 __all__ = [
+    "download_release",
+    "freeze",
+    "play",
+    "review",
     "figures",
     "media",
     "reproduce",

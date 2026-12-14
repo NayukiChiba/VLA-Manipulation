@@ -18,11 +18,15 @@ def main() -> None:
             check_language,
             check_schedule,
             describe_model,
+            download_release,
             export_model,
             figures,
+            freeze,
             media,
+            play,
             prepare_data,
             reproduce,
+            review,
             run,
             serve,
             smoke,
@@ -32,7 +36,13 @@ def main() -> None:
             verify,
         )
 
-        if args.command == "figures":
+        if args.command == "download":
+            result = download_release(Path(args.file) if args.file else None)
+        elif args.command == "play":
+            result = play(args.video)
+        elif args.command == "freeze":
+            result = freeze(args.study, Path(args.model), Path(args.sources))
+        elif args.command == "figures":
             result = figures(Path(args.root), args.study)
         elif args.command == "media":
             result = media(Path(args.directory), args.development)
@@ -73,7 +83,9 @@ def main() -> None:
         elif args.command == "audit":
             result = audit(Path(args.directory), args.progress)
         elif args.command == "verify":
-            result = verify(args.first, args.second)
+            if args.first is not None and args.second is None:
+                raise ValueError("请提供两个编号或不提供编号")
+            result = review() if args.first is None else verify(args.first, args.second)
         else:
             result = run(args.command, args.device)
         print(json.dumps(result, ensure_ascii=False, indent=2))
