@@ -31,6 +31,7 @@ export default defineConfig({
         { text: '环境部署', items: [
           { text: '环境与验收', link: '/deployment/' },
           { text: 'Google Colab', link: '/deployment/colab' },
+          { text: 'SwanLab 实验记录', link: '/deployment/tracking' },
           { text: '本地 Linux GPU', link: '/deployment/local-gpu' }
         ] }
       ],
