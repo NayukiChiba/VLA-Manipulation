@@ -26,3 +26,20 @@ def test_round_trip(tmp_path):
     archive.write_bytes(b"bad")
     with pytest.raises(ValueError, match="SHA-256"):
         install(archive, target)
+
+
+def test_verify_dispatch(monkeypatch, capsys):
+    from src.vla_manipulation import api
+    from src.vla_manipulation.launchers.cli import main
+
+    monkeypatch.setattr(api, "review", lambda: {"files": 7})
+    monkeypatch.setattr("sys.argv", ["main.py", "verify"])
+    main()
+    assert "files" in capsys.readouterr().out
+    monkeypatch.setattr("sys.argv", ["main.py", "verify", "first"])
+    with pytest.raises(SystemExit):
+        main()
+    monkeypatch.setattr(api, "verify", lambda a, b: {"case": a + b})
+    monkeypatch.setattr("sys.argv", ["main.py", "verify", "first", "second"])
+    main()
+    assert "firstsecond" in capsys.readouterr().out
