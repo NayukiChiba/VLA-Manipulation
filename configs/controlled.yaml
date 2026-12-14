@@ -1,0 +1,26 @@
+lighting_scale: 0.55
+paraphrases:
+  libero_spatial:
+    - Set the black bowl between the dish and the ramekin on the plate.
+    - When ready, move the black bowl between the ramekin and the dish onto the plate.
+    - Lift the black bowl between the plate and the ramekin and set it on the dish.
+    - Find the black bowl that lies between the plate and the ramekin, then put that bowl on the plate.
+    - Onto the plate, move the black bowl that sits between it and the ramekin.
+  libero_object:
+    - Transfer the can of alphabet soup into the basket.
+    - Kindly put the tin of alphabet soup inside the basket.
+    - For this task, move the alphabet soup can inside the basket.
+    - Grasp the alphabet soup and place it into the basket.
+    - The basket is where the alphabet soup should go. Please put it there.
+  libero_goal:
+    - Slide open the middle drawer of the cabinet.
+    - Please pull open the cabinet's center drawer.
+    - When ready, open the centre cabinet drawer.
+    - Pull out the drawer in the middle of the cabinet.
+    - On the cabinet, find the drawer between the top and bottom drawers and open it.
+  libero_10:
+    - Put both the tomato sauce and the alphabet soup into the basket.
+    - Move the can of tomato sauce and the can of alphabet soup inside the basket.
+    - For this task, place both the alphabet soup and the tomato sauce in the basket.
+    - Fill the basket with the alphabet soup and the tomato sauce.
+    - Take the two cans, alphabet soup and tomato sauce, and put them together in the basket.

@@ -11,7 +11,9 @@ training_config = load_config("training", paths)
 language_config = load_config("language", paths)
 language_dev_config = load_config("language_dev", paths)
 schedule_config = load_config("schedule", paths)
+controlled_config = load_config("controlled", paths)
 __all__ = [
+    "controlled_config",
     "schedule_config",
     "language_config",
     "language_dev_config",
