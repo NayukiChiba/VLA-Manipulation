@@ -1,0 +1,17 @@
+seed: 42
+batch_size: 16
+steps: 8000
+save_every: 1000
+validate_every: 2000
+validation_samples: 512
+lr: 0.0001
+backbone_lr: 0.00001
+weight_decay: 0.0001
+clip_norm: 1.0
+kl_weight: 10.0
+chunk_size: 50
+n_action_steps: 10
+dataset_sha256: aea898da314617bd4eb1551bfc54809db00eb8a3480499d02b589ef29b5fa212
+vision_weights: ResNet18_Weights.IMAGENET1K_V1
+image_mean: [0.485, 0.456, 0.406]
+image_std: [0.229, 0.224, 0.225]

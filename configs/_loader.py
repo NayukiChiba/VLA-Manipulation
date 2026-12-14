@@ -54,7 +54,7 @@ def load_config(module: str, paths: Paths) -> MappingProxyType:
         if not experiment.isidentifier():
             raise ValueError("VLA_EXPERIMENT 必须是实验文件名，不含路径或扩展名")
         sections = _read(paths.config_dir / "experiments" / f"{experiment}.yaml")
-        if sections.keys() - {"model", "evaluation", "study", "dataset"}:
+        if sections.keys() - {"model", "evaluation", "study", "dataset", "training"}:
             raise ValueError("实验文件包含未知模块")
         overrides = sections.get(module, {})
         if not isinstance(overrides, dict) or overrides.keys() - data.keys():
