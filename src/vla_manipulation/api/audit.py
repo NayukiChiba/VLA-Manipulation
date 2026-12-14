@@ -80,6 +80,11 @@ def audit(directory: Path, progress: bool = False) -> dict:
         directory: 已下载或挂载的基准、开发或受控实验目录。
         progress: 只给出完成数量，允许有未执行样本。
     """
+    return read_study(directory, progress)[0]
+
+
+def read_study(directory: Path, progress: bool = False) -> tuple[dict, list]:
+    """一次只读核验，同时提供与汇总严格对应的回合行。"""
     plan = (directory / "plan.json").read_bytes()
     digest = sha256(plan).hexdigest()
     data = json.loads(plan)
@@ -139,11 +144,11 @@ def audit(directory: Path, progress: bool = False) -> dict:
             len(b) == len(CONDITIONS) * len(GROUPS) for b in pairs.values()
         )
     if progress:
-        return status
+        return status, rows
     if len(rows) != len(cases):
         raise ValueError(f"仅验证 {len(rows)}/{len(cases)} 条，不能导出总体统计")
     if prefix == "controlled":
-        return {**status, "metrics": compare(pairs, study_config["seeds"])}
+        return {**status, "metrics": compare(pairs, study_config["seeds"])}, rows
     if paired:
         return {
             **status,
@@ -163,5 +168,5 @@ def audit(directory: Path, progress: bool = False) -> dict:
                     ]
                 )
             },
-        }
-    return {**status, "metrics": summarize(rows, study_config["seeds"])}
+        }, rows
+    return {**status, "metrics": summarize(rows, study_config["seeds"])}, rows
