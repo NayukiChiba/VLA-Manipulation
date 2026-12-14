@@ -1,0 +1,88 @@
+"""在临时磁盘分开检出实验提交，串行复用同一 Python 环境。"""
+
+import os
+import re
+import subprocess
+import sys
+from contextlib import contextmanager
+from pathlib import Path
+
+
+@contextmanager
+def exclusive(file: Path):
+    """仅允许本机一个复跑进程，进程异常退出后系统自动解锁。"""
+    import fcntl
+
+    with file.open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError("已有复跑进程占用该设备") from exc
+        yield
+
+
+def checkout(repo: Path, version: str, work: Path) -> Path:
+    """创建或验证受管工作区，绝不重置现有分支或覆盖改动。
+
+    Args:
+        repo: 已获取三份提交的主仓库。
+        version: 精确提交编号。
+        work: 仓库内被忽略的运行目录。
+    """
+    if not re.fullmatch("[0-9a-f]{40}", version):
+        raise ValueError("需要完整提交编号")
+    folder = work / version
+    if folder.resolve() != folder or not folder.is_relative_to(repo / "outputs"):
+        raise ValueError("检出必须位于仓库输出目录")
+    work.mkdir(parents=True, exist_ok=True)
+
+    def git(root, *args):
+        p = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+        if p.returncode:
+            raise RuntimeError(f"无法检出或核对 {version}，请先获取锁定提交")
+        return p.stdout.strip()
+
+    if not folder.exists():
+        git(repo, "worktree", "add", "--detach", str(folder), version)
+    if (
+        git(folder, "rev-parse", "--show-toplevel") != str(folder)
+        or git(folder, "rev-parse", "HEAD") != version
+        or git(folder, "status", "--porcelain")
+        or (folder / ".env").exists()
+    ):
+        raise ValueError(f"实验检出有修改或版本不符 {version}")
+    return folder
+
+
+def execute_cli(folder: Path, *args: str) -> list[str]:
+    """在隔离的解释器进程中执行命令并按顺序收集清单名称。"""
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(("VLA_", "SWANLAB_", "WHU_"))
+    }
+    env.update(
+        PYTHONUNBUFFERED="1",
+        OMP_NUM_THREADS="1",
+        OPENBLAS_NUM_THREADS="1",
+        MUJOCO_GL="egl",
+        MPLBACKEND="Agg",
+        TOKENIZERS_PARALLELISM="false",
+    )
+    names = []
+    print(">>>", folder.name, *args, flush=True)
+    with subprocess.Popen(
+        [sys.executable, "main.py", *args],
+        env=env,
+        cwd=folder,
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as p:
+        for line in p.stdout:
+            print(line, end="", flush=True)
+            match = re.fullmatch(r"study=(\w+) commit=([a-f0-9]{40})", line.strip())
+            if match and match[2] == folder.name:
+                names.append(match[1])
+        if p.wait():
+            raise RuntimeError(f"{args[0]} 运行失败，核对日志后用原版本恢复")
+    return names
