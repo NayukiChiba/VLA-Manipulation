@@ -52,7 +52,6 @@ def sync_series(
         project=settings["project"],
         public=settings["public"],
         name=run_id,
-        id=run_id,
         resume="never",
         on_online_error="raise",
         config={"sha256": digest, "points": len(points)},
