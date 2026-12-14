@@ -67,3 +67,15 @@ def test_command_observes_version(tmp_path):
     (folder / "main.py").write_text("raise SystemExit(1)")
     with pytest.raises(RuntimeError):
         execute_cli(folder, "sample")
+
+
+def test_print_plan(monkeypatch, capsys):
+    import json
+
+    from src.vla_manipulation.launchers.cli import main
+
+    monkeypatch.setattr("sys.argv", ["main.py", "reproduce", "--plan"])
+    main()
+    data = json.loads(capsys.readouterr().out)
+    assert data["benchmark"] == 1200 and data["controlled"] == 900
+    assert data["pilot"] == 60 and data["curve"] == 16 and data["training"] == 8000
