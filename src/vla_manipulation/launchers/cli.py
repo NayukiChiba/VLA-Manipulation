@@ -22,12 +22,15 @@ def main() -> None:
             prepare_data,
             run,
             serve,
+            smoke,
             study,
             train,
             verify,
         )
 
-        if args.command == "serve":
+        if args.command == "verify-model":
+            result = smoke(Path(args.directory), args.group)
+        elif args.command == "serve":
             import sys
             from contextlib import redirect_stdout
 

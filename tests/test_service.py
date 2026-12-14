@@ -64,3 +64,16 @@ def test_service_dispatch(monkeypatch, capsys):
     main()
     captured = capsys.readouterr()
     assert captured.out == "{}\n" and captured.err == "loading\n"
+
+
+@pytest.mark.parametrize("name", ["act", "combined", "smolvla"])
+def test_smoke_dispatch(name, monkeypatch, capsys):
+    from src.vla_manipulation import api
+    from src.vla_manipulation.launchers.cli import main
+
+    monkeypatch.setattr(api, "smoke", lambda folder, group: [str(folder), group])
+    monkeypatch.setattr(
+        "sys.argv", ["main.py", "verify-model", "model", "--group", name]
+    )
+    main()
+    assert json.loads(capsys.readouterr().out) == ["model", name]

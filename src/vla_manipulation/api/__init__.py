@@ -10,10 +10,12 @@ from .language import check_language
 from .model import describe_model
 from .schedule import check_schedule
 from .service import serve
+from .smoke import smoke
 from .study import study
 from .training import train
 
 __all__ = [
+    "smoke",
     "serve",
     "export_model",
     "describe_model",
