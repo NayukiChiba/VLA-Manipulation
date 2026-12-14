@@ -2,6 +2,7 @@
 
 from ._wiring import run, verify
 from .audit import audit
+from .bundle import export_model
 from .colab import archive
 from .controlled import ablate
 from .data import prepare_data
@@ -12,6 +13,7 @@ from .study import study
 from .training import train
 
 __all__ = [
+    "export_model",
     "describe_model",
     "ablate",
     "check_schedule",

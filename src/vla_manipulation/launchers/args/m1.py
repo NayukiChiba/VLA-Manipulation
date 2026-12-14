@@ -48,4 +48,7 @@ def parser() -> ArgumentParser:
         "--curve", action="store_true", help="生成检查点开发成功率曲线的数据"
     )
     subs.add_parser("describe-model", help="从本地缓存核验基座权重和处理器")
+    export = subs.add_parser("export-model", help="按验证选择导出独立推理包")
+    export.add_argument("act_run")
+    export.add_argument("directory")
     return cli

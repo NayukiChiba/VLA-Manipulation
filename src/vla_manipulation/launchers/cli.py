@@ -18,6 +18,7 @@ def main() -> None:
             check_language,
             check_schedule,
             describe_model,
+            export_model,
             prepare_data,
             run,
             study,
@@ -25,7 +26,9 @@ def main() -> None:
             verify,
         )
 
-        if args.command == "describe-model":
+        if args.command == "export-model":
+            result = export_model(args.act_run, Path(args.directory))
+        elif args.command == "describe-model":
             result = describe_model()
         elif args.command == "ablate":
             result = ablate(
