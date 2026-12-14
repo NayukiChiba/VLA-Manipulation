@@ -43,3 +43,26 @@ def test_reject_leakage():
             controlled_config,
             [controlled_config["paraphrases"]["libero_goal"][0]],
         )
+
+
+def test_default_design_is_offline():
+    from src.vla_manipulation.api.controlled import design
+
+    cases, protocol = design()
+    assert len(cases) == len(protocol["cases"]) == 900
+    assert "development_text" not in protocol
+    assert len(design(True)[0]) == 60
+
+
+def test_adaptation_resets_history():
+    from configs import schedule_config
+    from src.vla_manipulation.application.control import adapt
+
+    def infer(obs):
+        return [[1, 0, 0, 0, 0, 0, obs]] * 10
+
+    log = []
+    first = adapt(infer, schedule_config, log)
+    assert len(first(1)) == 10 and len(first(-1)) == 3
+    assert len(adapt(infer, schedule_config, [])(-1)) == 10
+    assert log[1]["reason"] == "gripper"
