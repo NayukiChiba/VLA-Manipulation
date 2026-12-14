@@ -24,6 +24,7 @@ export default defineConfig({
           { text: '四任务示范', link: '/project/dataset' },
           { text: '无语言 ACT 对照', link: '/project/act' },
           { text: '实验协议', link: '/project/protocol' },
+          { text: '下载和复核', link: '/project/reproduction' },
           { text: '文献、权重与软件', link: '/project/references' }
         ] }
       ],
