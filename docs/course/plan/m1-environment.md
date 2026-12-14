@@ -1,6 +1,6 @@
 # M1　环境与首个回合
 
-**2026 年 12 月 19 日前**提交一页进展说明。目标是用公开权重完成课程所称的零样本评测流程，注明权重已在 LIBERO 上训练。已取得双视角首帧，完整回合待 GPU 验证。[跟踪 Issue #1](https://github.com/NayukiChiba/VLA-Manipulation/issues/1)
+**2026 年 12 月 19 日前**提交一页进展说明。目标是用公开权重完成课程所称的零样本评测流程，注明权重已在 LIBERO 上训练。Colab T4 已完成两次独立评测。[跟踪 Issue #1](https://github.com/NayukiChiba/VLA-Manipulation/issues/1)
 
 | 顺序 | 操作 | 通过条件 |
 | --- | --- | --- |
@@ -15,13 +15,30 @@
 
 ## 12 月 14 日进展
 
-- 首帧检查使用代码 `0e9ec34`，运行编号为 `smolvla_libero_spatial_s42_20261214T083734275422Z`。macOS CGL 完成环境重置，保存 256 × 256 的外部与腕部 RGB 画面及 8 维状态。任务要求把盘子和小瓷碗之间的黑碗放到盘子上。
-- 后续在模型初始化时中止，未执行策略动作。无回合成功标记、延迟、显存或回放数据。M1 进展稿已附首帧，GPU 验收仍待完成。
-- Mac 后续仅运行 单元测试（`uv run --locked pytest -q`）和静态检查。17 项测试使用合成记录和替身验证逻辑。默认设备为 `cuda`，不会自动回退到 CPU。
+在 Colab 上使用代码 `085e6ef`、Python 3.12.3、Torch 2.15.0、MuJoCo 3.3.7 与 NVIDIA EGL。初始状态 0，种子 42，重置后等待 10 个空动作稳定场景。双视角各 256 × 256，状态 8 维。模型预测 50 步，执行前 10 步再规划，环境成功时立即停止。
 
-## Linux GPU 验收计划 {#gpu}
+> pick up the black bowl between the plate and the ramekin and place it on the plate
 
-以下是待实机验证的命令。使用有 NVIDIA 驱动和 EGL 的 Linux 或 Colab GPU，在仓库根目录用 Python 3.12 和 uv 运行。首次需要访问 PyPI 和 Hugging Face。先核对 `nvidia-smi`，确保当前用户可以写入缓存和输出目录。若 LIBERO 首次询问是否自定义数据集路径，使用默认路径即可。
+两次均选中盘子与小瓷碗之间的黑碗并移至盘上。成功标记取自环境。下表运行编号的公共前缀为 `smolvla_libero_spatial_s42_20261214T`。
+
+| 运行后缀 | 终止 | 步数 | 控制循环 | 进程内总耗时 | 峰值分配显存 | 双视角视频 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `153544449552Z` | success | 77 | 16.51 s | 63.06 s | 1,022 MiB | 78 帧 |
+| `153657015265Z` | success | 77 | 10.94 s | 74.09 s | 1,022 MiB | 78 帧 |
+
+两次均调用 8 个动作块，69 步至少一维被限幅。排除首块后的 7 次耗时中位数分别为 922.82 和 704.01 ms。此时运行时还执行过软件渲染调试，未隔离负载。此处只验证功能，不用于正式性能比较。
+
+`verify` 在 Colab 与下载后的归档上均通过。两个独立进程的初始图像、状态、逐步动作与状态一致，视频 SHA-256 均为 `2c51eac7c61b210b2f60bf13e28f89093eee54c91146af7e31caa74e8b873f38`。终止画面为控制步 77，对应 3.85 秒仿真时间。两次试跑不计入正式样本。
+
+### 调试记录
+
+- 早期 Mac 检查在模型初始化时停止。后续本地仅进行单元测试、证据与文档检查。
+- 两次 Colab 导入失败归因为内核绘图后端，保留错误记录。默认 Mesa 渲染的两条调试轨迹均在第 80 步成功。切换 NVIDIA EGL 后画面改变，两种渲染器分开记录。见 [Colab 部署与探针](../../deployment/colab.md)。
+- 首帧、调试与验收的 8 个运行目录及配置共 40 个文件，在项目隔离目录逐文件复核 SHA-256。
+
+## Linux GPU 验收命令 {#gpu}
+
+在 Colab 中先按部署指南设置 NVIDIA EGL 供应商。使用有 NVIDIA 驱动和 EGL 的 Linux 或 Colab GPU，在仓库根目录用 Python 3.12 和 uv 运行。首次需要访问 PyPI 和 Hugging Face。先核对 `nvidia-smi`，确保当前用户可以写入缓存和输出目录。若 LIBERO 首次询问是否自定义数据集路径，使用默认路径即可。
 
 ```bash
 export MUJOCO_GL=egl MPLBACKEND=Agg

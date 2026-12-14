@@ -20,5 +20,5 @@
 从[策略接口](./policy.md)理解一次决策，再看[改进假设](./improvement.md)和[对照协议](./protocol.md)。搭建环境从[部署规划](../deployment/index.md)开始。工程实现见[目标架构](./architecture.md)，论文与软件见[来源页](./references.md)。
 
 ::: info 状态
-已验证仿真首帧和本地单元测试。完整策略回合、训练和正式对照均待验证。
+已验证 Colab T4 双视角、完整策略回合和独立复跑。训练和正式对照仍待验证。
 :::
