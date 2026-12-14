@@ -11,14 +11,65 @@
 | `observation.state` | 8 维，末端位置 3、轴角姿态 3、两指关节位置 2 | 顺序、单位、均值与标准差 |
 | 任务文本 | 当前自然语言指令 | 保留原文、处理后的文本和分词结果 |
 
-视觉编码器将两路图像转换为特征。语言骨干结合文本与视觉上下文。动作专家利用这些特征和机器人状态生成未来的一段连续动作。后续逐模块统计参数量和可训练范围，区分原始训练配置和本项目冻结推理。
+视觉编码器将两路图像转换为特征。语言骨干结合文本与视觉上下文。动作专家利用这些特征和机器人状态生成未来的一段连续动作。本项目只使用 SmolVLA 的冻结推理。Colab 缓存权重文件的 SHA-256 为 `9a9f6413e42c0f332fccbce9a0dc796af2790f82cf002f791cdbf7e01e1afca8`。运行 `python main.py describe-model` 可复核文件、分词与归一化统计。
 
 ## 预测与执行
 
 [锁定的权重配置](https://huggingface.co/lerobot/smolvla_libero/blob/1611e7bf8e0769ca05e39c7604fdee32a96dd82d/config.json)给出 `chunk_size=50` 和 `n_action_steps=10`。即一次预测 50 步，默认执行前 10 步后再观察。运行时检查动作块形状。M1 使用 20 Hz 相对控制，解归一化后将有限动作逐维限制到 [-1, 1]，同时保留原始值与裁剪步数。
 
-每个动作包含末端运动六维和夹爪控制一维。按处理器还原缩放，再与环境的相对或绝对控制约定对齐。核对旋转表示、夹爪方向、控制频率及越界处理，不从向量长度推断控制模式。
+外部与腕部 RGB 先除以 255，处理器不再做通道标准化。状态按训练均值与标准差变换。SmolVLA 处理器为任务文本补换行，使用锁定的 SmolVLM2 分词器，右侧填充，最大长度 48。连续动作按下表依次乘标准差再加均值。数值为 Colab 文件读取值，保留五位小数，代码使用原始统计。
+
+| 维度 | 均值 | 标准差 | 裁剪后的控制器输入 |
+| --- | --- | --- | --- |
+| 0–2 | 0.06278, 0.08684, −0.09037 | 0.33552, 0.37845, 0.44473 | 末端位置增量，每轴乘 0.05 m |
+| 3–5 | 0.00054, 0.00564, −0.00523 | 0.03924, 0.06339, 0.07797 | 轴角旋转增量，每轴乘 0.5 rad |
+| 6 | −0.04964 | 0.99877 | 正值闭合，负值张开，零保持 |
+
+参考 robosuite 1.4.0 的 [OSC_POSE](https://github.com/ARISE-Initiative/robosuite/blob/v1.4.0/robosuite/controllers/config/osc_pose.json) 和 [PandaGripper](https://github.com/ARISE-Initiative/robosuite/blob/v1.4.0/robosuite/models/grippers/panda_gripper.py)。控制器在仿真内部施加这些系数，客户端只交付裁剪后的归一化命令，避免重复缩放。夹爪内部按符号以 0.01 增量反向更新两指控制量。ACT 使用[单独的训练统计](./act.md)，与基座共用控制接口。
 
 ## 回合边界
 
 每次重置清空历史观测和队列。成功、超时或异常后不再使用剩余动作。记录推理调用次数和实际控制步数，分别计算[延迟与控制频率](./protocol.md)。
+
+
+## 交付包与最小验证
+
+在已安装仿真依赖的 [Colab](../deployment/colab.md) 运行。导出需要已有基座快照、示范清单和项目 Drive 里的完整训练记录。设置 `ACT_RUN` 为实际训练编号后执行第一条。持有交付包的复核者直接从第二条开始，可将 `outputs/course/model` 换成实际目录。首次加载组合策略要联网获取锁定的公开 VLA 和 MiniLM 文件。
+
+```bash
+python main.py export-model "${ACT_RUN:?}" outputs/course/model
+python main.py verify-model outputs/course/model --group act
+python main.py verify-model outputs/course/model --group combined
+```
+
+每条验证命令各跑一个 Spatial 任务 0 的开发回合，初始状态 47、种子 42。先预热，再重置策略。运行目录 `outputs/runs/smoke_*` 下的 `result.json` 包含实际成功标记、步数和控制耗时，另存逐步记录与视频。超时也能生成完整记录，属于任务失败。该验证不计入正式统计。原有 `verify` 仍用于核对两个 M1 运行编号。
+
+## 本地进程推理接口
+
+`python main.py serve outputs/course/model --group combined` 启动一个仿真客户端专用的标准流进程。可选择 `act`、`smolvla`、`combined`。每行一个 UTF-8 JSON，响应写标准输出，模型日志写标准错误，输入结束时退出。外部进程负责执行动作、检测回合结束并提交下一次观测。
+
+- 每回合首先发送 `{"op":"reset","instruction":"open the middle drawer of the cabinet"}`，ACT 只能发 `{"op":"reset"}`。等到 `{"ready":true}` 再发观测。
+- 将已按 LeRobot 正确转向的两帧 256 × 256 × 3、HWC 排列的 uint8 RGB 原始字节分别编码为标准 Base64 字符串。以下示例接收环境返回的规范观测，参数 `process` 是通过文本管道启动的服务子进程。
+- 响应的 `actions` 是可执行的 1–10 个七维动作，逐步执行，成功或终止立即丢弃后续动作。无效请求返回 `reset_required` 并清空当前预测器。回合内禁止附加任务标签或目标坐标。
+
+```python
+import base64
+import json
+
+
+def predict(process, obs):
+    def camera(key):
+        return base64.b64encode(obs[key].tobytes()).decode("ascii")
+
+    request = {
+        "op": "predict",
+        "state": obs["observation.state"].tolist(),
+        "external": camera("observation.images.image"),
+        "wrist": camera("observation.images.image2"),
+    }
+    print(json.dumps(request), file=process.stdin, flush=True)
+    reply = json.loads(process.stdout.readline())
+    if "error" in reply:
+        raise ValueError(reply["error"])
+    return reply["actions"]
+```
