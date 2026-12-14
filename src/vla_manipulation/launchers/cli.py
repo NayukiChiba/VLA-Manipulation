@@ -19,6 +19,7 @@ def main() -> None:
             check_schedule,
             describe_model,
             export_model,
+            media,
             prepare_data,
             reproduce,
             run,
@@ -30,7 +31,9 @@ def main() -> None:
             verify,
         )
 
-        if args.command == "reproduce":
+        if args.command == "media":
+            result = media(Path(args.directory), args.development)
+        elif args.command == "reproduce":
             result = reproduce(args.through, args.plan)
         elif args.command == "track":
             result = track(args.kind, Path(args.source), args.online)

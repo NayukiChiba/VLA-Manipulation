@@ -7,6 +7,7 @@ from .colab import archive
 from .controlled import ablate
 from .data import prepare_data
 from .language import check_language
+from .media import media
 from .model import describe_model
 from .reproduction import reproduce
 from .schedule import check_schedule
@@ -17,6 +18,7 @@ from .tracking import track
 from .training import train
 
 __all__ = [
+    "media",
     "reproduce",
     "track",
     "smoke",
