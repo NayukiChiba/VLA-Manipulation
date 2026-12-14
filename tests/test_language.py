@@ -39,3 +39,24 @@ def test_thresholds_and_noop():
     )
     with pytest.raises(ValueError):
         select_instruction(text, choices, [float("nan")] * 4, language_config)
+
+
+def test_only_locked_manifest(tmp_path):
+    import json
+    from hashlib import sha256
+
+    from src.vla_manipulation.infrastructure.retrieval import training_texts
+
+    path = tmp_path / "manifest.json"
+    data = {
+        "lengths": {str(x): 3 for x in range(4)},
+        "groups": {
+            str(k): {"train": [k], "validation": [k + 2], "instruction": text}
+            for k, text in enumerate(["b", "a"])
+        },
+    }
+    content = json.dumps(data).encode()
+    path.write_bytes(content)
+    assert training_texts(path, sha256(content).hexdigest()) == ["a", "b"]
+    with pytest.raises(ValueError):
+        training_texts(path, "wrong")
