@@ -10,7 +10,7 @@ import numpy as np
 import pyarrow.parquet as pq
 from huggingface_hub import snapshot_download
 
-from ..domain.dataset import split_demos
+from ..domain.dataset import check_partition, split_demos
 from .study_store import canonical, publish
 
 CAMERAS = ("observation.images.image", "observation.images.image2")
@@ -175,4 +175,38 @@ def prepare(settings: dict, output: Path) -> dict:
         "sizes": sizes,
         "fps": info["fps"],
         "video_files": len(requests),
+    }
+
+
+def verify_cache(settings: dict, output: Path) -> dict:
+    """对照当前数据配置复查清单分区与每份独立数组的长度。
+
+    Args:
+        settings: 锁定的数据设置。
+        output: 本地缓存根目录。
+    """
+    path = output / sha256(canonical(settings)).hexdigest()[:16]
+    data = (path / "manifest.json").read_bytes()
+    manifest = json.loads(data)
+    if manifest["settings"] != settings or set(manifest["groups"]) != set(
+        settings["instructions"]
+    ):
+        raise ValueError("配置与数据快照不一致")
+    check_partition(manifest["groups"], manifest["lengths"])
+    for eid, n in manifest["lengths"].items():
+        for suffix, shape, dtype in (
+            ("", (n, 15), np.float32),
+            ("_0", (n, 256, 256, 3), np.uint8),
+            ("_1", (n, 256, 256, 3), np.uint8),
+        ):
+            array = np.load(
+                path / f"{eid}{suffix}.npy", mmap_mode="r", allow_pickle=False
+            )
+            if array.shape != shape or array.dtype != dtype:
+                raise ValueError(f"缓存损坏 {eid}{suffix}")
+    return {
+        "cache": path.name,
+        "sha256": sha256(data).hexdigest(),
+        "episodes": len(manifest["lengths"]),
+        "frames": sum(manifest["lengths"].values()),
     }
