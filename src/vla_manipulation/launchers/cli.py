@@ -10,10 +10,12 @@ def main() -> None:
     cli = parser()
     args = cli.parse_args()
     try:
-        from ..api import run, study, verify
+        from ..api import archive, run, study, verify
 
         if args.command == "study":
             result = study(args.development, args.limit, args.plan)
+        elif args.command == "archive":
+            result = archive(args.first, args.second, args.restore)
         elif args.command == "verify":
             result = verify(args.first, args.second)
         else:

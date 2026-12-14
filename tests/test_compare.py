@@ -54,3 +54,32 @@ def test_reject_truncated_record(tmp_path, file):
     (b / file).write_bytes(b"")
     with pytest.raises(ValueError):
         compare(a, b)
+
+
+def test_mirror_isolated_and_idempotent(tmp_path):
+    from src.vla_manipulation.infrastructure.colab import mirror
+
+    local = tmp_path / "a"
+    dest = tmp_path / "b"
+    names = ("smolvla_first", "smolvla_second")
+    (local / "outputs/runs").mkdir(parents=True)
+    for name in names:
+        folder = _sample(local / "outputs/runs" / name)
+        for f in ("initial.json", "initial.png", "terminal.png", ".env"):
+            (folder / f).write_bytes(b"fixture")
+        snapshot = local / "configs/snapshots" / name
+        snapshot.mkdir(parents=True)
+        (snapshot / "config.json").write_bytes((folder / "result.json").read_bytes())
+    with pytest.raises(ValueError, match="编号"):
+        mirror("../a", names[1], local, dest)
+    assert mirror(*names, local, dest)["verified_files"] == 14
+    assert not list(dest.rglob(".env"))
+    assert mirror(*names, dest, local)["same_video"]
+    terminal = dest / "outputs/runs" / names[0] / "terminal.png"
+    terminal.write_bytes(b"conflict")
+    with pytest.raises(ValueError, match="冲突"):
+        mirror(*names, local, dest)
+    terminal.unlink()
+    terminal.symlink_to(tmp_path / "outside")
+    with pytest.raises(ValueError, match="链接"):
+        mirror(*names, local, dest)
