@@ -164,6 +164,11 @@ def environment(
             )
         if lighting_scale != 1.0:
             raw = _light(env, raw, lighting_scale)
+        if diagnostics is not None:
+            actual = _observation(raw)
+            diagnostics["rgb_sha256"] = {
+                k: sha256(actual[k].tobytes()).hexdigest() for k in CAMERAS
+            }
         if not env._env.robots[0].controller.use_delta or env.action_space.shape != (
             7,
         ):

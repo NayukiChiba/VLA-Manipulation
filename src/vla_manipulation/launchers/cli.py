@@ -12,6 +12,7 @@ def main() -> None:
     args = cli.parse_args()
     try:
         from ..api import (
+            ablate,
             archive,
             audit,
             check_language,
@@ -23,7 +24,11 @@ def main() -> None:
             verify,
         )
 
-        if args.command == "check-language":
+        if args.command == "ablate":
+            result = ablate(
+                args.act_run, args.development, args.limit, args.plan, args.curve
+            )
+        elif args.command == "check-language":
             result = check_language()
         elif args.command == "check-schedule":
             result = check_schedule(Path(args.directory))
