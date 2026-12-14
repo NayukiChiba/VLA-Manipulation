@@ -48,3 +48,19 @@ def test_bad_packet(bad):
     rows = call(RESET, {**PREDICT, **bad}, PREDICT, RESET)
     assert len(rows) == 4 and rows[-1]["ready"]
     assert rows[1]["reset_required"] and rows[2]["reset_required"]
+
+
+def test_service_dispatch(monkeypatch, capsys):
+    from src.vla_manipulation import api
+    from src.vla_manipulation.launchers.cli import main
+
+    def handler(folder, group, source, sink):
+        assert str(folder) == "demo" and group == "combined"
+        print("loading")
+        print("{}", file=sink)
+
+    monkeypatch.setattr(api, "serve", handler)
+    monkeypatch.setattr("sys.argv", ["main.py", "serve", "demo"])
+    main()
+    captured = capsys.readouterr()
+    assert captured.out == "{}\n" and captured.err == "loading\n"
