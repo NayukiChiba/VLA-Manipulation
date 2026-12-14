@@ -1,6 +1,6 @@
 # 本地 Linux GPU 部署规划
 
-适用于可访问 NVIDIA GPU 的 Linux 主机。macOS 本机用于编辑文档、检查配置和编译论文。当前项目尚未锁定 GPU 软件栈。
+适用于可访问 NVIDIA GPU 的 Linux 主机。macOS 本机用于编辑文档、检查配置和编译论文。依赖已写入 `uv.lock`，实际 GPU、驱动和 CUDA 版本待实测。执行命令见 [M1 验收](../course/plan/m1-environment.md#gpu)。
 
 ## 预检
 

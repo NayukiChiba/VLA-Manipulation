@@ -2,7 +2,7 @@
 
 武汉大学《具身智能与机器人VLA模型》研究生课程项目，选择 **赛道 A · 桌面与通用操作**。在 LIBERO 中复现 SmolVLA，研究同一条指令换一种说法后，机械臂能否稳定完成任务。
 
-**当前进度**　课程要求与实验设计已整理，下一步是在 Linux GPU 上验证官方权重。训练、评测和推理服务将在 M1 起逐步实现。
+**当前进度**　已实现 M1 首帧预检、单回合评测和复跑比对。已验证双视角首帧，完整回合待 Linux GPU 验收。见 [M1 进展与运行说明](docs/course/plan/m1-environment.md)。
 
 | 阅读目的 | 入口 |
 | --- | --- |
@@ -10,6 +10,17 @@
 | 理解复现与改进 | [选型](docs/project/index.md) · [策略接口](docs/project/policy.md) · [改进假设](docs/project/improvement.md) · [实验协议](docs/project/protocol.md) |
 | 准备开发环境 | [工程架构](docs/project/architecture.md) · [环境部署](docs/deployment/index.md) · [开发约定](AGENTS.md) |
 | 整理课程论文 | [论文索引](docs/course/reports.md) · [提交核对表](docs/course/checklist.md) |
+
+## 本地测试
+
+在仓库根目录使用 Python 3.12 和 uv。Mac 只运行轻量测试，无需安装仿真依赖、下载模型或启动 MuJoCo。
+
+```bash
+uv sync --locked
+uv run --locked pytest -q
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+```
 
 ## 本地阅读
 

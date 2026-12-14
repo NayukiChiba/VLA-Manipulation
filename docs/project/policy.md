@@ -1,6 +1,6 @@
 # 从一条指令到一次动作
 
-以下以 [LeRobot 的 LIBERO 接口](https://huggingface.co/docs/lerobot/libero)为依据。模型版本、处理器与控制模式在 M1 锁定。
+以下以 [LeRobot 的 LIBERO 接口](https://huggingface.co/docs/lerobot/libero)为依据。权重与处理器锁定在同一修订 `1611e7bf`。上游适配器旋转两路画面 180°，输入处理器将 `image`、`image2` 分别映射到 `camera1`、`camera2`。
 
 ## 模型看到了什么
 
@@ -15,7 +15,7 @@
 
 ## 预测与执行
 
-[候选权重配置](https://huggingface.co/lerobot/smolvla_libero/blob/main/config.json)给出 `chunk_size=50` 和 `n_action_steps=10`。即一次预测 50 步，默认执行前 10 步后再观察。两者均须与锁定版本复核。
+[锁定的权重配置](https://huggingface.co/lerobot/smolvla_libero/blob/1611e7bf8e0769ca05e39c7604fdee32a96dd82d/config.json)给出 `chunk_size=50` 和 `n_action_steps=10`。即一次预测 50 步，默认执行前 10 步后再观察。运行时检查动作块形状。M1 使用 20 Hz 相对控制，解归一化后将有限动作逐维限制到 [-1, 1]，同时保留原始值与裁剪步数。
 
 每个动作包含末端运动六维和夹爪控制一维。按处理器还原缩放，再与环境的相对或绝对控制约定对齐。核对旋转表示、夹爪方向、控制频率及越界处理，不从向量长度推断控制模式。
 
