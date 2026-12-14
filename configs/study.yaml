@@ -1,0 +1,10 @@
+limits:
+  libero_spatial: 280
+  libero_object: 280
+  libero_goal: 300
+  libero_10: 520
+seeds: [42, 43, 44]
+tasks: 10
+per_seed: 10
+first_state: 1
+development_state: 46

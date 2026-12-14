@@ -54,7 +54,7 @@ def load_config(module: str, paths: Paths) -> MappingProxyType:
         if not experiment.isidentifier():
             raise ValueError("VLA_EXPERIMENT 必须是实验文件名，不含路径或扩展名")
         sections = _read(paths.config_dir / "experiments" / f"{experiment}.yaml")
-        if sections.keys() - {"model", "evaluation"}:
+        if sections.keys() - {"model", "evaluation", "study"}:
             raise ValueError("实验文件包含未知模块")
         overrides = sections.get(module, {})
         if not isinstance(overrides, dict) or overrides.keys() - data.keys():
@@ -64,8 +64,8 @@ def load_config(module: str, paths: Paths) -> MappingProxyType:
     for key, default in data.items():
         name = f"VLA_{module}_{key}".upper()
         value = env.get(name, overrides.get(key, default))
-        if type(default) is int and isinstance(value, str):
-            value = int(value)
+        if isinstance(value, str) and type(default) in (int, float, dict, list, bool):
+            value = yaml.safe_load(value)
         if type(value) is not type(default):
             raise ValueError(f"{name} 类型与默认值不一致")
         data[key] = value
