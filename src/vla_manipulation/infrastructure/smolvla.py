@@ -1,5 +1,7 @@
 """从同一权重快照装配策略、标准化器和两路相机映射。"""
 
+from functools import partial
+
 import torch
 from huggingface_hub import snapshot_download
 
@@ -13,6 +15,17 @@ def load_predictor(settings: dict, device: str, task: str):
         settings: 模型和处理器修订。
         device: 已验证的计算设备。
         task: 环境原始语言指令。
+    """
+    create, details = load_policy(settings, device)
+    return create(task), details
+
+
+def load_policy(settings: dict, device: str):
+    """加载一份可顺序复用的权重，返回新回合工厂及动作约定。
+
+    Args:
+        settings: 固定的处理器与权重修订。
+        device: 目标推理设备。
     """
     from lerobot.configs import PreTrainedConfig
     from lerobot.policies.factory import make_pre_post_processors
@@ -42,12 +55,9 @@ def load_predictor(settings: dict, device: str, task: str):
             "tokenizer_processor": {"tokenizer_name": str(cfg.vlm_model_name)},
         },
     )
-    policy.reset()
-    pre.reset()
-    post.reset()
 
     @torch.inference_mode()
-    def predict(obs):
+    def predict(obs, *, task):
         batch = {
             key: torch.from_numpy(obs[key]).permute(2, 0, 1).float() / 255
             for key in CAMERAS
@@ -63,4 +73,10 @@ def load_predictor(settings: dict, device: str, task: str):
             raise ValueError(f"动作块与模型配置不匹配 {actions.shape}")
         return post(actions[:, : cfg.n_action_steps]).float().cpu()[0].tolist()
 
-    return predict, {"chunk_size": cfg.chunk_size, "n_action_steps": cfg.n_action_steps}
+    def begin(task: str):
+        policy.reset()
+        pre.reset()
+        post.reset()
+        return partial(predict, task=task)
+
+    return begin, {"chunk_size": cfg.chunk_size, "n_action_steps": cfg.n_action_steps}

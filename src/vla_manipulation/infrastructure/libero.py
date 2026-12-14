@@ -4,6 +4,7 @@ import os
 import platform
 import random
 from contextlib import contextmanager
+from functools import cache
 from importlib.metadata import version
 from pathlib import Path
 
@@ -30,9 +31,7 @@ def prepare(device: str, seed: int, config_dir: Path) -> dict:
         "MUJOCO_GL", "cgl" if platform.system() == "Darwin" else "egl"
     )
     os.environ.setdefault("LIBERO_CONFIG_PATH", str(config_dir))
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
+    reseed(seed)
     packages = (
         "lerobot",
         "hf-libero",
@@ -59,6 +58,13 @@ def prepare(device: str, seed: int, config_dir: Path) -> dict:
     return info
 
 
+def reseed(seed: int):
+    """恢复进程中三个随机数发生器的状态。"""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
 def _observation(raw: dict) -> dict:
     from lerobot.sim.integrations.libero import canonical_observation
 
@@ -73,6 +79,17 @@ def _observation(raw: dict) -> dict:
     return obs
 
 
+@cache
+def _assets(revision: str) -> None:
+    # 避免每回合重新遍历场景仓库。仅缓存已完成的下载。
+    snapshot_download(
+        "lerobot/libero-assets",
+        repo_type="dataset",
+        revision=revision,
+        local_dir=Path.home() / ".cache/libero/assets",
+    )
+
+
 @contextmanager
 def environment(settings: dict):
     """按任务和真实初始状态编号构建仿真，离开时释放渲染器。
@@ -85,13 +102,7 @@ def environment(settings: dict):
 
     if settings["control_mode"] != "relative":
         raise ValueError("SmolVLA LIBERO 要求 relative 模式")
-    # hf-libero 默认在这里查找资源；预下载以固定修订并避免部分缓存被误判为完整。
-    snapshot_download(
-        "lerobot/libero-assets",
-        repo_type="dataset",
-        revision=settings["assets_revision"],
-        local_dir=Path.home() / ".cache/libero/assets",
-    )
+    _assets(settings["assets_revision"])
     name = settings["suite"]
     suite = benchmark.get_benchmark_dict()[name]()
     env = LiberoEnv(
