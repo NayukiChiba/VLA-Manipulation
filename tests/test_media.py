@@ -42,3 +42,13 @@ def test_pair_choice():
     block["standard", "smolvla"]["language"]["input"] = "different"
     with pytest.raises(ValueError):
         examples()
+
+
+def test_preview_not_publishable(tmp_path):
+    from src.vla_manipulation.api import media
+
+    with pytest.raises(ValueError, match="正式素材"):
+        media(tmp_path / "dev_sample")
+    (tmp_path / "plan.json").write_bytes(b"{}")
+    with pytest.raises(ValueError, match="开发素材"):
+        media(tmp_path, development=True)
