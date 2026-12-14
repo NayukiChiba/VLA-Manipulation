@@ -11,9 +11,11 @@ def main() -> None:
     cli = parser()
     args = cli.parse_args()
     try:
-        from ..api import archive, audit, run, study, verify
+        from ..api import archive, audit, prepare_data, run, study, verify
 
-        if args.command == "study":
+        if args.command == "prepare-data":
+            result = prepare_data()
+        elif args.command == "study":
             result = study(args.development, args.limit, args.plan)
         elif args.command == "archive":
             result = archive(args.first, args.second, args.restore)
