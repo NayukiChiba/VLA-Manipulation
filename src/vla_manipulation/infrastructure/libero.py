@@ -18,16 +18,14 @@ def prepare(device: str, seed: int, config_dir: Path) -> dict:
     """在导入仿真器前设置渲染后端、种子并收集设备信息。
 
     Args:
-        device: auto 在 CUDA 不可用时选择 CPU。
+        device: 默认要求 CUDA，CPU 须显式指定。
         seed: NumPy、Python、Torch 与环境共享的种子。
         config_dir: 当前工作区的 LIBERO 配置缓存。
     """
-    if device == "auto":
-        device = "cuda" if torch.cuda.is_available() else "cpu"
     if device == "cuda" and not torch.cuda.is_available():
-        raise RuntimeError("未检测到 CUDA，请检查驱动和 PyTorch 或指定 cpu")
+        raise RuntimeError("未检测到 CUDA，请检查驱动和 PyTorch")
     if device not in ("cuda", "cpu"):
-        raise ValueError("device 仅支持 auto、cuda、cpu")
+        raise ValueError("device 仅支持 cuda、cpu")
     os.environ.setdefault(
         "MUJOCO_GL", "cgl" if platform.system() == "Darwin" else "egl"
     )

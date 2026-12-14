@@ -30,6 +30,8 @@ def run(command: str, device: str | None = None) -> dict:
     model = dict(model_config)
     if device is not None:
         model["device"] = device
+    if model["device"] not in ("cuda", "cpu"):
+        raise ValueError("请显式选择 cuda 或 cpu，禁止自动切换设备")
     settings = dict(evaluation_config)
     if settings["suite"] != "libero_spatial" or not 0 <= settings["task_id"] < 10:
         raise ValueError("M1 仅支持 Spatial 任务 0–9")
@@ -105,15 +107,25 @@ def run(command: str, device: str | None = None) -> dict:
         result["elapsed_seconds"] = perf_counter() - started
         write_json(directory / "result.json", result)
         return result
-    except Exception as exc:
+    except (Exception, KeyboardInterrupt) as exc:
         # 不将可能包含授权头、签名 URL 或个人路径的第三方异常消息写入归档。
         (directory / "error.json").write_text(
             json.dumps(
                 {**result, "stage": stage, "error": type(exc).__name__}, indent=2
             )
         )
+        if isinstance(exc, KeyboardInterrupt):
+            raise
+        hints = {
+            "dependencies": "用 uv sync --locked --extra m1 安装仿真依赖",
+            "device": "核对 CUDA 可用性、驱动和 PyTorch 构建",
+            "environment": "检查 EGL、场景资源与初始状态编号",
+            "model": "检查模型缓存、处理器版本和显存",
+            "episode": "检查观测、动作和最后一条逐步记录",
+            "video": "检查视频编码器和剩余空间",
+        }
         raise RuntimeError(
-            f"{stage} 失败 ({type(exc).__name__})，记录见 {run_id}/error.json"
+            f"{stage} 失败 ({type(exc).__name__})，{hints[stage]}。记录见 outputs/runs/{run_id}/error.json"
         ) from exc
 
 

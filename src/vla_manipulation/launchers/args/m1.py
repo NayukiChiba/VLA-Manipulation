@@ -13,7 +13,7 @@ def parser() -> ArgumentParser:
     ]:
         sub = subs.add_parser(name, help=help_text)
         sub.add_argument(
-            "--device", choices=["auto", "cuda", "cpu"], help="覆盖模型配置中的设备"
+            "--device", choices=["cuda", "cpu"], help="覆盖模型配置中的设备"
         )
     verify = subs.add_parser("verify", help="比对两个独立回合的记录和视频摘要")
     verify.add_argument("first")
