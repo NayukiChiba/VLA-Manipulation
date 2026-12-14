@@ -5,6 +5,7 @@ import platform
 import random
 from contextlib import contextmanager
 from functools import cache
+from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
 
@@ -90,12 +91,42 @@ def _assets(revision: str) -> None:
     )
 
 
+def _physical_state(env) -> str:
+    d = env._env.sim.data
+    return sha256(d.qpos.tobytes() + d.qvel.tobytes()).hexdigest()
+
+
+def _light(env, raw, scale: float) -> dict:
+    if not 0 < scale < 1:
+        raise ValueError("光照系数应在零和一之间")
+    before = _observation(raw)
+    physics = _physical_state(env)
+    model = env._env.sim.model._model
+    for component in ("ambient", "diffuse", "specular"):
+        getattr(model, f"light_{component}")[:] *= scale
+        getattr(model.vis.headlight, component)[:] *= scale
+    refreshed = env._env.env._get_observations(force_update=True)
+    raw = env._format_raw_obs(refreshed)
+    after = _observation(raw)
+    if physics != _physical_state(env) or not np.array_equal(
+        before["observation.state"], after["observation.state"]
+    ):
+        raise RuntimeError("光照变更意外改变了物理状态")
+    if any(np.array_equal(before[k], after[k]) for k in CAMERAS):
+        raise RuntimeError("双视角未同时呈现光照变化")
+    return raw
+
+
 @contextmanager
-def environment(settings: dict):
+def environment(
+    settings: dict, *, lighting_scale: float = 1.0, diagnostics: dict | None = None
+):
     """按任务和真实初始状态编号构建仿真，离开时释放渲染器。
 
     Args:
         settings: 评测配置，控制模式须与公开权重匹配。
+        lighting_scale: 仿真光强系数，默认保持原值。
+        diagnostics: 可选的初始物理状态和标准画面摘要输出，仅用于校验。
     """
     from lerobot.sim.integrations.libero import LiberoEnv
     from libero.libero import benchmark
@@ -119,6 +150,16 @@ def environment(settings: dict):
         if not 0 <= env.init_state_id < len(env._init_states):
             raise ValueError("initial_state 超出可用初始状态范围")
         raw, _ = env.reset(seed=settings["seed"])
+        if diagnostics is not None:
+            obs = _observation(raw)
+            diagnostics.update(
+                physics_sha256=_physical_state(env),
+                standard_rgb_sha256={
+                    k: sha256(obs[k].tobytes()).hexdigest() for k in CAMERAS
+                },
+            )
+        if lighting_scale != 1.0:
+            raw = _light(env, raw, lighting_scale)
         if not env._env.robots[0].controller.use_delta or env.action_space.shape != (
             7,
         ):
