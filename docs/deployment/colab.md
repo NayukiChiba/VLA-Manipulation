@@ -56,6 +56,25 @@ PY
 
 场景和权重均已按修订缓存后，可在独立进程中加 `HF_HUB_OFFLINE=1` 复跑，避免在每次重置前重新检查远端资源。
 
+## 笔记本与证据回读
+
+- `tests/colab/test_drive_mount.ipynb` 在项目内写入、读取、清理唯一探针。首次接入新盘时先在 MyDrive 内建立 `VLA-Manipulation/README.txt` 项目标志。不要使用其他课程的标志文件。
+- `tests/colab/test_gpu.ipynb` 在安装完锁定环境后检查 CUDA 张量与渲染设备。
+- `notebooks/colab/main.ipynb` 单独检出 PR #5 的原始提交 `0f304fc`。按顺序执行，默认只列出清单。确认没有运行中的写入进程，再选择开发或正式模式。详见[实验协议](../project/protocol.md)。
+
+M1 分支合入后可用以下命令双向同步两次独立评测。命令需在包含 `archive` 的主线工作区执行，冻结的基准提交不含该命令。只接受运行编号，每次检查 14 个文件。两边已有的文件必须相同。新目录恢复时先执行带 `--restore` 的命令。
+
+```bash
+first=smolvla_libero_spatial_s42_20261214T153544449552Z
+second=smolvla_libero_spatial_s42_20261214T153657015265Z
+"$UV_PROJECT_ENVIRONMENT/bin/python" main.py archive "$first" "$second"
+"$UV_PROJECT_ENVIRONMENT/bin/python" main.py archive "$first" "$second" --restore
+```
+
+### 已验证边界
+
+当前 T4 的独立工作目录双向复核通过。归档时会拒绝缺文件、目标冲突和符号链接。Drive 检查单元执行通过，GPU 探针和评测命令已在独立进程执行。完整笔记本串行重跑和新运行时恢复仍待验证。不要在计时实验中重装环境或额外启动 GPU 作业。
+
 ## 中断与恢复
 
 新会话先核对代码与权重修订、任务表、配置和种子。仅跳过已有完整终止记录和可读视频的回合。残缺记录单独保留，按原条件重跑。训练续跑需验证优化器状态和更新步数。凭据通过运行时秘密管理注入，保存 notebook 前清查输出。
