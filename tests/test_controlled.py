@@ -66,3 +66,15 @@ def test_adaptation_resets_history():
     assert len(first(1)) == 10 and len(first(-1)) == 3
     assert len(adapt(infer, schedule_config, [])(-1)) == 10
     assert log[1]["reason"] == "gripper"
+
+
+def test_curve_cannot_use_formal_cases():
+    from src.vla_manipulation.api import ablate
+
+    with pytest.raises(ValueError):
+        ablate(curve=True)
+    with pytest.raises(ValueError, match="act-run"):
+        ablate()
+    plan = ablate(development=True, plan=True, curve=True)
+    assert len(plan["cases"]) == 4
+    assert all(c["initial_state"] == 46 and c["group"] == "act" for c in plan["cases"])
