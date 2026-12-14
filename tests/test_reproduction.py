@@ -33,3 +33,37 @@ def test_signature():
         sha256(canonical(protocol)).hexdigest()
         == reproduction_config["benchmark_signature"]
     )
+
+
+def test_exclusive(tmp_path):
+    from src.vla_manipulation.infrastructure.runner import exclusive
+
+    path = tmp_path / "lock"
+    with exclusive(path):
+        with pytest.raises(RuntimeError), exclusive(path):
+            pass
+    with exclusive(path):
+        pass
+
+
+def test_reject_path(tmp_path):
+    from src.vla_manipulation.infrastructure.runner import checkout
+
+    with pytest.raises(ValueError):
+        checkout(tmp_path, "main", tmp_path / "outputs")
+    with pytest.raises(ValueError):
+        checkout(tmp_path, "a" * 40, tmp_path / "outside")
+
+
+def test_command_observes_version(tmp_path):
+    from src.vla_manipulation.infrastructure.runner import execute_cli
+
+    folder = tmp_path / ("a" * 40)
+    folder.mkdir()
+    (folder / "main.py").write_text(
+        "from pathlib import Path\nprint('study=x commit='+Path.cwd().name)\n"
+    )
+    assert execute_cli(folder, "sample") == ["x"]
+    (folder / "main.py").write_text("raise SystemExit(1)")
+    with pytest.raises(RuntimeError):
+        execute_cli(folder, "sample")
