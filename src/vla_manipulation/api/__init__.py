@@ -5,5 +5,6 @@ from .audit import audit
 from .colab import archive
 from .data import prepare_data
 from .study import study
+from .training import train
 
-__all__ = ["audit", "prepare_data", "archive", "study", "run", "verify"]
+__all__ = ["train", "audit", "prepare_data", "archive", "study", "run", "verify"]

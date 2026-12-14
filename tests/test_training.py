@@ -69,3 +69,11 @@ def test_choose_earliest_best():
         )["step"]
         == 4
     )
+
+
+def test_invalid_stop_before_io():
+    from src.vla_manipulation.api import train
+
+    for step in (0, 10, 8001):
+        with pytest.raises(ValueError):
+            train(until=step)
