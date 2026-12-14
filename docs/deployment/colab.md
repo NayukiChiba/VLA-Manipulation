@@ -1,6 +1,6 @@
 # Google Colab 部署
 
-2026 年 12 月 14 日，`vla-m1` 分配到 Tesla T4（15 GiB），系统 Python 为 3.13.18。已验证 Google Drive 挂载和项目目录读写。项目通过 uv 单独使用 Python 3.12，EGL 与完整回合仍待验证。重新申请运行时后需要重新核对设备和挂载状态。
+2026 年 12 月 14 日，`vla-m1` 分配到 Tesla T4（15 GiB），系统 Python 为 3.13.18。已验证 Google Drive 挂载和项目目录读写。项目通过 uv 单独使用 Python 3.12，已验证 EGL 双视角渲染和策略执行。重新申请运行时后需要重新核对设备和挂载状态。
 
 ## 存储隔离
 
@@ -30,8 +30,31 @@ Colab 内核会向子进程传递 `MPLBACKEND=module://matplotlib_inline.backend
 export UV_PROJECT_ENVIRONMENT=/content/py-env/VLA-Manipulation
 export MUJOCO_GL=egl MPLBACKEND=Agg TOKENIZERS_PARALLELISM=false
 uv sync --locked --extra m1 --no-dev --python 3.12
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export __EGL_VENDOR_LIBRARY_FILENAMES=/content/vla-nvidia-egl.json
+printf '%s\n' '{"file_format_version":"1.0.0","ICD":{"library_path":"libEGL_nvidia.so.0"}}' > "$__EGL_VENDOR_LIBRARY_FILENAMES"
 "$UV_PROJECT_ENVIRONMENT/bin/python" main.py setup
 ```
+
+### 确认实际渲染器
+
+本次运行时具备 `libEGL_nvidia.so.0`，但系统 EGL 供应商目录只有 Mesa 配置。只看 `nvidia-smi` 或 `MUJOCO_GL` 无法确认图像由谁渲染。上面的 GLVND 配置仅供本项目子进程读取，无需改动系统文件。用相同环境核对以下输出，本次是 `Tesla T4/PCIe/SSE2`。如果返回软件设备、初始化报错或没有驱动库，暂停计时实验并检查运行时。
+
+```bash
+"$UV_PROJECT_ENVIRONMENT/bin/python" - <<'PY'
+import mujoco
+from OpenGL import GL
+
+context = mujoco.GLContext(256, 256)
+try:
+    context.make_current()
+    print(GL.glGetString(GL.GL_RENDERER))
+finally:
+    context.free()
+PY
+```
+
+场景和权重均已按修订缓存后，可在独立进程中加 `HF_HUB_OFFLINE=1` 复跑，避免在每次重置前重新检查远端资源。
 
 ## 中断与恢复
 
