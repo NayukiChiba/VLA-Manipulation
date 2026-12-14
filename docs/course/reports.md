@@ -47,3 +47,27 @@ python main.py media "${CONTROLLED_DIR:?}"
 - 每个条件内优先选原版失败且改进成功的回合，依次检查组合、仅语言和仅调度，再按套件、任务号、种子和初态排序。该条件无改善时依次选择退步、共同成功、共同失败。可用时另存一组退步图。
 - 视频优先选指令改写，再查标准和降光条件。若不存在同指令的改善对，程序会返回 `matched_improvement=false`，明确保留素材缺项。长程视频优先选成功的标准条件组合策略。视频保留全部帧，字幕使用提交给系统的原始指令及仿真时间。
 - 正式 `candidates.json` 记录全部候选和胜负方向。`media.json` 关联选定回合的实验编号、来源视频 SHA-256、视角、帧号与输出摘要。视频生成后逐帧回读核验 H.264、时长和尺寸。
+
+
+## 单页评测与统计图
+
+先确认 `outputs/studies` 含完整基准、受控实验与四个验证权重的开发回放，`outputs/training` 含同一轮 ACT 训练的配置、检查点索引与选模结果。以下命令在 Colab 上执行，`CONTROLLED_DIR` 应已按上一节设置。
+
+```bash
+root=/content/drive/MyDrive/VLA-Manipulation/outputs
+python main.py figures "$root" "$(basename "${CONTROLLED_DIR:?}")"
+```
+
+所有文件写到运行时本地 `outputs/figures/<受控清单名>/`。程序重新复核两套正式实验的样本和签名，检查 ACT 权重对应的验证记录及四份开发清单。文件已经存在且内容不同时拒绝覆盖。先以 `figures.json` 中的摘要检查完整性，再归入课程交付目录。
+
+| 输出 | 阅读方法 |
+| --- | --- |
+| `evaluation.md` | 1 行完整基准和 15 行受控实验。每列按种子 42、43、44 依次给出原始结果 |
+| `episodes.csv` | 每个正式回合一行，可按清单摘要和回合键定位原始归档 |
+| `benchmark.json`、`controlled.json` | 逐任务、套件与总体的未舍入值，受控结果另含六项配对差值和交互项 |
+| `history.json`、`validation.json`、`curve.json` | 更新历史、验证集 L1、初态 46 上每次仅四回合的控制曲线 |
+| `training.png`、`benchmark.png` | 原始损失、最近 100 步均值、选模与开发成功率，以及全套件 40 任务成绩 |
+| `success.png`、`ablation.png` | 相同 60 个任务初态的五组策略与差分对照，区分均值、种子范围和百分点 |
+| `frequency.png`、`latency.png` | 端到端频率与按动作块计的中位、P95 延迟，图中标明单位 |
+
+图表画布测试可在安装仿真依赖的 Colab 运行 `PYTHONPATH=. python tests/colab/test_charts.py`。测试只在内存中操作构造数据，没有可用于报告的实验产物。
