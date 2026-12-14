@@ -20,7 +20,7 @@ features:
     link: /project/policy
   - title: 论文精读
     details: 按课程五组主题查找论文，比较视觉编码、语言骨干、动作生成和推理频率。
-    link: /course/requirements/references
+    link: /project/reading
   - title: 改进思路
     details: 如何保留指令里的方向与目标？机械臂何时应该重新观察？
     link: /project/improvement
