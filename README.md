@@ -2,7 +2,7 @@
 
 武汉大学《具身智能与机器人VLA模型》研究生课程项目，选择 **赛道 A · 桌面与通用操作**。在 LIBERO 中复现 SmolVLA，研究同一条指令换一种说法后，机械臂能否稳定完成任务。
 
-**当前进度**　已实现 M1 首帧预检、单回合评测和复跑比对。Colab T4 两次独立试跑均在第 77 步成功，轨迹和回放一致。见 [M1 进展与运行说明](docs/course/plan/m1-environment.md)。
+**当前进度**　完整基准正在运行，训练、消融和服务入口已实现，最终结果以全量验收为准。Colab T4 两次独立试跑均在第 77 步成功，轨迹和回放一致。见 [M1 进展与运行说明](docs/course/plan/m1-environment.md)。
 
 | 阅读目的 | 入口 |
 | --- | --- |
@@ -10,6 +10,28 @@
 | 理解复现与改进 | [选型](docs/project/index.md) · [策略接口](docs/project/policy.md) · [改进假设](docs/project/improvement.md) · [实验协议](docs/project/protocol.md) |
 | 准备开发环境 | [工程架构](docs/project/architecture.md) · [环境部署](docs/deployment/index.md) · [开发约定](AGENTS.md) |
 | 整理课程论文 | [论文索引](docs/course/reports.md) · [提交核对表](docs/course/checklist.md) |
+
+## 在 Colab 复跑
+
+在 GPU 运行时的临时磁盘上完整克隆本仓库，进入仓库根目录。先按 [Colab 部署指南](docs/deployment/colab.md) 挂载 Drive，确认项目目录标志、剩余容量、CUDA 和 NVIDIA EGL。使用新的项目归档目录时首次运行需要联网。下列命令从完整历史取回原始基准提交并按锁文件安装依赖。
+
+```bash
+git fetch origin refs/pull/5/head
+export UV_PROJECT_ENVIRONMENT=/content/py-env/VLA-Manipulation
+export MUJOCO_GL=egl MPLBACKEND=Agg TOKENIZERS_PARALLELISM=false
+export __EGL_VENDOR_LIBRARY_FILENAMES=/content/vla-nvidia-egl.json
+printf '%s\n' '{"file_format_version":"1.0.0","ICD":{"library_path":"libEGL_nvidia.so.0"}}' > "$__EGL_VENDOR_LIBRARY_FILENAMES"
+uv sync --locked --extra m1 --no-dev --python 3.12
+"$UV_PROJECT_ENVIRONMENT/bin/python" main.py reproduce --plan
+```
+
+计划应列出完整基准 1,200 条、ACT 训练 8,000 步、检查点回放 16 条、开发联调 60 条、正式配对 900 条。确认设备空闲后执行以下命令。需要多次会话时，在新会话重建相同环境，挂载同一项目 Drive 后重新执行。不要与单独启动的训练或评测进程并行运行。
+
+```bash
+"$UV_PROJECT_ENVIRONMENT/bin/python" main.py reproduce
+```
+
+可用 `--through benchmark`、`--through training` 或 `--through pilot` 在相应阶段完成后停下。参阅[版本与恢复](docs/deployment/colab.md#reproduce)、[训练配置](docs/project/act.md)、[独立模型加载和推理服务](docs/project/policy.md)以及 [SwanLab 记录](docs/deployment/tracking.md)。完整训练和受控矩阵仍需实际验收，离线计划不运行 GPU。
 
 ## 本地测试
 
