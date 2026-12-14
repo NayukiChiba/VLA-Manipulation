@@ -22,6 +22,11 @@ def parser() -> ArgumentParser:
     batch.add_argument("--development", action="store_true", help="仅执行开发样本")
     batch.add_argument("--limit", type=int, help="本次新增回合上限")
     batch.add_argument("--plan", action="store_true", help="只打印清单")
+    audit = subs.add_parser("audit", help="按冻结基准清单独立复核结果")
+    audit.add_argument("directory", help="包含 plan.json 的基准目录")
+    audit.add_argument(
+        "--progress", action="store_true", help="只核对完成情况，允许部分样本"
+    )
     copy = subs.add_parser("archive", help="在 Colab 与 Drive 项目目录间复核 M1 证据")
     copy.add_argument("first")
     copy.add_argument("second")
