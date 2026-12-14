@@ -56,4 +56,9 @@ def parser() -> ArgumentParser:
     server.add_argument(
         "--group", choices=["act", "smolvla", "combined"], default="combined"
     )
+    verify_model = subs.add_parser("verify-model", help="在开发初态验证交付策略与视频")
+    verify_model.add_argument("directory")
+    verify_model.add_argument(
+        "--group", choices=["act", "smolvla", "combined"], default="combined"
+    )
     return cli
