@@ -12,9 +12,11 @@ from .schedule import check_schedule
 from .service import serve
 from .smoke import smoke
 from .study import study
+from .tracking import track
 from .training import train
 
 __all__ = [
+    "track",
     "smoke",
     "serve",
     "export_model",

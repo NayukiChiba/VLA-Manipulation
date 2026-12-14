@@ -34,3 +34,40 @@ def test_training_points():
 def test_reject_incomplete():
     with pytest.raises(ValueError):
         evaluation_points({"total": 900, "verified": 899}, [42], True)
+
+
+def test_track_once(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from src.vla_manipulation.api import tracking
+
+    calls = []
+    monkeypatch.setattr(
+        tracking,
+        "paths",
+        SimpleNamespace(output_dir=tmp_path, env_file=tmp_path / ".env"),
+    )
+    monkeypatch.setattr(tracking, "series", lambda *args: ("a" * 64, [(1, {"a": 1})]))
+    monkeypatch.setattr(
+        tracking,
+        "sync_series",
+        lambda *args: calls.append(args[3]["mode"]) or {"points": 1},
+    )
+    monkeypatch.setattr(tracking, "swanlab_config", {"mode": "offline"})
+    for online in (False, False, True, True):
+        assert tracking.track("language", tmp_path, online) == {"points": 1}
+    assert calls == ["offline", "online"]
+
+
+def test_project_isolation(tmp_path):
+    from src.vla_manipulation.infrastructure.tracking import sync_series
+
+    with pytest.raises(ValueError, match="独立"):
+        sync_series(
+            "language",
+            "a" * 64,
+            [],
+            dict(mode="online", project="other"),
+            tmp_path,
+            tmp_path,
+        )
