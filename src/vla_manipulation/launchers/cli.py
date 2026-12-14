@@ -1,0 +1,22 @@
+"""将命令行参数传给应用入口。"""
+
+import json
+
+from .args.m1 import parser
+
+
+def main() -> None:
+    """解析命令并显示运行摘要，错误时返回非零状态。"""
+    cli = parser()
+    args = cli.parse_args()
+    try:
+        from ..api import run, verify
+
+        result = (
+            verify(args.first, args.second)
+            if args.command == "verify"
+            else run(args.command, args.device)
+        )
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    except (ValueError, RuntimeError, OSError) as exc:
+        cli.exit(1, f"{exc}\n")
