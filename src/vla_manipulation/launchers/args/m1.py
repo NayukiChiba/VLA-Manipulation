@@ -18,4 +18,8 @@ def parser() -> ArgumentParser:
     verify = subs.add_parser("verify", help="比对两个独立回合的记录和视频摘要")
     verify.add_argument("first")
     verify.add_argument("second")
+    batch = subs.add_parser("study", help="按冻结清单评测，按样本校验续跑")
+    batch.add_argument("--development", action="store_true", help="仅执行开发样本")
+    batch.add_argument("--limit", type=int, help="本次新增回合上限")
+    batch.add_argument("--plan", action="store_true", help="只打印清单")
     return cli

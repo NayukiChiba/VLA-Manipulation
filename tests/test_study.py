@@ -22,3 +22,26 @@ def test_population():
 def test_reject_repeated_seeds():
     with pytest.raises(ValueError, match="预登记"):
         benchmark(dict(study_config, seeds=[42] * 3))
+
+
+def test_resume_and_limit():
+    from src.vla_manipulation.application.study import execute
+
+    cases = benchmark(study_config, True)
+    done = [cases[0]]
+    errors = []
+    assert execute(
+        cases, done.__contains__, done.append, lambda *args: errors.append(args), 1
+    ) == {"completed": 1, "resumed": 1, "total": 4}
+    assert done == cases[:2] and not errors
+    with pytest.raises(ZeroDivisionError):
+        execute(
+            cases, done.__contains__, lambda c: 1 / 0, lambda *args: errors.append(args)
+        )
+    assert errors == [(cases[2], "ZeroDivisionError")]
+
+
+def test_plan_without_simulator():
+    from src.vla_manipulation.api import study
+
+    assert len(study(plan=True)["cases"]) == 1200
