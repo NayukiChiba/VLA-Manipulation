@@ -8,7 +8,11 @@ evaluation_config = load_config("evaluation", paths)
 study_config = load_config("study", paths)
 dataset_config = load_config("dataset", paths)
 training_config = load_config("training", paths)
+language_config = load_config("language", paths)
+language_dev_config = load_config("language_dev", paths)
 __all__ = [
+    "language_config",
+    "language_dev_config",
     "training_config",
     "dataset_config",
     "paths",
