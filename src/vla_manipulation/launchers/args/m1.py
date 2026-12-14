@@ -77,4 +77,7 @@ def parser() -> ArgumentParser:
     render = subs.add_parser("media", help="从已核实的归档生成图片和带时间戳的回放")
     render.add_argument("directory")
     render.add_argument("--development", action="store_true", help="只检查开发回放")
+    charts = subs.add_parser("figures", help="复核完整实验，生成图表和逐种子清单")
+    charts.add_argument("root", help="包含 studies 和 training 的归档输出目录")
+    charts.add_argument("study", help="受控实验编号")
     return cli

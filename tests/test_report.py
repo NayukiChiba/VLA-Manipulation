@@ -41,3 +41,12 @@ def test_raw_seeds():
     b["metrics"]["all"] = table(399)
     with pytest.raises(ValueError, match="分母"):
         evaluation(b, c, cfg)
+
+
+def test_no_partial_report(tmp_path):
+    from src.vla_manipulation.api import figures
+
+    with pytest.raises(ValueError):
+        figures(tmp_path, "controlled_../../data")
+    with pytest.raises(FileNotFoundError):
+        figures(tmp_path, "controlled_missing")

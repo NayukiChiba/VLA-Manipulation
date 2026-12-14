@@ -19,6 +19,7 @@ def main() -> None:
             check_schedule,
             describe_model,
             export_model,
+            figures,
             media,
             prepare_data,
             reproduce,
@@ -31,7 +32,9 @@ def main() -> None:
             verify,
         )
 
-        if args.command == "media":
+        if args.command == "figures":
+            result = figures(Path(args.root), args.study)
+        elif args.command == "media":
             result = media(Path(args.directory), args.development)
         elif args.command == "reproduce":
             result = reproduce(args.through, args.plan)
