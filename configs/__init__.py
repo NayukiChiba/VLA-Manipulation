@@ -13,7 +13,9 @@ language_dev_config = load_config("language_dev", paths)
 schedule_config = load_config("schedule", paths)
 controlled_config = load_config("controlled", paths)
 swanlab_config = load_config("swanlab", paths)
+reproduction_config = load_config("reproduction", paths)
 __all__ = [
+    "reproduction_config",
     "swanlab_config",
     "controlled_config",
     "schedule_config",
