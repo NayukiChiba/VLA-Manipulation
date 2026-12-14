@@ -20,6 +20,7 @@ export default defineConfig({
           { text: '模型与动作接口', link: '/project/policy' }
         ] },
         { text: '研究与评测', items: [
+          { text: '论文四维对照', link: '/project/reading' },
           { text: '改进假设', link: '/project/improvement' },
           { text: '四任务示范', link: '/project/dataset' },
           { text: '无语言 ACT 对照', link: '/project/act' },
