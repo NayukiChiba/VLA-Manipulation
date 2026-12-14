@@ -9,6 +9,7 @@ from configs import paths, reproduction_config, training_config
 
 from ..application.training import choose_checkpoint
 from ..domain.report import episodes, evaluation
+from ..domain.review import public_row
 from ..domain.series import training_points
 from ..infrastructure.study_store import canonical, publish
 from .audit import read_study
@@ -99,6 +100,14 @@ def figures(root: Path, study: str) -> dict:
 
     save("evaluation.md", evaluation(base, paired, protocol).encode())
     save("episodes.csv", episodes(original + rows).encode())
+    for name, records, paired_flag in (
+        ("baseline", original, False),
+        ("paired", rows, True),
+    ):
+        save(
+            name + ".jsonl",
+            b"".join(canonical(public_row(r, paired_flag)) + b"\n" for r in records),
+        )
     for label, data in (
         ("benchmark", base),
         ("controlled", paired),
