@@ -24,11 +24,14 @@ def main() -> None:
             serve,
             smoke,
             study,
+            track,
             train,
             verify,
         )
 
-        if args.command == "verify-model":
+        if args.command == "track":
+            result = track(args.kind, Path(args.source), args.online)
+        elif args.command == "verify-model":
             result = smoke(Path(args.directory), args.group)
         elif args.command == "serve":
             import sys
