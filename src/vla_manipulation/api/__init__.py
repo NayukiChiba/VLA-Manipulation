@@ -4,7 +4,17 @@ from ._wiring import run, verify
 from .audit import audit
 from .colab import archive
 from .data import prepare_data
+from .language import check_language
 from .study import study
 from .training import train
 
-__all__ = ["train", "audit", "prepare_data", "archive", "study", "run", "verify"]
+__all__ = [
+    "check_language",
+    "train",
+    "audit",
+    "prepare_data",
+    "archive",
+    "study",
+    "run",
+    "verify",
+]

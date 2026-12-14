@@ -36,4 +36,5 @@ def parser() -> ArgumentParser:
     train = subs.add_parser("train", help="训练共享无语言 ACT")
     train.add_argument("--until", type=int, help="截止到指定绝对更新步")
     train.add_argument("--resume", action="store_true", help="从最后一次完整保存继续")
+    subs.add_parser("check-language", help="核验开发改写和冲突回退")
     return cli

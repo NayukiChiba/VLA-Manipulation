@@ -11,9 +11,20 @@ def main() -> None:
     cli = parser()
     args = cli.parse_args()
     try:
-        from ..api import archive, audit, prepare_data, run, study, train, verify
+        from ..api import (
+            archive,
+            audit,
+            check_language,
+            prepare_data,
+            run,
+            study,
+            train,
+            verify,
+        )
 
-        if args.command == "train":
+        if args.command == "check-language":
+            result = check_language()
+        elif args.command == "train":
             result = train(args.resume, args.until)
         elif args.command == "prepare-data":
             result = prepare_data(args.check)
