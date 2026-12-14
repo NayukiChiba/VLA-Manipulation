@@ -1,6 +1,7 @@
 """将命令行参数传给应用入口。"""
 
 import json
+from pathlib import Path
 
 from .args.m1 import parser
 
@@ -10,12 +11,14 @@ def main() -> None:
     cli = parser()
     args = cli.parse_args()
     try:
-        from ..api import archive, run, study, verify
+        from ..api import archive, audit, run, study, verify
 
         if args.command == "study":
             result = study(args.development, args.limit, args.plan)
         elif args.command == "archive":
             result = archive(args.first, args.second, args.restore)
+        elif args.command == "audit":
+            result = audit(Path(args.directory), args.progress)
         elif args.command == "verify":
             result = verify(args.first, args.second)
         else:
