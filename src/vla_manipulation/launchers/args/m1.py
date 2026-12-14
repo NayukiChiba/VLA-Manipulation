@@ -1,0 +1,21 @@
+"""注册 M1 的独立子命令。"""
+
+from argparse import ArgumentParser
+
+
+def parser() -> ArgumentParser:
+    """返回首帧预检和单回合评测的命令行解析器。"""
+    cli = ArgumentParser(description="SmolVLA × LIBERO 单回合验证")
+    subs = cli.add_subparsers(dest="command", required=True)
+    for name, help_text in [
+        ("setup", "检查设备、渲染和双视角首帧"),
+        ("eval", "执行一个回合并核验视频"),
+    ]:
+        sub = subs.add_parser(name, help=help_text)
+        sub.add_argument(
+            "--device", choices=["auto", "cuda", "cpu"], help="覆盖模型配置中的设备"
+        )
+    verify = subs.add_parser("verify", help="比对两个独立回合的记录和视频摘要")
+    verify.add_argument("first")
+    verify.add_argument("second")
+    return cli
