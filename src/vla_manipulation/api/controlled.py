@@ -1,0 +1,81 @@
+"""冻结受控策略的运行条件，将训练权重与验证选模记录绑定。"""
+
+import json
+from dataclasses import asdict
+from hashlib import sha256
+
+from configs import (
+    controlled_config,
+    dataset_config,
+    evaluation_config,
+    language_config,
+    language_dev_config,
+    model_config,
+    schedule_config,
+    study_config,
+    training_config,
+)
+
+from ..application.training import choose_checkpoint
+from ..domain.controlled import controlled
+from ..infrastructure.study_store import drive_root
+
+
+def design(development: bool = False):
+    """生成独立于实际模型加载的条件清单与审查配置。"""
+    forbidden = (
+        list(dataset_config["instructions"].values()) + language_dev_config["negative"]
+    )
+    for texts in language_dev_config["positive"].values():
+        forbidden.extend(texts)
+    cases = controlled(study_config, controlled_config, forbidden, development)
+    protocol = {
+        "cases": [asdict(c) for c in cases],
+        "model": dict(model_config),
+        "evaluation": dict(evaluation_config),
+        "language": dict(language_config),
+        "schedule": dict(schedule_config),
+        "controlled": dict(controlled_config),
+        "training": dict(training_config),
+        "dataset": dict(dataset_config),
+    }
+    if development:
+        protocol["development_text"] = dict(language_dev_config)
+    return cases, protocol
+
+
+def checkpoint(run: str, step: int | None = None) -> tuple[dict, dict]:
+    """核验训练与验证选择，指定步号只供开发曲线。"""
+    if not run or not run.startswith("act_") or not run.isidentifier():
+        raise ValueError("请提供已完成的 ACT 训练编号")
+    folder = drive_root() / "outputs/training" / run
+    data = (folder / "plan.json").read_bytes()
+    plan = json.loads(data)
+    signature = sha256(data).hexdigest()
+    summary = json.loads((folder / "result.json").read_bytes())
+    if (
+        run != "act_" + signature[:16]
+        or summary["signature"] != signature
+        or plan["training"] != dict(training_config)
+        or summary["step"] != training_config["steps"]
+        or summary["selected"] != choose_checkpoint(summary["validation"])
+    ):
+        raise ValueError("ACT 训练清单或选模记录不匹配")
+    chosen = summary["selected"]
+    if step is not None:
+        entries = [entry for entry in summary["validation"] if entry["step"] == step]
+        if len(entries) != 1:
+            raise ValueError("指定步号没有开发权重")
+        chosen = entries[0]
+    expected = f"act_{chosen['step']:05d}_{chosen['sha256'][:12]}.safetensors"
+    if (
+        chosen["file"] != expected
+        or not expected.removesuffix(".safetensors").isidentifier()
+    ):
+        raise ValueError("权重文件名与摘要不一致")
+    return {
+        "run": run,
+        "commit": plan["commit"],
+        "signature": signature,
+        **chosen,
+    }, summary["stats"]
