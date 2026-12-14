@@ -46,7 +46,7 @@ def sync_series(
         terminal=swanlab.Settings.Terminal(proxy_type="none"),
     )
     directory.mkdir(parents=True, exist_ok=True)
-    run_id = f"{kind}-{digest[:16]}"
+    run_id = f"{kind}_{digest[:16]}"
     run = swanlab.init(
         mode=mode,
         project=settings["project"],
@@ -60,9 +60,10 @@ def sync_series(
         log_dir=str(directory),
         **params,
     )
+    actual_id = run.id
     try:
         for step, metrics in points:
             run.log(metrics, step=step)
     finally:
         swanlab.finish()
-    return {"run": run_id, "mode": mode, "sha256": digest, "points": len(points)}
+    return {"run": actual_id, "mode": mode, "sha256": digest, "points": len(points)}
