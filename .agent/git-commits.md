@@ -1,5 +1,9 @@
 # Git 提交规范
 
+## 分支命名
+
+使用 `<类型>/<功能描述>`，功能描述用英文小写和短横线，说明该分支交付的能力或文档。工程示例为 `feat/smolvla-libero-evaluation`，论文示例为 `docs/smolvla-environment-report`。分支名不加 issue 编号或课程阶段前缀，关联关系写入提交页脚和 PR。
+
 ## 按职责拆分
 
 按职责拆分独立提交。配置功能、部署说明、环境验证和仓库规范分别归入对应的提交。主工程与课程论文仓库分别检查、暂存和提交。提交前用 `git status --short`、`git diff --cached --stat` 和 `git diff --cached --check` 复核范围、格式与敏感信息。
