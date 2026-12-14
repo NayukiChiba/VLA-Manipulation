@@ -1,0 +1,18 @@
+"""提取可复核的模型信息。"""
+
+from pathlib import Path
+
+from configs import model_config
+
+from ..infrastructure.model_card import inspect_snapshot
+
+
+def describe_model() -> dict:
+    """只读检查已缓存的锁定模型，不运行推理。"""
+    from huggingface_hub import snapshot_download
+
+    cfg = dict(model_config)
+    root = Path(
+        snapshot_download(cfg["repo"], revision=cfg["revision"], local_files_only=True)
+    )
+    return {"model": cfg, **inspect_snapshot(root)}

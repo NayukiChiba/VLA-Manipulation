@@ -6,11 +6,13 @@ from .colab import archive
 from .controlled import ablate
 from .data import prepare_data
 from .language import check_language
+from .model import describe_model
 from .schedule import check_schedule
 from .study import study
 from .training import train
 
 __all__ = [
+    "describe_model",
     "ablate",
     "check_schedule",
     "check_language",
