@@ -24,7 +24,7 @@
 以下是待实机验证的命令。使用有 NVIDIA 驱动和 EGL 的 Linux 或 Colab GPU，在仓库根目录用 Python 3.12 和 uv 运行。首次需要访问 PyPI 和 Hugging Face。先核对 `nvidia-smi`，确保当前用户可以写入缓存和输出目录。若 LIBERO 首次询问是否自定义数据集路径，使用默认路径即可。
 
 ```bash
-export MUJOCO_GL=egl
+export MUJOCO_GL=egl MPLBACKEND=Agg
 uv sync --locked --extra m1
 uv run --locked --extra m1 python main.py setup
 uv run --locked --extra m1 python main.py eval

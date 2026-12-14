@@ -15,10 +15,23 @@ Drive 挂载点为 `/content/drive`。本项目仅在 `/content/drive/MyDrive/VL
 
 ## 启动与持久化
 
-1. 选择 GPU 运行时，在首次导入仿真包前设置 `MUJOCO_GL=egl`。检查 Python、驱动、PyTorch 和设备可见性。
+1. 选择 GPU 运行时，在首次导入仿真包前为独立进程设置 `MUJOCO_GL=egl` 和 `MPLBACKEND=Agg`。检查 Python、驱动、PyTorch 和设备可见性。
 2. 将代码和解压后的缓存放在会话本地磁盘。挂载个人 Drive，建立独立实验目录，先写入并重新读取一个小文件。
 3. 按[上游说明](https://huggingface.co/docs/lerobot/libero)准备 LeRobot、SmolVLA 与 LIBERO。锁定版本后重启内核，复核加载的包路径与 EGL 设置。
 4. 运行[单回合验收](../course/plan/m1-environment.md)，将完成的配置、日志和回放复制到持久目录，比较文件大小和摘要。
+
+### 在独立环境中启动
+
+Colab 内核会向子进程传递 `MPLBACKEND=module://matplotlib_inline.backend_inline`。只有运行依赖的虚拟环境缺少该内核插件，LIBERO 导入 Matplotlib 时会报 `ValueError: Key backend`。在子进程内指定无界面的 Agg 后端，内核本身仍可显示图表。EGL 单独负责 MuJoCo 渲染。
+
+在运行时本地的仓库根目录执行以下命令。若使用 notebook，将它们放入同一个 `%%bash` 单元格，环境变量不会传递到后续单元格。
+
+```bash
+export UV_PROJECT_ENVIRONMENT=/content/py-env/VLA-Manipulation
+export MUJOCO_GL=egl MPLBACKEND=Agg TOKENIZERS_PARALLELISM=false
+uv sync --locked --extra m1 --no-dev --python 3.12
+"$UV_PROJECT_ENVIRONMENT/bin/python" main.py setup
+```
 
 ## 中断与恢复
 
