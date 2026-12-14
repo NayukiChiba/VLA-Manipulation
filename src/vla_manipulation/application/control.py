@@ -1,11 +1,12 @@
 """在实际预测动作上应用执行调度，按调用隔离回合历史。"""
 
+from collections import deque
 from collections.abc import Callable
 
 from ..domain.schedule import schedule
 
 
-def adapt(infer: Callable, cfg: dict, records: list) -> Callable:
+def adapt(infer: Callable, cfg: dict, records: list | deque) -> Callable:
     """绑定一次回合的夹爪历史和决策记录，返回动作前缀预测器。
 
     Args:

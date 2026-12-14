@@ -9,10 +9,12 @@ from .data import prepare_data
 from .language import check_language
 from .model import describe_model
 from .schedule import check_schedule
+from .service import serve
 from .study import study
 from .training import train
 
 __all__ = [
+    "serve",
     "export_model",
     "describe_model",
     "ablate",

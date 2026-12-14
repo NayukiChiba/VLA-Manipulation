@@ -51,4 +51,9 @@ def parser() -> ArgumentParser:
     export = subs.add_parser("export-model", help="按验证选择导出独立推理包")
     export.add_argument("act_run")
     export.add_argument("directory")
+    server = subs.add_parser("serve", help="从标准输入读取单客户端仿真请求")
+    server.add_argument("directory")
+    server.add_argument(
+        "--group", choices=["act", "smolvla", "combined"], default="combined"
+    )
     return cli
