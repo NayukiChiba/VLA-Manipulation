@@ -10,13 +10,14 @@ def main() -> None:
     cli = parser()
     args = cli.parse_args()
     try:
-        from ..api import run, verify
+        from ..api import run, study, verify
 
-        result = (
-            verify(args.first, args.second)
-            if args.command == "verify"
-            else run(args.command, args.device)
-        )
+        if args.command == "study":
+            result = study(args.development, args.limit, args.plan)
+        elif args.command == "verify":
+            result = verify(args.first, args.second)
+        else:
+            result = run(args.command, args.device)
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (ValueError, RuntimeError, OSError) as exc:
         cli.exit(1, f"{exc}\n")
