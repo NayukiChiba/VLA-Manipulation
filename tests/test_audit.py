@@ -22,3 +22,31 @@ def test_missing_packages(tmp_path):
     (root / "plan.json").write_bytes(plan + b" ")
     with pytest.raises(ValueError, match="不一致"):
         audit(root, progress=True)
+
+
+@pytest.mark.parametrize(
+    "kind,n", [("pilot", 60), ("curve_2000", 4), ("controlled", 900)]
+)
+def test_matrix_progress(tmp_path, kind, n):
+    from src.vla_manipulation.api import ablate
+
+    config = ablate(
+        plan=True, development=kind != "controlled", curve=kind.startswith("curve")
+    )
+    config.update(
+        commit="test",
+        act={
+            "run": "act_" + "a" * 16,
+            "signature": "a" * 64,
+            "step": 2000,
+            "sha256": "b" * 64,
+            "file": "act_02000_bbbbbbbbbbbb.safetensors",
+        },
+    )
+    plan = canonical(config)
+    root = tmp_path / (kind + "_" + sha256(plan).hexdigest()[:16])
+    root.mkdir()
+    (root / "plan.json").write_bytes(plan)
+    assert audit(root, True)["total"] == n
+    with pytest.raises(ValueError, match=f"0/{n}"):
+        audit(root)
