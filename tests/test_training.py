@@ -34,3 +34,38 @@ def test_budget():
     validate_budget(training_config)
     with pytest.raises(ValueError):
         validate_budget(dict(training_config, save_every=153))
+
+
+def test_resume_matches_single_segment():
+    from src.vla_manipulation.application.training import train_segment
+
+    cfg = dict(training_config, steps=8, save_every=2, validate_every=4)
+
+    def run(start, stop, log):
+        train_segment(
+            cfg,
+            start,
+            stop,
+            update=lambda s: log.append(("u", s)),
+            validate=lambda s: log.append(("v", s)),
+            save=lambda s: log.append(("s", s)),
+        )
+
+    a, b = [], []
+    run(0, 8, a)
+    run(0, 2, b)
+    run(2, 8, b)
+    assert a == b and b[-2:] == [("v", 8), ("s", 8)]
+    with pytest.raises(ValueError):
+        run(2, 1, b)
+
+
+def test_choose_earliest_best():
+    from src.vla_manipulation.application.training import choose_checkpoint
+
+    assert (
+        choose_checkpoint(
+            [{"l1": 1, "step": 6}, {"l1": 1, "step": 4}, {"l1": 2, "step": 2}]
+        )["step"]
+        == 4
+    )
