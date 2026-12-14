@@ -1,6 +1,6 @@
 # 环境与验收
 
-**完整评测待 GPU 验证。** Mac 用于单元测试与文档编辑。按 [LeRobot 的 LIBERO 集成说明](https://huggingface.co/docs/lerobot/libero)准备 Linux 环境。仿真优先使用 [Colab](./colab.md)，备选[本地 Linux GPU](./local-gpu.md)。
+**Colab T4 已通过 M1 独立复跑。** Mac 用于单元测试与文档编辑。按 [LeRobot 的 LIBERO 集成说明](https://huggingface.co/docs/lerobot/libero)准备 Linux 环境。仿真优先使用 [Colab](./colab.md)，备选[本地 Linux GPU](./local-gpu.md)。
 
 ## 第一次运行前
 
