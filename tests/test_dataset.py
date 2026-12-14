@@ -32,3 +32,13 @@ def test_split_is_disjoint_and_stable():
 def test_bad_inputs(tasks):
     with pytest.raises(ValueError):
         split_demos(tasks, {0: 1, 1: 1}, SETTINGS)
+
+
+def test_disallow_leakage_and_missing_arrays():
+    from src.vla_manipulation.domain.dataset import check_partition
+
+    lengths = {"1": 5, "2": 12}
+    check_partition({"task": {"train": [1], "validation": [2]}}, lengths)
+    for validation in ([1], [3], []):
+        with pytest.raises(ValueError):
+            check_partition({"task": {"train": [1], "validation": validation}}, lengths)

@@ -40,3 +40,25 @@ def split_demos(
             "validation": sorted(ids[:n]),
         }
     return groups
+
+
+def check_partition(groups: dict, lengths: dict) -> None:
+    """确认清单中每个轨迹只出现一次且存在非空帧范围。
+
+    Args:
+        groups: 按套件和训练、验证组织的轨迹号。
+        lengths: JSON 格式轨迹编号到帧数的映射。
+    """
+    ids = []
+    for group in groups.values():
+        for split in ("train", "validation"):
+            if not group[split]:
+                raise ValueError("清单中存在空划分")
+            ids.extend(group[split])
+    if (
+        not ids
+        or len(ids) != len(set(ids))
+        or {str(i) for i in ids} != set(lengths)
+        or any(type(n) is not int or n <= 0 for n in lengths.values())
+    ):
+        raise ValueError("轨迹重复、缺失或长度无效")

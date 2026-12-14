@@ -31,5 +31,6 @@ def parser() -> ArgumentParser:
     copy.add_argument("first")
     copy.add_argument("second")
     copy.add_argument("--restore", action="store_true", help="从 Drive 恢复")
-    subs.add_parser("prepare-data", help="读取四任务示范并锁定训练划分")
+    data = subs.add_parser("prepare-data", help="读取四任务示范并锁定训练划分")
+    data.add_argument("--check", action="store_true", help="只校验本地示范缓存")
     return cli

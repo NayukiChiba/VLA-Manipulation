@@ -14,7 +14,7 @@ def main() -> None:
         from ..api import archive, audit, prepare_data, run, study, verify
 
         if args.command == "prepare-data":
-            result = prepare_data()
+            result = prepare_data(args.check)
         elif args.command == "study":
             result = study(args.development, args.limit, args.plan)
         elif args.command == "archive":
