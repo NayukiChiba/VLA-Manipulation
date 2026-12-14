@@ -65,6 +65,7 @@ def load_config(module: str, paths: Paths) -> MappingProxyType:
             "schedule",
             "controlled",
             "swanlab",
+            "reproduction",
         }:
             raise ValueError("实验文件包含未知模块")
         overrides = sections.get(module, {})
