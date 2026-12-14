@@ -29,7 +29,7 @@ uv run --no-sync python main.py play --video long_horizon
 
 ## 维护者冻结材料
 
-在同一主线工作区先完成 `export-model`、`verify-model`、`figures`、`media` 和文件来源核查。设置 `STUDY` 为正式受控清单名，准备已检查的 `SOURCES.md`。执行下列命令会在 `outputs/release/<受控清单名>/` 生成独立复核包及其校验文件，并在本地安装复核。
+在同一主线工作区先完成 `export-model`、`verify-model`、`figures`、`media` 和文件来源核查。设置 `STUDY` 为正式受控清单名，逐条比对仓库根目录的 [SOURCES.md](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/SOURCES.md) 与实际运行记录，特别核对 ACT 视觉初始化和上游示范的来源声明。执行下列命令会在 `outputs/release/<受控清单名>/` 生成独立复核包及其校验文件，并在本地安装复核。
 
 ```bash
 python main.py freeze "$STUDY" outputs/course/model SOURCES.md
