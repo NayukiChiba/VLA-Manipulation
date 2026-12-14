@@ -13,7 +13,11 @@ def test_missing_packages(tmp_path):
     root = tmp_path / ("benchmark_" + sha256(plan).hexdigest()[:16])
     root.mkdir()
     (root / "plan.json").write_bytes(plan)
-    assert audit(root, progress=True)["verified"] == 0
+    from src.vla_manipulation.api.audit import read_study
+
+    status, rows = read_study(root, True)
+    assert rows == [] and status == audit(root, progress=True)
+    assert status["verified"] == 0
     with pytest.raises(ValueError, match="0/1200"):
         audit(root)
     (root / "extra.zip").touch()
