@@ -31,6 +31,7 @@ dependencies = ["pyyaml>=6,<7", "python-dotenv>=1,<2"]
 # 可选依赖组（兼容 pip install ".[dev]" 方式安装）
 [project.optional-dependencies]
 m1 = [
+    "protobuf==7.37.0",
     "lerobot[libero,smolvla]==0.7.1",
     "hf-libero==0.1.6",
     "mujoco==3.3.7",
@@ -40,6 +41,9 @@ dev = [
     "pytest>=9.0.3",
     "ruff>=0.15.12",
     "pre-commit>=4.6.0",
+]
+tracking = [
+    "swanlab==0.10.7",
 ]
 
 # PEP 735 依赖组（uv add --dev 写入此处，uv sync 自动安装）
@@ -54,6 +58,8 @@ dev = [
 
 # uv 配置项（如有需要，可以在此添加 uv 相关的配置）一般不需要修改，除非有特殊需求
 [tool.uv]
+# SwanLab 与仿真使用不同的 protobuf 版本，须使用两个隔离环境。
+conflicts = [[{ extra = "m1" }, { extra = "tracking" }]]
 
 # Python 下载源（uv python install 时使用）
 python-preference = "managed"
