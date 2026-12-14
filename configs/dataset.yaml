@@ -1,0 +1,9 @@
+repo: lerobot/libero
+revision: a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4
+split_seed: 42
+validation_fraction: 0.2
+instructions:
+  libero_spatial: pick up the black bowl between the plate and the ramekin and place it on the plate
+  libero_object: pick up the alphabet soup and place it in the basket
+  libero_goal: open the middle drawer of the cabinet
+  libero_10: put both the alphabet soup and the tomato sauce in the basket
