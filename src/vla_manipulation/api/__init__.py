@@ -5,10 +5,12 @@ from .audit import audit
 from .colab import archive
 from .data import prepare_data
 from .language import check_language
+from .schedule import check_schedule
 from .study import study
 from .training import train
 
 __all__ = [
+    "check_schedule",
     "check_language",
     "train",
     "audit",

@@ -15,6 +15,7 @@ def main() -> None:
             archive,
             audit,
             check_language,
+            check_schedule,
             prepare_data,
             run,
             study,
@@ -24,6 +25,8 @@ def main() -> None:
 
         if args.command == "check-language":
             result = check_language()
+        elif args.command == "check-schedule":
+            result = check_schedule(Path(args.directory))
         elif args.command == "train":
             result = train(args.resume, args.until)
         elif args.command == "prepare-data":
