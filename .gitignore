@@ -377,3 +377,7 @@ debug/
 release/
 
 uv.lock
+
+# 独立私有课程论文仓库与本地署名
+/VLA-Manipulation-reports/
+identity.local.tex

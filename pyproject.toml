@@ -41,16 +41,16 @@ torchaudio = { index = "pytorch-cu128-original" }
 
 # --------------- 项目信息配置 ---------------
 [project]
-name = "templates" # 这里需要设置为你的项目名称，通常与包名相同
+name = "vla-manipulation"
 version = "0.1.0"
-description = "项目模板" # 这里需要设置为你的项目描述，简要说明项目的功能和用途
+description = "机器人视觉语言动作模型的论文精读、仿真复现与改进"
 requires-python = ">=3.12,<3.13"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
     { name = "NayukiMeko" },
 ]
-keywords = [] # 这里可以添加一些关键词，帮助用户搜索到你的项目 
+keywords = ["robotics", "vla", "libero", "smolvla"]
 
 # 运行时依赖（留空，按项目需要添加）
 dependencies = []

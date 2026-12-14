@@ -38,48 +38,55 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
-class RecordPage:
-    """保存同一批次的记录编号。
+class EpisodeBatch:
+    """保存同一批次的回合编号。
 
     Attributes:
-        record_ids: 按读取顺序排列的编号，空元组表示本批次没有记录。
+        episode_ids: 按执行顺序排列的编号，空元组表示本批次没有回合。
     """
 
-    record_ids: tuple[str, ...]
+    episode_ids: tuple[str, ...]
 
-    def first_record_id(self, *, prefix: str) -> str:
+    def first_episode_id(self, *, prefix: str) -> str:
         """返回第一个匹配前缀的编号。
 
         Args:
             prefix: 编号前缀。传入空字符串时匹配所有编号。
 
         Returns:
-            按读取顺序出现的第一个匹配编号。
+            按执行顺序出现的第一个匹配编号。
 
         Raises:
             LookupError: 本批次没有匹配的编号时。
         """
-        for record_id in self.record_ids:
-            if record_id.startswith(prefix):
-                return record_id
+        for episode_id in self.episode_ids:
+            if episode_id.startswith(prefix):
+                return episode_id
         raise LookupError(prefix)
 
 
-def iter_record_ids(page: RecordPage) -> Iterator[str]:
-    """按读取顺序逐个产出本批次的记录编号。
+def iter_episode_ids(batch: EpisodeBatch) -> Iterator[str]:
+    """按执行顺序逐个产出本批次的回合编号。
 
     Args:
-        page: 从存储层读取的一批记录编号。
+        batch: 从存储层读取的一批回合编号。
 
     Yields:
         当前记录的编号。空批次不产生任何值。
     """
-    yield from page.record_ids
+    yield from batch.episode_ids
 ```
 
 ### 注释示例
 
 ```python
-# 旧版导出文件可能重复记录同一编号，保留首次出现顺序以兼容下游分页。
-unique_record_ids = tuple(dict.fromkeys(record_ids))
+# 恢复运行后，同一回合可能在导出表中重复出现，保留首次出现顺序以便按时间回放。
+unique_episode_ids = tuple(dict.fromkeys(episode_ids))
 ```
+
+## VLA 实验文档
+
+- 在 docs/course/requirements/ 标注作业章节与实际页码。项目选型、假设与评测协议放在 docs/project/，环境步骤放在 docs/deployment/，阶段状态由 docs/course/plan/ 汇总。
+- 记录论文原文、官方实现和自研部分的边界。实验数值标明运行编号、套件、条件、样本量与统计单位。保留不利结果、失败视频和适用范围。
+- 报告图表和视频按实验编号追溯。公开页不依赖私有仓库路径。只有已验证的命令才能写成复现步骤。
+- 接口文档注明图像布局、状态量单位、夹爪约定和归一化方向。例如“动作块长度”是一次生成的步数，“执行长度”是下次推理前实际使用的步数。
