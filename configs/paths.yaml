@@ -1,0 +1,4 @@
+config_dir: configs
+env_file: .env
+output_dir: outputs
+snapshots_dir: configs/snapshots
