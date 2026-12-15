@@ -1,5 +1,6 @@
 """仅在接口边界绑定配置、运行后端和归档读写。"""
 
+from functools import partial
 from hashlib import sha256
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from configs import (
     language_config,
     language_dev_config,
     model_config,
+    parallel_config,
     paths,
     schedule_config,
     study_config,
@@ -26,7 +28,7 @@ from src.vla_manipulation.application.use_cases.evaluation.plans import (
 from src.vla_manipulation.application.use_cases.evaluation.plans import (
     design as build_design,
 )
-from src.vla_manipulation.application.use_cases.evaluation.study import assess
+from src.vla_manipulation.application.use_cases.evaluation.study import assess, serial
 from src.vla_manipulation.application.use_cases.execution.preflight import (
     validate_resources,
 )
@@ -40,6 +42,7 @@ from src.vla_manipulation.infrastructure.policies.snapshot import describe_model
 from src.vla_manipulation.infrastructure.reporting.figures import render_figures
 from src.vla_manipulation.infrastructure.reporting.media import render_media
 from src.vla_manipulation.infrastructure.reporting.series import record_series
+from src.vla_manipulation.infrastructure.runtime.parallel import parallel
 from src.vla_manipulation.infrastructure.runtime.pipeline import run_pipeline
 from src.vla_manipulation.infrastructure.runtime.preflight import (
     prepare_backbone,
@@ -47,7 +50,10 @@ from src.vla_manipulation.infrastructure.runtime.preflight import (
 )
 from src.vla_manipulation.infrastructure.runtime.runner import clean_revision
 from src.vla_manipulation.infrastructure.simulation.baseline import run
-from src.vla_manipulation.infrastructure.simulation.rollout import create_rollout
+from src.vla_manipulation.infrastructure.simulation.rollout import (
+    RolloutSession,
+    create_rollout,
+)
 from src.vla_manipulation.infrastructure.storage.checkpoints import checkpoint
 from src.vla_manipulation.infrastructure.storage.reader import DirectoryReader
 from src.vla_manipulation.infrastructure.storage.studies import StudyArchive
@@ -66,6 +72,7 @@ _settings = ExperimentSettings(
     language_dev=language_dev_config,
     schedule=schedule_config,
     training=training_config,
+    parallel=parallel_config,
 )
 
 
@@ -92,6 +99,11 @@ def study(
 
 def run_matrix(cases: list, protocol: dict, prefix: str, limit: int | None) -> dict:
     """按冻结协议执行基准、配对实验或检查点开发回放。"""
+    dispatch = serial
+    if "parallel" in protocol:
+        workers = protocol["parallel"]["workers"]
+        dispatch = partial(parallel, workers=workers)
+        print(f"parallel workers={workers} limit={limit or 'all'}", flush=True)
     return assess(
         cases,
         protocol,
@@ -99,22 +111,24 @@ def run_matrix(cases: list, protocol: dict, prefix: str, limit: int | None) -> d
         limit,
         revision=lambda: clean_revision(paths.root),
         bind=_bind_rollout,
+        dispatch=dispatch,
     )
 
 
 def _bind_rollout(protocol: dict, prefix: str):
     archive = StudyArchive.open(protocol, prefix, paths.runs_dir)
-    evaluate = create_rollout(
+    build = partial(
+        create_rollout,
         protocol,
         archive,
         make_retriever,
         paths.libero_dir,
-        controlled_config,
-        language_dev_config,
-        schedule_config,
-        training_config,
+        dict(controlled_config),
+        dict(language_dev_config),
+        dict(schedule_config),
+        dict(training_config),
     )
-    return archive.name, archive.existing, evaluate, archive.failure
+    return archive.name, archive.existing, RolloutSession(build), archive.failure
 
 
 def ablate(

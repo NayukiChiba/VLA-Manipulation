@@ -20,12 +20,20 @@ class ExperimentSettings:
     language_dev: Mapping
     schedule: Mapping
     training: Mapping
+    parallel: Mapping
+
+    def execution(self) -> dict:
+        """串行保留原始签名，并行进程数参与清单摘要和续跑编号。"""
+        if not self.parallel["enabled"]:
+            return {}
+        return {"parallel": dict(self.parallel)}
 
 
 def baseline(settings: ExperimentSettings, development: bool = False):
     """在加载模型前生成完整基准或独立开发样本。"""
     cases = benchmark(settings.study, development)
     protocol = {
+        **settings.execution(),
         "model": dict(settings.model),
         "evaluation": dict(settings.evaluation),
         "cases": [asdict(c) for c in cases],
@@ -43,6 +51,7 @@ def design(settings: ExperimentSettings, development: bool = False):
         forbidden.extend(texts)
     cases = controlled(settings.study, settings.controlled, forbidden, development)
     protocol = {
+        **settings.execution(),
         "cases": [asdict(c) for c in cases],
         "model": dict(settings.model),
         "evaluation": dict(settings.evaluation),
