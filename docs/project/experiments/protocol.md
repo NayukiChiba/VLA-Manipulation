@@ -85,16 +85,16 @@ python main.py baseline run
 
 ### 归档与异常
 
-`application/use_cases/evaluation/study.py` 的 `assess` 要求 CUDA 和 20 Hz。`infrastructure/storage/studies.py` 的 `StudyArchive.open` 对规范序列化的完整计划求 SHA-256，目录名由阶段和摘要前 16 位组成。终端的 `study=… commit=…` 是找回这批实验的依据。
+`application/use_cases/evaluation/study.py` 的 `assess` 要求 CUDA 和 20 Hz。`infrastructure/storage/eval.py` 的 `StudyArchive.open` 对规范序列化的完整计划求 SHA-256，目录名由阶段和摘要前 16 位组成。终端的 `study=… commit=…` 是找回这批实验的依据。
 
 | 查什么 | 位置 | 读哪个字段 |
 | --- | --- | --- |
-| 实际批次 | `paths.archive_dir/studies/<批次>/plan.json` | `commit`、`cases`、`model`、`evaluation`，受控实验另有 `act`、`stats` 等 |
+| 实际批次 | `paths.archive_dir/eval/<批次>/plan.json` | `commit`、`cases`、`model`、`evaluation`，受控实验另有 `act`、`stats` 等 |
 | 完整回合 | 同目录的 `<策略>_<条件>_<套件>_t<任务>_s<种子>_i<初态>.zip` | `config.json` 的 `case` 和 `evaluation`，`result.json` 的 `key`、`signature`、`reason` |
 | 逐步输入与结果 | 包内 `steps.jsonl`、`initial.png`、`terminal.png`、`episode.mp4` | 每行的 `chunk`、`raw`、`action`、`state` 与结束标志 |
 | 单次执行异常 | 同目录的 `errors/<回合键>_<会话>.json` | `session`、`case`、异常类型 `error` 和批次 `signature` |
 
-`paths.runs_dir/studies/<批次>/runs/<会话>/<回合键>/` 保存本次执行的散文件。外置归档时，查看持久化 ZIP 要用 `paths.archive_dir`。前者的同名计划文件不能证明 ZIP 已写入。详见[迁移与恢复](../usage/reproduction.md)。
+`paths.runs_dir/eval/<批次>/runs/<会话>/<回合键>/` 保存本次执行的散文件。外置归档时，查看持久化 ZIP 要用 `paths.archive_dir`。前者的同名计划文件不能证明 ZIP 已写入。详见[迁移与恢复](../usage/reproduction.md)。
 
 新回合在编码后先解码检查，再打包六个文件和 `manifest.json`。`study_store.unpack` 核对文件列表、摘要、步号和结束标志。`publish` 写入临时文件、回读后改名。进程中断后，未发布的 `.part` 不计入进度。已有 ZIP 损坏会停止续跑。先保留故障副本，确认损坏后将该包移出批次目录，再按原条件补测。禁止编辑结果或换初态。
 
@@ -202,7 +202,7 @@ print(round(row["steps"] / row["loop_seconds"], 2))
 from configs import paths
 from src.vla_manipulation.api import audit
 
-for folder in sorted((paths.archive_dir / "studies").glob("*_*")):
+for folder in sorted((paths.archive_dir / "eval").glob("*_*")):
     if not folder.name.startswith(("benchmark_", "curve_", "pilot_", "controlled_")):
         continue
     status = audit(folder, progress=True)

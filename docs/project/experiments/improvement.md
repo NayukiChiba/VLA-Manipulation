@@ -139,7 +139,7 @@ print(Counter(r["reason"] for r in all_blocks if r["steps"] < r["available"]))
 from configs import paths
 from src.vla_manipulation.api import check_schedule
 
-study = paths.archive_dir / "studies" / "DEV"
+study = paths.archive_dir / "eval" / "DEV"
 result = check_schedule(study)
 print(result["summary"])
 print(paths.chunks_dir / f"{result['sha256']}.json")

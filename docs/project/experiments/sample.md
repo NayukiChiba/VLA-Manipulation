@@ -116,7 +116,7 @@ print(
 from zipfile import ZipFile
 
 folder = plan.parent
-# 完整备份位于当前归档根时，可改为 paths.archive_dir / "studies" / sample["study"]
+# 完整备份位于当前归档根时，可改为 paths.archive_dir / "eval" / sample["study"]
 verified = 0
 for row in rows:
     path = folder / (row["key"] + ".zip")

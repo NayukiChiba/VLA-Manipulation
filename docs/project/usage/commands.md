@@ -18,7 +18,7 @@
 | 看到的值 | 从哪里取得 | 用在哪里 |
 | --- | --- | --- |
 | `smolvla_libero_spatial_s42_…Z` | `baseline eval` 最初的 `run_id=` | `baseline verify` 需要两个不同的完整编号，不传文件路径 |
-| `benchmark_…`、`controlled_…` | 批量命令的 `study=` 行，或 `studies/` 下的目录名 | 定位 `plan.json` 与回合 ZIP，交给 [audit](../experiments/protocol.md#独立复算) 复算 |
+| `benchmark_…`、`controlled_…` | 批量命令的 `study=` 行，或 `eval/` 下的目录名 | 定位 `plan.json` 与回合 ZIP，交给 [audit](../experiments/protocol.md#独立复算) 复算 |
 | `act_…` | 训练输出的 `run` 字段或 [训练目录扫描](../control/act.md#run-id) | 下文用 `ACT_RUN` 表示。传入 `training/` 下包含 `act_` 和 16 位摘要前缀的完整目录名。`benchmarks/` 下的测速编号不能用于选模 |
 | `wok73vax` 这样的短编号 | SwanLab 网页地址末段，在线训练还可看 `swanlab/online.id` | [云端查询](../../deployment/tracking.md#核对云端)，不能代替训练编号 |
 

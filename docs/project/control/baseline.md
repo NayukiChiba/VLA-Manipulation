@@ -154,7 +154,7 @@ python main.py baseline dev --limit 1
 python main.py baseline run --limit 1
 ```
 
-`dev` 用每套任务 0 的保留初态 46。`run` 默认从 Spatial 任务 0 的初态 1 开始，接着是初态 2。两条命令各自产生 `study=… commit=…`，这时找 `archive_dir/studies/<批次>/` 内的 ZIP。单回合的 `verify` 不能读取 ZIP。用[批量核验示例](../experiments/protocol.md#独立复算)读取基准，查看 `verified` 和 `next`，再决定是否执行剩余回合。
+`dev` 用每套任务 0 的保留初态 46。`run` 默认从 Spatial 任务 0 的初态 1 开始，接着是初态 2。两条命令各自产生 `study=… commit=…`，这时找 `archive_dir/eval/<批次>/` 内的 ZIP。单回合的 `verify` 不能读取 ZIP。用[批量核验示例](../experiments/protocol.md#独立复算)读取基准，查看 `verified` 和 `next`，再决定是否执行剩余回合。
 
 ## 出错停在哪一步 {#errors}
 

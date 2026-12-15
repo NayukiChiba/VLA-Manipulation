@@ -138,7 +138,7 @@ python main.py ablate run ACT_RUN
 
 ## 4　确认一次调用到底留下了什么 {#audit}
 
-把终端的 `study=` 后的编号抄下来。先用仓库自带的小样本运行下例，随后可以用自己的 `paths.archive_dir / "studies" / "批次目录名"` 替换 `folder`。仅对 `benchmark_`、`curve_`、`pilot_`、`controlled_` 批次使用。`dev_` 走[开发轨迹诊断](../experiments/improvement.md#开发回放与冻结判据)。
+把终端的 `study=` 后的编号抄下来。先用仓库自带的小样本运行下例，随后可以用自己的 `paths.archive_dir / "eval" / "批次目录名"` 替换 `folder`。仅对 `benchmark_`、`curve_`、`pilot_`、`controlled_` 批次使用。`dev_` 走[开发轨迹诊断](../experiments/improvement.md#开发回放与冻结判据)。
 
 ```python
 from configs import paths
