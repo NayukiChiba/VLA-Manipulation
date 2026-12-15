@@ -1,4 +1,4 @@
-# 本地 Linux GPU 部署规划
+# Linux GPU 与 AutoDL 部署
 
 适用于可访问 NVIDIA GPU 的 Linux 主机。macOS 本机用于编辑文档、检查配置和编译论文。依赖已写入 `uv.lock`，实际 GPU、驱动和 CUDA 版本待实测。执行命令见 [M1 验收](../course/plan/m1-environment.md#gpu)。
 
@@ -9,6 +9,27 @@
 - 路径由 `configs/paths.yaml` 的 `autodl_disk` 定义。将代码和数据放在数据盘内不同目录。独立归档根为 `/root/autodl-tmp/VLA-Manipulation-archive`。保留足够的模型、双相机示范缓存、视频及检查点空间。
 - `configs/storage.yaml` 默认仍为 Colab。选择 `autodl` 时仅接受一张可识别的显卡。首次初始化只接受空的项目归档目录，后续读取本机设备摘要。设备变更、标志缺失或归档指向外部链接时停止。不要手改标记或从 T4 复制回合。
 - 单写者复跑锁在归档目录中，拒绝第二个复跑进程。训练状态在 `outputs/training`，回合和逐步证据在 `outputs/studies`。应对完整归档独立备份，SwanLab 仅记录指标。参考 [AutoDL 数据保留说明](https://www.autodl.com/docs/instance_data/)。
+
+## 一键准备训练环境
+
+在 AutoDL 单卡实例上选 Linux x86_64，安装 Git 和 uv。项目锁定 Python 3.12、PyTorch 2.15.0、CUDA 13.2 与 torchvision 0.29.2。按 [NVIDIA 兼容表](https://docs.nvidia.com/deploy/cuda-compatibility/latest/minor-version-compatibility.html)选 580 或更新的驱动，容器还要提供 NVIDIA EGL。建议预留 80 GB 可用空间，并在开跑前用 `df -h` 核对。预装 PyTorch 的版本不影响独立项目环境。
+
+```bash
+cd /root/autodl-tmp
+git clone https://github.com/NayukiChiba/VLA-Manipulation.git
+cd VLA-Manipulation
+export VLA_EXPERIMENT=autodl
+uv run --no-project --python 3.12 main.py download --training
+```
+
+命令先用标准库检查驱动、设备数和工具，再用 uv 按锁文件安装到项目的 `.venv`。已设置 `UV_PROJECT_ENVIRONMENT` 时沿用该专用环境。它将执行以下核验。
+
+1. 在设备上计算张量并创建离屏上下文。检查 NVIDIA 厂商、实际渲染器、显卡与 CUDA 版本。初始化独立归档标记。
+2. 按固定版本缓存场景、SmolVLA 和分词器。用预留初态 0 跑一次仿真，回读视频。超时如实记录，这个回合不计入正式分母。
+3. 有完整缓存时读取示范分区、类型和形状，否则准备数据并校验清单摘要。检查 MiniLM 开发集，预取并核对 ACT 的 ResNet18 初始权重。
+4. 输出设备、试跑编号、模型及数据摘要。失败时检查相应阶段，修正后用原命令重试。现有 `setup` 仍只检查首帧，普通 `download` 仍用于已发布复核附件。
+
+新终端进入相同仓库并再次导出 `VLA_EXPERIMENT=autodl`。默认 Hugging Face 与 Torch 缓存在数据盘的 `.cache/vla/`，已设置的 `HF_HOME` 和 `TORCH_HOME` 优先。运行训练命令时使用 `.venv/bin/python`，普通 `uv sync` 会移除可选训练组。
 
 ## 预检
 
