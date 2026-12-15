@@ -2,6 +2,16 @@
 
 如果只想改代码或核对已有实验，普通电脑就可以完成[离线验收](#offline)。要让机械臂在仿真中执行动作，先选一台可运行 CUDA 和 NVIDIA EGL 的 Linux GPU 主机。两种工作都从仓库根目录的 `main.py` 开始。
 
+## 从手头的设备开始
+
+| 你现在在哪里 | 依次阅读 | 最后能核验什么 |
+| --- | --- | --- |
+| Mac 或普通电脑 | [无卡验收](#offline) → [示例回放](../project/quickstart.md#offline) → [复算结果](../project/results.md#recompute) | 两条预实验轨迹、单任务分种子统计和命令测试 |
+| 自有 Linux 训练机 | [主机自检](./local-gpu.md#preflight) → [依赖与资源](#resources) → [批量命令](../project/batch-commands.md) | GPU、双相机渲染、权重和示范均可用 |
+| AutoDL 数据盘 | [按提交部署](./autodl.md#checkout) → [检查原卡](./autodl.md#preflight) → [观察日志](./autodl.md#monitor) → [备份](./autodl.md#backup) | 认出正在写入的进程，核对批次和独立备份 |
+| Colab 运行时 | [连接](./colab/connect-gpu.md) → [挂载](./colab/mount-drive.md) → [运行](./colab/robot-training.md) → [回读](./colab/resume-training.md) | 确认挂载位置和能跨会话保留的文件 |
+| 已有实验记录 | [SwanLab](./tracking.md) → [归档核验](../project/reproduction.md#inspect) → [迁移](../project/reproduction.md#move) | 分清在线曲线、原始回合与训练断点 |
+
 ## 1　按工作选择环境 {#platform}
 
 | 在哪里执行 | `configs/platform.yaml` | Python 虚拟环境 | 批量评测、ACT 断点写到哪里 |
