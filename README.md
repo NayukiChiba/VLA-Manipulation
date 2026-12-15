@@ -1,6 +1,8 @@
 # VLA Manipulation
 
-在 LIBERO 中复现 [SmolVLA](https://huggingface.co/lerobot/smolvla_libero)，训练无语言 ACT，对比指令改写和动作调度对机械臂抓取的影响。完整评测进行中。
+在 LIBERO 中复现 [SmolVLA](https://huggingface.co/lerobot/smolvla_libero)，训练无语言 ACT，对比指令改写和动作调度对机械臂抓取的影响。
+
+SmolVLA 在四套件基准中成功 **993/1,200（82.75%）**。另在四个任务上完成 900 个配对回合。指令改写条件下，基座、仅指令处理和组合策略分别成功 26、37、36 次，每组 60 次。[分条件结果](https://nayukichiba.github.io/VLA-Manipulation/project/experiments/protocol.html#measured) · [下载权重、逐回合记录与视频](https://github.com/NayukiChiba/VLA-Manipulation/releases/tag/reproduction-v1)
 
 [项目文档](https://nayukichiba.github.io/VLA-Manipulation/project/) · [快速开始](./docs/project/usage/quickstart.md) · [命令速查](./docs/project/usage/commands.md) · [输出目录](outputs/README.md) · [环境部署](docs/deployment/index.md) · [SwanLab](https://swanlab.cn/@NayukiChiba/VLA-Manipulation)
 

@@ -22,6 +22,6 @@ features:
     details: 跟随一次抓取，了解双相机观测、动作执行、SmolVLA 推理和 ACT 训练。
     link: /project/#control
   - title: 实验与证据
-    details: 完整评测进行中。查看对照设计，用已归档的单任务回放练习逐帧复算。
+    details: 四套件基准成功率 82.75%。查看 900 个受控回合的五组对比，复算同一初态的收益和退步。
     link: /project/#experiments
 ---
