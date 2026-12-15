@@ -48,7 +48,7 @@ tests/                             # 单元测试、离线复核和设备检查
 | 入口 | 应用层处理 | 外部实现 |
 | --- | --- | --- |
 | `baseline plan` | `evaluation/plans.py` 构造套件、任务、种子和初态组合 | 只读取配置 |
-| `baseline run` | `evaluation/study.py` 校验协议，逐项跳过已验收的样本 | `simulation/rollout.py` 首次需要时加载策略，`storage/studies.py` 保存回合 |
+| `baseline run` | `evaluation/study.py` 校验协议，逐项跳过已验收的样本 | `simulation/rollout.py` 首次需要时加载策略，`storage/eval.py` 保存回合 |
 | `act data prepare`、`act data check` | CLI 调用公开接口 `prepare_data`，校验时传入 `check=True` | `datasets/prepare.py` 选择下载解码或只读核验路径，详见[四任务示范](./dataset.md#prepare) |
 | `act train`、`act resume` | `training/session.py` 核对预算与数据，`optimization.py` 安排更新、验证和保存 | `training/act_training.py` 管理模型和优化器，`reporting/training.py` 记录曲线 |
 | `ablate run` | `evaluation/ablation.py` 绑定验证集选中的权重 | 五组共用场景、控制接口和存储 |
@@ -73,7 +73,7 @@ tests/                             # 单元测试、离线复核和设备检查
 | 1 | `main.py` → `launchers/args/__init__.py:parser` → `args/evaluation/baseline.py:register` | 得到 `command="baseline"`、`step="run"`、`limit=1`，参数类型是整数 |
 | 2 | `launchers/cli.py:main` → `api/_wiring.py:study` | CLI 先做运行时检查，再调用 `study(development=False, limit=1)`。若是 `plan` 则跳过设备，返回清单 |
 | 3 | `application/use_cases/evaluation/plans.py:baseline` → `domain/evaluation/study.py:benchmark` | 产生按套件、任务、种子和初态排序的 `Case`，默认清单仍有 1,200 项 |
-| 4 | `evaluation/study.py:assess` → `api/_wiring.py:_bind_rollout` → `infrastructure/storage/studies.py:StudyArchive.open` | 验证 CUDA、20 Hz、正预算及[工作区状态](../usage/batch-commands.md#automatic)。清单加入提交号，计算摘要，绑定已完成查询、执行、错误记录三个回调 |
+| 4 | `evaluation/study.py:assess` → `api/_wiring.py:_bind_rollout` → `infrastructure/storage/eval.py:StudyArchive.open` | 验证 CUDA、20 Hz、正预算及[工作区状态](../usage/batch-commands.md#automatic)。清单加入提交号，计算摘要，绑定已完成查询、执行、错误记录三个回调 |
 | 5 | `application/use_cases/evaluation/study.py:execute` | 按清单依次调用 `existing(case)`。已有 ZIP 通过校验后计入 `resumed`。未达新增上限时，缺失项交给调度器执行 `evaluate(case)` |
 | 6 | `infrastructure/simulation/rollout.py:create_rollout` 返回的 `evaluate` | 按需加载模型，创建回合环境，核对渲染器，准备本次策略、相机和文本，执行前预热 |
 | 7 | `application/use_cases/evaluation/episode.py:run_episode` | 依次预测动作块、逐步限幅、推进环境与写记录。见[控制循环原文](./baseline.md#eval) |
@@ -163,16 +163,16 @@ from configs import paths
 from src.vla_manipulation.api import figures, media
 
 root = paths.archive_dir
-batches = sorted((root / "studies").glob("controlled_*/plan.json"))
+batches = sorted((root / "eval").glob("controlled_*/plan.json"))
 for plan in batches:
     print(plan.parent.name)
 ```
 
-在同一个解释器中将 `CONTROLLED_ID` 换成刚刚确认的完整 `controlled_…` 编号。根目录必须同时有 `studies/` 和 `training/`。如果只需要从完整受控批次导出视频，可以只调用 `media`。
+在同一个解释器中将 `CONTROLLED_ID` 换成刚刚确认的完整 `controlled_…` 编号。根目录必须同时有 `eval/` 和 `training/`。如果只需要从完整受控批次导出视频，可以只调用 `media`。
 
 ```python
 study_id = "CONTROLLED_ID"
-source = root / "studies" / study_id
+source = root / "eval" / study_id
 index = figures(root, study_id)
 print(paths.figures_dir / study_id, sorted(index["files"]))
 summary = media(source)

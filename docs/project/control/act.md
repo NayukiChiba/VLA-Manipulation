@@ -163,7 +163,7 @@ python main.py act save ACT_RUN outputs/runs/model
 | 操作 | 前置条件与行为 | 如何确认 |
 | --- | --- | --- |
 | `check` | 读取计划和完成记录，重算入选项并校验入选权重字节，不训练也不启动仿真 | 输出 `step`、`l1`、`valid_elements`、`file`、`sha256` 等。这里的 `step` 是入选步号，可早于最后一步 |
-| `curve` | 需要 GPU、仿真环境和全部候选。每个候选都用原句条件、开发初态 46 在四个套件的任务 0 执行闭环评测 | 共 4 × 4 = 16 个开发回合。查看返回的 `checkpoints` 及 `archive_dir/studies/curve_<步号>_<摘要>/`。已核验的同名回合会跳过 |
+| `curve` | 需要 GPU、仿真环境和全部候选。每个候选都用原句条件、开发初态 46 在四个套件的任务 0 执行闭环评测 | 共 4 × 4 = 16 个开发回合。查看返回的 `checkpoints` 及 `archive_dir/eval/curve_<步号>_<摘要>/`。已核验的同名回合会跳过 |
 | `save` | 除入选权重外，还需与训练匹配的示范清单和本机已有的 SmolVLA 快照。指定新的输出目录，已有同名异内容文件会被拒绝覆盖 | 生成入选 `.safetensors`、`manifest.json`、`policy.json`。后者包含训练、检索、调度、归一化信息和基座引用。见[加载与单回合验证](./policy.md#推理包与最小验证) |
 
 评测五组策略时继续使用原始 `ACT_RUN`。按[实验协议](../experiments/protocol.md)先运行 `python main.py ablate pilot ACT_RUN`，核对 60 个联调回合，随后运行 `python main.py ablate run ACT_RUN`。这两条命令读取训练归档，无需提前导出推理包。

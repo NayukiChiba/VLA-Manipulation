@@ -286,4 +286,4 @@ print(round(loop, 4), round(len(rows) / loop, 2), round(result["elapsed_seconds"
 | 控制循环 | 3.2923 秒，25.21 步/秒 | `83 / loop_seconds` 是墙钟吞吐量。仿真仍按 20 Hz 推进 |
 | 回合总耗时 | 14.51 秒 | `elapsed_seconds` 还覆盖环境创建、预热、关闭和视频处理等阶段。该回合的编码与回读耗时约 0.85 秒 |
 
-**统计边界。** 这次核对只覆盖一个初态。复查自己的批次时，在 `paths.archive_dir/studies/<清单名>/` 找清单和 ZIP，先查 `audit(目录, progress=True)`。清单完整后再按[种子汇总与配对协议](./protocol.md#统计口径)计算总体指标。单次回放、批次进度和多种子成绩需要各自的分母。
+**统计边界。** 这次核对只覆盖一个初态。复查自己的批次时，在 `paths.archive_dir/eval/<清单名>/` 找清单和 ZIP，先查 `audit(目录, progress=True)`。清单完整后再按[种子汇总与配对协议](./protocol.md#统计口径)计算总体指标。单次回放、批次进度和多种子成绩需要各自的分母。
