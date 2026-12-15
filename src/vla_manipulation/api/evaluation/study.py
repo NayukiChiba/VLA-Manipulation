@@ -48,12 +48,12 @@ def run_matrix(cases: list, protocol: dict, prefix: str, limit: int | None) -> d
     repo = paths.config_dir.parent
 
     protocol["commit"] = clean_revision(repo)
-    archive = StudyArchive.open(protocol, prefix, paths.output_dir)
+    archive = StudyArchive.open(protocol, prefix, paths.output_dir / "runs")
     evaluate = create_rollout(
         protocol,
         archive,
         make_retriever,
-        paths.output_dir / "libero",
+        paths.cache_dir / "libero",
         controlled_config,
         language_dev_config,
         schedule_config,

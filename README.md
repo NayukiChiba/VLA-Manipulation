@@ -38,7 +38,7 @@ python main.py eval
 python main.py study
 ```
 
-首次运行会生成 `outputs/studies/benchmark_*/plan.json`。中断后在相同代码、设备和配置下重跑同一命令，程序会校验并跳过已完成的回合。只想先试一个任务时，可用 `python main.py study --limit 1` 新增一个回合。
+首次运行会生成 `outputs/runs/studies/benchmark_*/plan.json`。中断后在相同代码、设备和配置下重跑同一命令，程序会校验并跳过已完成的回合。只想先试一个回合时，可用 `python main.py study --limit 1` 新增一个回合。
 
 ## 训练 ACT
 
@@ -49,7 +49,7 @@ python main.py prepare-data --check
 python main.py train
 ```
 
-默认训练 8,000 步，每 1,000 步保存一次状态，每 2,000 步在固定验证集上评估动作误差。中断后用 `python main.py train --resume` 恢复。训练结束时记录输出中的 `run`，对应 `outputs/training/act_*/` 下的训练记录和选中权重。
+默认训练 8,000 步，每 1,000 步保存一次状态，每 2,000 步在固定验证集上评估动作误差。中断后用 `python main.py train --resume` 恢复。训练结束时记录输出中的 `run`，对应 `outputs/runs/training/act_*/` 下的训练记录和选中权重。
 
 ## 比较改进方法
 

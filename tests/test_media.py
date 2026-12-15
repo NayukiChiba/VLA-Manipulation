@@ -136,7 +136,7 @@ def test_wording_diagnostics_isolated(tmp_path, monkeypatch, failed):
         ),
     )
     api.media(tmp_path / "controlled_fixture")
-    folder = tmp_path / "media/controlled_fixture"
+    folder = tmp_path / "figures/media/controlled_fixture"
     diagnostic = folder / "diagnostics"
     report = json.loads((diagnostic / "wording.json").read_bytes())
     assert report["signature"] == "sig"
