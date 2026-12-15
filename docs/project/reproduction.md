@@ -28,14 +28,14 @@ uv run --no-sync python main.py reproduce --plan
 
 ### 在另一块磁盘上读取
 
-在新机器创建不提交的 `configs/paths.local.yaml`。只填需要覆盖的项，目录相对于仓库根目录，支持绝对路径和空格。以下示例让不同检出共享已有的只读归档与解码数据。
+在 `configs/platform.yaml` 选择平台即会使用[对应默认目录](../deployment/index.md)。只有需要自定义磁盘位置时，才创建不提交的 `configs/paths.local.yaml`。只填需要覆盖的项，目录相对于仓库根目录，支持绝对路径和空格。以下示例让不同检出共享已有的只读归档与解码数据。
 
 ```yaml
 archive_dir: "../shared experiments/runs"
 dataset_dir: "../shared experiments/dataset"
 ```
 
-`archive_dir` 指向含 `training` 与 `studies` 的目录，默认跟随 `runs_dir`。训练示范由 `dataset_dir` 指定，默认 `data/libero/`。如果已有旧版示范，直接指向原来的示范目录，再执行 `python main.py data check` 核对[示范划分](./dataset.md)。新机器没有示范时执行 `python main.py data prepare`。不要复制虚拟环境或把密钥放入路径文件。
+`archive_dir` 指向含 `training` 与 `studies` 的目录，在 local 下默认跟随 `runs_dir`。训练示范由 `dataset_dir` 指定，默认 `data/libero/`。如果已有旧版示范，直接指向原来的示范目录，再执行 `python main.py data check` 核对[示范划分](./dataset.md)。新机器没有示范时执行 `python main.py data prepare`。不要复制虚拟环境或把密钥放入路径文件。
 
 ### 目录如何生效
 
@@ -55,11 +55,11 @@ dataset_dir: "../shared experiments/dataset"
 1. 只读分析可以使用原始归档的副本。继续写入前停止旧进程，确认同步完毕，保留原件。核对 `plan.json` 中的提交、权重、数据与配置，使用原提交对应的命令。新提交会生成不同的运行编号。
 2. 完整复跑逐阶段核验已有回合。只读检查见[独立复算](./protocol.md#独立复算)。异常尝试和超时分别统计。
 3. 在相同实验条件下重新执行原来的 `baseline run` 或 `ablate run ACT_RUN`，逐包校验并跳过完成项。ACT 用 `act resume` 恢复最后一份完整状态。仅有推理用的 `.safetensors` 无法恢复训练。已结束的训练用 `act check ACT_RUN` 核对验证选模和权重。
-4. 使用冻结平台脚本启动的批次沿用[原平台入口](../deployment/local-gpu.md#reproduce)恢复。同一批次只允许一个写入进程，既有正式实验固定在同一设备。换卡后独立建档，避免把不同设备的画面摘要和延迟混入同一统计。
+4. 使用冻结提交启动的批次按 [AutoDL](../deployment/local-gpu.md#reproduce) 或 [Colab](../deployment/colab.md#reproduce) 的版本说明恢复。同一批次只允许一个写入进程，既有正式实验固定在同一设备。换卡后独立建档，避免把不同设备的画面摘要和延迟混入同一统计。
 
 ## 从头执行
 
-激活准备好的训练环境，使用干净的完整 Git 检出。以下命令分别只查看预算、执行到基准结束、验证已有阶段并继续后续步骤。
+激活准备好的训练环境，使用干净的完整 Git 检出。本机可保留未暂存的 `configs/platform.yaml` 平台选择。以下命令分别只查看预算、执行到基准结束、验证已有阶段并继续后续步骤。
 
 ```bash
 python main.py reproduce --plan

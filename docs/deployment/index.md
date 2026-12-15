@@ -4,6 +4,14 @@
 
 ## 安装依赖
 
+在仓库根目录修改 `configs/platform.yaml` 的唯一字段 `platform`。平台决定环境位置、批量归档和设备检查。默认路径由 `configs/paths.yaml` 集中管理。
+
+| platform | 虚拟环境 | 批量归档 | 训练前检查 |
+| --- | --- | --- | --- |
+| `local` | `.venv` | `outputs/runs` | 普通电脑可离线开发，训练要求 Linux 单卡 |
+| `autodl` | `.venv` | 数据盘的 `VLA-Manipulation-archive/outputs` | 仓库和归档分离，核对 GPU 标记 |
+| `colab` | `/content/py-env/VLA-Manipulation` | Drive 中的 `MyDrive/VLA-Manipulation/outputs` | 核对挂载、目录和项目标志 |
+
 所有平台从仓库根目录使用同一个安装入口。只做轻量开发可用 `uv sync --locked --inexact`。要安装本机支持的可选依赖，运行以下命令。
 
 ```bash
@@ -26,7 +34,7 @@ uv run --no-project --python 3.12 main.py download --deps-only
 
 ## 跑通基线 {#baseline}
 
-按目标平台的步骤安装依赖，激活虚拟环境后，在仓库根目录执行。冻结批次使用对应平台的脚本。
+按目标平台的步骤安装依赖，激活虚拟环境后，在仓库根目录执行。仅在接续旧归档时按原平台的冻结版本说明操作。
 
 ```bash
 python main.py baseline setup

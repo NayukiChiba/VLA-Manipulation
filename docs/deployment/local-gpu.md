@@ -4,7 +4,7 @@
 
 ## 普通 Linux 单卡
 
-准备 Git、uv 与 NVIDIA EGL，核对磁盘空间和 [CUDA 驱动兼容性](https://docs.nvidia.com/deploy/cuda-compatibility/latest/minor-version-compatibility.html)。项目使用 Python 3.12、PyTorch 2.15.0 与 torchvision 0.29.2。锁定的 CUDA 13.2 构建要求 580 或更新的驱动。首次准备需要联网。
+保留 `configs/platform.yaml` 中的 `platform: local`。准备 Git、uv 与 NVIDIA EGL，核对磁盘空间和 [CUDA 驱动兼容性](https://docs.nvidia.com/deploy/cuda-compatibility/latest/minor-version-compatibility.html)。项目使用 Python 3.12、PyTorch 2.15.0 与 torchvision 0.29.2。锁定的 CUDA 13.2 构建要求 580 或更新的驱动。首次准备需要联网。
 
 ```bash
 git clone https://github.com/NayukiChiba/VLA-Manipulation.git
@@ -16,20 +16,32 @@ python main.py reproduce --plan
 
 `--training` 要求完整仿真环境和 GPU 自检成功。它会检查实际 CUDA 运算、NVIDIA EGL 渲染、SmolVLA 权重和双相机回放，再核对示范划分、MiniLM 检索和 ResNet18 初始权重。已有环境会复用已满足的依赖。预留回合使用初态 0，超时照实记录。资源齐备后可[按阶段执行](../project/reproduction.md)或在干净检出中使用 `python main.py reproduce`。
 
-## 在 AutoDL 恢复冻结实验 {#reproduce}
+## AutoDL 单卡运行与恢复 {#reproduce}
 
-普通运行只需在 `configs/paths.local.yaml` 指定数据盘路径。以下脚本额外绑定设备，供恢复原实验版本。它要求一张可见的 NVIDIA GPU，归档保留在 `/root/autodl-tmp/VLA-Manipulation-archive/outputs`，模型文件默认在数据盘的 `.cache/vla`。首次初始化必须用空的专用目录，后续核对设备标记。不要修改标记或拼接其他设备的回合。
+在数据盘中克隆项目，将 `configs/platform.yaml` 改为 `platform: autodl`。安装命令自动选择数据盘和设备检查。单卡实验要求一张可见的 NVIDIA GPU，归档保留在 `/root/autodl-tmp/VLA-Manipulation-archive/outputs`。首次初始化必须用空的专用目录，后续核对设备标记。不要修改标记或拼接其他设备的回合。
 
 ```bash
 cd /root/autodl-tmp
 git clone https://github.com/NayukiChiba/VLA-Manipulation.git
 cd VLA-Manipulation
-uv run --no-project --python 3.12 -m scripts.autodl download --training
-.venv/bin/python -m scripts.autodl reproduce --plan
-.venv/bin/python -m scripts.autodl reproduce
+printf 'platform: autodl\n' > configs/platform.yaml
+uv run --no-project --python 3.12 main.py download --training
+source .venv/bin/activate
+python main.py reproduce --plan
 ```
 
-已有仓库与资产时，进入同一检出执行最后两条命令。版本固定为 `db4129c0707a7384407049fe6640235c7a4dad71`。基准清单为 `benchmark_b6ca1929ef97b1f5`，预期训练编号为 `act_3a017db91e580430`。使用完整 Git 历史，单写者进程锁保护串行复跑。先验收 1,200 回合，再训练、恢复、复核四个候选权重、联调和正式对照。预实验版本见 [Colab 恢复](./colab.md#reproduce)。
+新实验确认预算后使用 `python main.py reproduce`。普通运行采用当前检出的提交。切换平台只需修改上述 YAML，不要将本机选择暂存到 Git。
+
+### 接续已冻结的基准
+
+仅在恢复原有批次时，保持 `platform: autodl` 和原归档路径。在已激活的环境中先核对清单，确认没有其他写入进程后再执行第二条命令。
+
+```bash
+VLA_STORAGE_BACKEND=autodl python main.py reproduce --plan
+VLA_STORAGE_BACKEND=autodl python main.py reproduce
+```
+
+版本固定为 `db4129c0707a7384407049fe6640235c7a4dad71`。基准清单为 `benchmark_b6ca1929ef97b1f5`，预期训练编号为 `act_3a017db91e580430`。使用完整 Git 历史，单写者进程锁保护串行复跑。先验收 1,200 回合，再训练、恢复、复核四个候选权重、联调和正式对照。预实验版本见 [Colab 恢复](./colab.md#reproduce)。
 
 自动核验读取 `/root/autodl-tmp/VLA-Manipulation-archive/outputs` 下的归档。进度检查见[独立复算](../project/protocol.md#独立复算)。
 

@@ -8,7 +8,7 @@ configs/                           # 模块 YAML、路径与实验覆盖
 src/vla_manipulation/
 ├── launchers/
 │   ├── cli.py                     # 分派命令，显示结果和错误
-│   ├── bootstrap.py               # 由 uv 引导依赖安装与资源检查
+│   ├── download.py                # 由 uv 引导依赖安装与资源检查
 │   └── args/
 │       ├── runtime.py             # download、reproduce
 │       ├── evaluation/            # baseline、ablate
@@ -37,7 +37,7 @@ src/vla_manipulation/
     ├── storage/                   # 归档、签名与完整性校验
     ├── reporting/                 # 绘图、媒体编码、SwanLab
     └── runtime/                   # 解释器、版本与进程锁
-scripts/                           # 可选的平台启动脚本
+scripts/                           # 平台适配、设备校验和 Drive 同步
 tests/                             # 单元测试、离线复核和设备检查
 ```
 
@@ -50,6 +50,10 @@ tests/                             # 单元测试、离线复核和设备检查
 | `act train`、`act resume` | `training/session.py` 核对预算与数据，`optimization.py` 安排更新、验证和保存 | `training/act_training.py` 管理模型和优化器，`reporting/training.py` 记录曲线 |
 | `ablate run` | `evaluation/ablation.py` 绑定验证集选中的权重 | 五组共用场景、控制接口和存储 |
 | `reproduce` 阶段核验 | `evaluation/audit.py` 核对清单后调用领域统计 | `storage/reader.py` 逐个读取回合，内存中无需保留整批视频 |
+
+## 安装与平台配置
+
+`launchers/download.py` 读取配置，调用 uv 按锁文件安装依赖，并在目标解释器中执行资源自检。`configs/platform.yaml` 选择平台，`configs/paths.yaml` 提供路径。安装器把解析结果传给 `scripts`，由 AutoDL 适配器绑定数据盘与 GPU，或由 Colab 适配器核验 Drive。后续运行时重新检查，避免跨进程丢失渲染设置。查看帮助、预览计划和只安装依赖都不会初始化归档。
 
 ## 依赖边界
 
