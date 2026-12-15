@@ -28,7 +28,7 @@ from src.vla_manipulation.infrastructure.storage.study_store import (
 
 
 def _dataset(folder: Path):
-    if folder == paths.config_dir.parent:
+    if folder == paths.root:
         return
     target = paths.dataset_dir
     target.mkdir(parents=True, exist_ok=True)
@@ -41,7 +41,7 @@ def _dataset(folder: Path):
 
 
 def _training(folder: Path, root: Path, version: str) -> dict:
-    pinned = folder != paths.config_dir.parent
+    pinned = folder != paths.root
     _dataset(folder)
     try:
         info = prepare_data(check=True)
@@ -95,7 +95,7 @@ def run_pipeline(
         through: 最后执行的阶段，之前的阶段先验证原有记录。
         plan: 只复算清单及输出版本，不访问归档和设备。
     """
-    repo = paths.config_dir.parent
+    repo = paths.root
     pinned = bool(os.environ.get("VLA_STORAGE_BACKEND"))
     cfg = dict(reproduction_config)
     if not pinned:
@@ -120,14 +120,14 @@ def run_pipeline(
         }
     root = archive_root()
     root.mkdir(parents=True, exist_ok=True)
-    lock = Path(os.environ.get("VLA_RUN_LOCK", root / ".reproduce.lock"))
+    lock = paths.run_lock
 
     def verify(name, version):
         folder = root / "studies" / name
         result = audit(folder)
         if result["commit"] != version:
             raise ValueError("评测版本与登记不符")
-        publish(paths.output_dir / "runs/audits" / (name + ".json"), canonical(result))
+        publish(paths.audits_dir / (name + ".json"), canonical(result))
         return {
             "study": name,
             "verified": result["verified"],
@@ -136,11 +136,7 @@ def run_pipeline(
 
     def perform(stage, done):
         version = cfg[stage if stage in ("benchmark", "training") else "controlled"]
-        folder = (
-            checkout(repo, version, paths.output_dir / "runs/worktrees")
-            if pinned
-            else repo
-        )
+        folder = checkout(repo, version, paths.worktrees_dir) if pinned else repo
         if stage == "benchmark":
             expected = "benchmark_" + cfg["benchmark_signature"][:16]
             path = root / "studies" / expected

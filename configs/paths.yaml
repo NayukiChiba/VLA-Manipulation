@@ -14,6 +14,7 @@ run_lock: "{archive_dir}/.reproduce.lock"
 audits_dir: "{runs_dir}/audits"
 worktrees_dir: "{runs_dir}/worktrees"
 tracking_dir: "{runs_dir}/tracking"
+sdk_dir: outputs/runs/tracking
 instructions_dir: "{runs_dir}/diagnostics/instructions"
 chunks_dir: "{runs_dir}/diagnostics/action_chunks"
 figures_dir: "{output_dir}/figures"

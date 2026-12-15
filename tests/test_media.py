@@ -128,7 +128,9 @@ def test_wording_diagnostics_isolated(tmp_path, monkeypatch, failed):
     monkeypatch.setattr(
         renderer, "pair_rows", lambda _: {("libero_10", 0, 42, 31): block}
     )
-    monkeypatch.setattr(renderer, "paths", SimpleNamespace(output_dir=tmp_path))
+    monkeypatch.setattr(
+        renderer, "paths", SimpleNamespace(media_dir=tmp_path / "figures/media")
+    )
 
     def render(root, items, path):
         path.write_bytes(b"fixture")

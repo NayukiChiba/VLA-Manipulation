@@ -102,7 +102,7 @@ def test_portable_plan_matches_checkout(monkeypatch):
     from src.vla_manipulation.infrastructure.runtime.runner import current_revision
 
     monkeypatch.delenv("VLA_STORAGE_BACKEND", raising=False)
-    version = current_revision(paths.config_dir.parent)
+    version = current_revision(paths.root)
     plan = reproduce(plan=True)["versions"]
     assert all(plan[k] == version for k in ("training", "benchmark", "controlled"))
     assert (
@@ -145,7 +145,10 @@ def test_benchmark_launch_and_restart(pinned, tmp_path, monkeypatch):
         pipeline,
         "paths",
         SimpleNamespace(
-            config_dir=tmp_path / "configs", output_dir=tmp_path / "outputs"
+            root=tmp_path,
+            audits_dir=tmp_path / "audits",
+            worktrees_dir=tmp_path / "worktrees",
+            run_lock=root / ".lock",
         ),
     )
     monkeypatch.setattr(pipeline, "archive_root", lambda: root)

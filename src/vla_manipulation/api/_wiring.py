@@ -94,18 +94,18 @@ def run_matrix(cases: list, protocol: dict, prefix: str, limit: int | None) -> d
         protocol,
         prefix,
         limit,
-        revision=lambda: clean_revision(paths.config_dir.parent),
+        revision=lambda: clean_revision(paths.root),
         bind=_bind_rollout,
     )
 
 
 def _bind_rollout(protocol: dict, prefix: str):
-    archive = StudyArchive.open(protocol, prefix, paths.output_dir / "runs")
+    archive = StudyArchive.open(protocol, prefix, paths.runs_dir)
     evaluate = create_rollout(
         protocol,
         archive,
         make_retriever,
-        paths.cache_dir / "libero",
+        paths.libero_dir,
         controlled_config,
         language_dev_config,
         schedule_config,
@@ -175,7 +175,7 @@ def train(resume: bool = False, until: int | None = None) -> dict:
         resume,
         until,
         dataset=lambda: prepare_data(check=True),
-        revision=lambda: clean_revision(paths.config_dir.parent),
+        revision=lambda: clean_revision(paths.root),
         fit=execute,
     )
 

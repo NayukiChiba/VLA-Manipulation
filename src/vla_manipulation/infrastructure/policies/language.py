@@ -39,7 +39,7 @@ def check_language() -> dict:
     positive = [{**retrieve(s), "expected": expected} for s, expected in examples]
     negative = [retrieve(s) for s in negatives]
     commit = subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], cwd=paths.config_dir.parent, text=True
+        ["git", "rev-parse", "HEAD"], cwd=paths.root, text=True
     ).strip()
     result = {
         "commit": commit,
@@ -53,5 +53,5 @@ def check_language() -> dict:
     }
     data = canonical({**result, "records": positive + negative})
     key = sha256(data).hexdigest()
-    publish(paths.output_dir / "runs/diagnostics/instructions" / f"{key}.json", data)
+    publish(paths.instructions_dir / f"{key}.json", data)
     return {**result, "sha256": key}

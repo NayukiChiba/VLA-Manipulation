@@ -2,13 +2,13 @@
 
 import re
 from argparse import _SubParsersAction
-from pathlib import Path
 
+from configs import paths
 from src.vla_manipulation.launchers.args import parser
 
 
 def test_command_index():
-    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+    readme = (paths.root / "README.md").read_text()
     examples = re.findall(r"\bmain\.py ([^`\n]+)", readme)
     cli = parser()
     commands = set()

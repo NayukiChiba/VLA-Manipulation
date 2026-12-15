@@ -65,7 +65,7 @@ def render_media(source: Path, development: bool, *, read_study) -> dict:
         "figures": [],
         "videos": [],
     }
-    folder = paths.output_dir / "figures/media" / source.name
+    folder = paths.media_dir / source.name
     if not development:
         publish(folder / "candidates.json", canonical(options))
     with TemporaryDirectory() as tmp:

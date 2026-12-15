@@ -43,7 +43,10 @@ def training_log(folder: Path, signature: str, cfg: dict, start: int, *, commit:
     if root.absolute().is_relative_to(Path.cwd()):
         log_dir = root.absolute().relative_to(Path.cwd())
     else:
-        log_dir = Path("outputs/runs/tracking") / folder.name
+        log_dir = paths.sdk_dir / folder.name
+        if not log_dir.is_relative_to(Path.cwd()):
+            raise ValueError("请将 sdk_dir 设在工作目录内，避免日志暴露个人路径")
+        log_dir = log_dir.relative_to(Path.cwd())
     previous = (
         receipt.read_text().strip() if mode == "online" and receipt.is_file() else None
     )
