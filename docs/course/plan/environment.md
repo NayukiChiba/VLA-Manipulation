@@ -47,12 +47,12 @@ search: false
 ```bash
 export MUJOCO_GL=egl MPLBACKEND=Agg
 uv sync --locked --extra simulation
-uv run --locked --extra simulation python main.py setup
-uv run --locked --extra simulation python main.py eval
-uv run --locked --extra simulation python main.py eval
+uv run --locked --extra simulation python main.py baseline setup
+uv run --locked --extra simulation python main.py baseline eval
+uv run --locked --extra simulation python main.py baseline eval
 ```
 
-检查首帧后再做两次评测。记录两次 `eval` 打印的 `run_id`，按顺序代入 `uv run --locked --extra simulation python main.py verify 首次编号 复跑编号`。条件不一致或文件损坏时命令报错。条件相同也要查看首帧、初始状态、首次差异步、步数、终止原因和视频摘要。
+检查首帧后再做两次评测。记录两次 `eval` 打印的 `run_id`，按顺序代入 `uv run --locked --extra simulation python main.py baseline verify 首次编号 复跑编号`。条件不一致或文件损坏时命令报错。条件相同也要查看首帧、初始状态、首次差异步、步数、终止原因和视频摘要。
 
 | 文件 | 复核内容 |
 | --- | --- |

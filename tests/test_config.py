@@ -32,7 +32,7 @@ def test_no_device_fallback():
     from src.vla_manipulation.api import run
     from src.vla_manipulation.launchers.args import parser
 
-    assert parser().parse_args(["eval"]).device is None
+    assert parser().parse_args(["baseline", "eval"]).device is None
     with pytest.raises(ValueError, match="自动切换"):
         run("eval", "auto")
 

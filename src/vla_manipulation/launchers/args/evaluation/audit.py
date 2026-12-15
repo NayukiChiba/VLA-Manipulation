@@ -8,7 +8,3 @@ def register(subs) -> None:
     audit.add_argument(
         "--progress", action="store_true", help="仅检查进度，允许缺少样本"
     )
-
-    verify = subs.add_parser("verify", help="比对两个独立评测回合")
-    verify.add_argument("first")
-    verify.add_argument("second")
