@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.vla_manipulation.domain.controlled import CONDITIONS
-from src.vla_manipulation.domain.media import (
+from src.vla_manipulation.domain.evaluation.controlled import CONDITIONS
+from src.vla_manipulation.domain.reporting.media import (
     frame_indices,
     select_examples,
     shortlist,

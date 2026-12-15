@@ -5,7 +5,7 @@ from hashlib import sha256
 
 from configs import paths, training_config
 from src.vla_manipulation.api.data import prepare_data
-from src.vla_manipulation.domain.training import validate_budget
+from src.vla_manipulation.domain.learning.training import validate_budget
 from src.vla_manipulation.infrastructure.storage.study_store import (
     canonical,
     drive_root,

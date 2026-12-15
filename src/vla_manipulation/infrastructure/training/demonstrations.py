@@ -10,7 +10,7 @@ import numpy as np
 import pyarrow.parquet as pq
 from huggingface_hub import snapshot_download
 
-from src.vla_manipulation.domain.dataset import check_partition, split_demos
+from src.vla_manipulation.domain.learning.dataset import check_partition, split_demos
 from src.vla_manipulation.infrastructure.storage.study_store import canonical, publish
 
 CAMERAS = ("observation.images.image", "observation.images.image2")

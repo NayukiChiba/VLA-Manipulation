@@ -8,7 +8,7 @@ from lerobot.configs import FeatureType, PolicyFeature
 from lerobot.policies.act import ACTConfig, ACTPolicy
 from safetensors.torch import load_file
 
-from src.vla_manipulation.domain.training import window
+from src.vla_manipulation.domain.learning.training import window
 from src.vla_manipulation.infrastructure.simulation.libero import CAMERAS
 
 

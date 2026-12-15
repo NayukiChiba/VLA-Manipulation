@@ -14,8 +14,8 @@ from configs import (
 )
 from src.vla_manipulation.api.bundle import verify_bundle
 from src.vla_manipulation.api.model import describe_model
-from src.vla_manipulation.application.control import adapt
-from src.vla_manipulation.application.service import stream
+from src.vla_manipulation.application.policy.control import adapt
+from src.vla_manipulation.application.policy.service import stream
 from src.vla_manipulation.infrastructure.policies.retrieval import (
     retriever,
     training_texts,

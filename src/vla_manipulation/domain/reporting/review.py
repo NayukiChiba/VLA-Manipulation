@@ -2,8 +2,8 @@
 
 from dataclasses import asdict
 
-from src.vla_manipulation.domain.metrics import summarize
-from src.vla_manipulation.domain.pairs import compare, pair_rows
+from src.vla_manipulation.domain.evaluation.metrics import summarize
+from src.vla_manipulation.domain.evaluation.pairs import compare, pair_rows
 
 COMMON = (
     "key",

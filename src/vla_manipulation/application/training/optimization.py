@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 
-from src.vla_manipulation.domain.training import validate_budget
+from src.vla_manipulation.domain.learning.training import validate_budget
 
 
 def train_segment(

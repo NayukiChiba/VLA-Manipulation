@@ -8,7 +8,7 @@ def check_canvas():
     """在已安装可选依赖的 Colab 解释器上逐图检查输出与画布。"""
     from PIL import Image
 
-    from src.vla_manipulation.domain.controlled import CONDITIONS, GROUPS
+    from src.vla_manipulation.domain.evaluation.controlled import CONDITIONS, GROUPS
     from src.vla_manipulation.infrastructure.reporting import charts
 
     def table():

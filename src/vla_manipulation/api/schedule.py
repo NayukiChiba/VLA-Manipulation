@@ -11,8 +11,8 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from configs import paths, schedule_config, study_config
-from src.vla_manipulation.domain.schedule import gripper_sign, schedule
-from src.vla_manipulation.domain.study import benchmark
+from src.vla_manipulation.domain.evaluation.study import benchmark
+from src.vla_manipulation.domain.policy.schedule import gripper_sign, schedule
 from src.vla_manipulation.infrastructure.storage.study_store import (
     canonical,
     publish,

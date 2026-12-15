@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.vla_manipulation.domain.metrics import seed_metrics, summarize
+from src.vla_manipulation.domain.evaluation.metrics import seed_metrics, summarize
 
 
 def _row(seed, ok):

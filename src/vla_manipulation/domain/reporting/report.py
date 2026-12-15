@@ -3,7 +3,7 @@
 import csv
 import io
 
-from src.vla_manipulation.domain.controlled import CONDITIONS, GROUPS
+from src.vla_manipulation.domain.evaluation.controlled import CONDITIONS, GROUPS
 
 LABELS = {
     "act": "ACT",

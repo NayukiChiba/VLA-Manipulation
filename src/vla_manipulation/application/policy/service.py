@@ -6,7 +6,7 @@ from collections.abc import Callable
 from math import isfinite
 from typing import TextIO
 
-from src.vla_manipulation.domain.episode import bounded_action
+from src.vla_manipulation.domain.policy.episode import bounded_action
 
 
 def _image(value):

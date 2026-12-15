@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from time import perf_counter
 
-from src.vla_manipulation.domain.episode import bounded_action, end_reason
+from src.vla_manipulation.domain.policy.episode import bounded_action, end_reason
 
 
 def run_episode(

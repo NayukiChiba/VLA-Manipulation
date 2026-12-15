@@ -17,11 +17,11 @@ from configs import (
     study_config,
     training_config,
 )
-from src.vla_manipulation.application.control import adapt
-from src.vla_manipulation.application.episode import run_episode
-from src.vla_manipulation.application.study import execute
-from src.vla_manipulation.domain.controlled import instruction
-from src.vla_manipulation.domain.study import benchmark
+from src.vla_manipulation.application.evaluation.episode import run_episode
+from src.vla_manipulation.application.evaluation.study import execute
+from src.vla_manipulation.application.policy.control import adapt
+from src.vla_manipulation.domain.evaluation.controlled import instruction
+from src.vla_manipulation.domain.evaluation.study import benchmark
 from src.vla_manipulation.infrastructure.storage.study_store import (
     canonical,
     drive_root,

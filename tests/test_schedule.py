@@ -3,7 +3,7 @@
 import pytest
 
 from configs import schedule_config
-from src.vla_manipulation.domain.schedule import schedule
+from src.vla_manipulation.domain.policy.schedule import schedule
 
 
 def _a(speed=0.5, grip=1.0):

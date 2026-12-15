@@ -2,8 +2,8 @@
 
 import pytest
 
-from src.vla_manipulation.domain.controlled import CONDITIONS, GROUPS
-from src.vla_manipulation.domain.report import evaluation
+from src.vla_manipulation.domain.evaluation.controlled import CONDITIONS, GROUPS
+from src.vla_manipulation.domain.reporting.report import evaluation
 
 
 def test_raw_seeds():

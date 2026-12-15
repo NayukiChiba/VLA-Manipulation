@@ -5,7 +5,7 @@ from collections import Counter
 import pytest
 
 from configs import study_config
-from src.vla_manipulation.domain.study import benchmark
+from src.vla_manipulation.domain.evaluation.study import benchmark
 
 
 def test_population():
@@ -25,7 +25,7 @@ def test_reject_repeated_seeds():
 
 
 def test_resume_and_limit():
-    from src.vla_manipulation.application.study import execute
+    from src.vla_manipulation.application.evaluation.study import execute
 
     cases = benchmark(study_config, True)
     done = [cases[0]]

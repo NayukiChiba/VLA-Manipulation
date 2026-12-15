@@ -3,7 +3,7 @@
 import pytest
 
 from configs import dataset_config, language_config, language_dev_config
-from src.vla_manipulation.domain.language import constraints, select_instruction
+from src.vla_manipulation.domain.policy.language import constraints, select_instruction
 
 
 def test_parse_training_and_dev():

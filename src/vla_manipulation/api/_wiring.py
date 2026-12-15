@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from time import perf_counter
 
 from configs import evaluation_config, model_config, paths
-from src.vla_manipulation.application.episode import run_episode
+from src.vla_manipulation.application.evaluation.episode import run_episode
 
 
 def run(command: str, device: str | None = None) -> dict:

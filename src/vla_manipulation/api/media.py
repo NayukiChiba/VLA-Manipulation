@@ -7,13 +7,13 @@ from tempfile import TemporaryDirectory
 
 from configs import paths, study_config
 from src.vla_manipulation.api.audit import read_study
-from src.vla_manipulation.domain.media import (
+from src.vla_manipulation.domain.evaluation.pairs import pair_rows
+from src.vla_manipulation.domain.evaluation.study import benchmark
+from src.vla_manipulation.domain.reporting.media import (
     select_examples,
     shortlist,
     wording_comparison,
 )
-from src.vla_manipulation.domain.pairs import pair_rows
-from src.vla_manipulation.domain.study import benchmark
 from src.vla_manipulation.infrastructure.storage.study_store import (
     canonical,
     publish,

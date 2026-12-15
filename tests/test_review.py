@@ -4,8 +4,8 @@ from dataclasses import asdict
 
 import pytest
 
-from src.vla_manipulation.domain.review import public_row, recalculate
-from src.vla_manipulation.domain.study import Case
+from src.vla_manipulation.domain.evaluation.study import Case
+from src.vla_manipulation.domain.reporting.review import public_row, recalculate
 
 
 def test_public_recalculation():

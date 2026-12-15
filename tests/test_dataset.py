@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.vla_manipulation.domain.dataset import split_demos
+from src.vla_manipulation.domain.learning.dataset import split_demos
 
 SETTINGS = {
     "validation_fraction": 0.2,
@@ -35,7 +35,7 @@ def test_bad_inputs(tasks):
 
 
 def test_disallow_leakage_and_missing_arrays():
-    from src.vla_manipulation.domain.dataset import check_partition
+    from src.vla_manipulation.domain.learning.dataset import check_partition
 
     lengths = {"1": 5, "2": 12}
     check_partition({"task": {"train": [1], "validation": [2]}}, lengths)

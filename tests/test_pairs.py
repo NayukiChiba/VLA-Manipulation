@@ -5,7 +5,7 @@ from dataclasses import asdict
 import pytest
 
 from src.vla_manipulation.api.controlled import design
-from src.vla_manipulation.domain.pairs import compare, pair_rows
+from src.vla_manipulation.domain.evaluation.pairs import compare, pair_rows
 
 
 def sample():
