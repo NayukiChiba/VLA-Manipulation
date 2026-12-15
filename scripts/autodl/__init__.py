@@ -28,10 +28,13 @@ def autodl_root(disk: Path, *, initialize: bool = False) -> Path:
     Raises:
         RuntimeError: 数据盘或标志不符，存在跨设备恢复风险。
     """
-    root = disk / "VLA-Manipulation-archive"
+    from configs import paths
+
+    root = disk / paths.autodl_archive.relative_to(paths.autodl_disk)
     marker = root / ".vla-device.sha256"
     if (
-        not disk.is_dir()
+        root == disk
+        or not disk.is_dir()
         or root.resolve() != root
         or marker.is_symlink()
         or (root / "outputs").is_symlink()

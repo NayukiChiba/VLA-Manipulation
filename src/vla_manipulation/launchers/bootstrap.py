@@ -4,7 +4,39 @@ import os
 import platform
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+
+
+def project_paths():
+    """在安装前也使用正式的路径解析器，裸解释器由 uv 补齐读取 YAML 的依赖。"""
+    try:
+        from configs import paths
+    except ModuleNotFoundError as exc:
+        if exc.name not in {"yaml", "dotenv"} or sys.argv[1:2] != ["download"]:
+            raise
+        if not shutil.which("uv"):
+            raise RuntimeError("请先安装 uv") from exc
+        spec = sys.modules["__main__"].__spec__
+        entry = ["-m", spec.name] if spec else [sys.argv[0]]
+        os.execvp(
+            "uv",
+            [
+                "uv",
+                "run",
+                "--no-project",
+                "--python",
+                "3.12",
+                "--with",
+                "pyyaml>=6,<7",
+                "--with",
+                "python-dotenv>=1,<2",
+                "python",
+                *entry,
+                *sys.argv[1:],
+            ],
+        )
+    return paths
 
 
 def check_host() -> None:
@@ -73,10 +105,8 @@ def install_training(
     """
     if not shutil.which("uv"):
         raise RuntimeError("找不到 uv，请先安装 uv 并加入 PATH")
-    root = Path(__file__).resolve().parents[3]
-    target = Path(os.environ.get("UV_PROJECT_ENVIRONMENT", root / ".venv")).expanduser()
-    if not target.is_absolute():
-        target = root / target
+    paths = project_paths()
+    root, target = paths.root, paths.venv_dir
     status = "计划可解析" if dry_run else "已安装"
     results = []
 
