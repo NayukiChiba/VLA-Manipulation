@@ -156,7 +156,7 @@ def test_path_links_follow_overrides(tmp_path, monkeypatch):
     loaded = load_paths()
     assert loaded.root == project_paths.root
     assert loaded.snapshots_dir == tmp_path / "other settings/snapshots"
-    assert loaded.tracking_dir == tmp_path / "run files/runs/tracking"
+    assert loaded.swanlab_dir == tmp_path / "run files/runs/swanlab"
     assert loaded.autodl_hf.is_relative_to(tmp_path / "disk")
     monkeypatch.setenv("VLA_RUNS_DIR", "{archive_dir}")
     with pytest.raises(ValueError, match="无效路径引用"):

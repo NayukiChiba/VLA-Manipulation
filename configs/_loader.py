@@ -31,7 +31,7 @@ class Paths(NamedTuple):
     run_lock: Path
     audits_dir: Path
     worktrees_dir: Path
-    tracking_dir: Path
+    swanlab_dir: Path
     sdk_dir: Path
     instructions_dir: Path
     chunks_dir: Path
