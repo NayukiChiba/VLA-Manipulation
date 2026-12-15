@@ -21,7 +21,7 @@ uv run --no-project main.py reproduce --setup
 
 自动安装依赖、准备模型和示范、自检并执行实验。默认跑 1,200 个基准回合、8,000 步 ACT 训练和 900 个受控回合，会长时间占用 GPU。中断后在同一版本、设备和归档上重跑这条命令即可[续跑](https://nayukichiba.github.io/VLA-Manipulation/project/usage/reproduction.html#resume)。
 
-本机默认把批量评测写到 `outputs/runs/eval/`，ACT 断点写到 `outputs/runs/training/`，SwanLab 指标与回执写到 `outputs/runs/swanlab/`。云端批量归档的位置见[输出目录](outputs/README.md)。
+本机默认把单回合写到 `outputs/runs/episodes/`，批量评测写到 `outputs/runs/eval/`，ACT 断点写到 `outputs/runs/training/`，SwanLab 指标与回执写到 `outputs/runs/swanlab/`。云端批量归档的位置见[输出目录](outputs/README.md)。
 
 默认串行评测。要在单卡上并行跑回合，启动前把 [configs/parallel.yaml](configs/parallel.yaml) 的 `enabled` 改为 `true`，建议先用 [2 个进程试跑](https://nayukichiba.github.io/VLA-Manipulation/project/control/configuration.html#parallel)。
 
