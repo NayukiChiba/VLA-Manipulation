@@ -3,6 +3,7 @@
 import json
 import subprocess
 from pathlib import Path
+from time import perf_counter
 
 from src.vla_manipulation.launchers.args import parser
 from src.vla_manipulation.launchers.download import (
@@ -10,6 +11,23 @@ from src.vla_manipulation.launchers.download import (
     install_training,
     setup_and_reproduce,
 )
+
+
+def _evaluate(run, *args, **kwargs):
+    """按评测入口的墙钟时间计算吞吐，只计本次新归档的回合。"""
+    started = perf_counter()
+    result = run(*args, **kwargs)
+    elapsed = perf_counter() - started
+    if result and elapsed > 0:
+        batches = result.get("checkpoints", [result])
+        completed = sum(batch["completed"] for batch in batches)
+        if completed:
+            print(
+                f"batch_seconds={elapsed:.2f} "
+                f"episodes_per_min={60 * completed / elapsed:.2f}",
+                flush=True,
+            )
+    return result
 
 
 def main() -> None:
@@ -54,8 +72,11 @@ def main() -> None:
             if args.step == "plan":
                 result = ablate(plan=True)
             else:
-                result = ablate(
-                    args.act_run, development=args.step == "pilot", limit=args.limit
+                result = _evaluate(
+                    ablate,
+                    args.act_run,
+                    development=args.step == "pilot",
+                    limit=args.limit,
                 )
         elif args.command == "act":
             if args.step == "data":
@@ -65,7 +86,7 @@ def main() -> None:
             elif args.step == "check":
                 result = check_act(args.act_run)
             elif args.step == "curve":
-                result = ablate(args.act_run, development=True, curve=True)
+                result = _evaluate(ablate, args.act_run, development=True, curve=True)
             else:
                 result = export_model(args.act_run, Path(args.directory))
         elif args.command == "baseline":
@@ -78,7 +99,9 @@ def main() -> None:
             elif args.step == "plan":
                 result = study(plan=True)
             else:
-                result = study(development=args.step == "dev", limit=args.limit)
+                result = _evaluate(
+                    study, development=args.step == "dev", limit=args.limit
+                )
         else:
             cli.error("未知命令")
         print(json.dumps(result, ensure_ascii=False, indent=2))
