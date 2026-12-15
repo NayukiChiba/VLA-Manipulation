@@ -6,7 +6,7 @@ from hashlib import sha256
 
 import pytest
 
-from src.vla_manipulation.application.policy.instruction import policy_input
+from src.vla_manipulation.application.use_cases.policy.instruction import policy_input
 from src.vla_manipulation.domain.evaluation.study import Case
 from src.vla_manipulation.infrastructure.simulation.rollout import create_rollout
 from src.vla_manipulation.infrastructure.storage import studies

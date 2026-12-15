@@ -10,7 +10,7 @@ from time import perf_counter
 import torch
 from safetensors.torch import save
 
-from src.vla_manipulation.application.training.optimization import (
+from src.vla_manipulation.application.use_cases.training.optimization import (
     choose_checkpoint,
     train_segment,
 )

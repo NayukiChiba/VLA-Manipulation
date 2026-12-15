@@ -1,15 +1,18 @@
 """按固定顺序调度评测，重启时只复用经过复核的样本。"""
 
-from collections.abc import Callable
-
+from src.vla_manipulation.application.ports.evaluation import (
+    EpisodeLookup,
+    FailureRecorder,
+    Rollout,
+)
 from src.vla_manipulation.domain.evaluation.study import Case
 
 
 def execute(
     cases: list[Case],
-    existing: Callable,
-    evaluate: Callable,
-    failure: Callable,
+    existing: EpisodeLookup,
+    evaluate: Rollout,
+    failure: FailureRecorder,
     limit: int | None = None,
 ) -> dict:
     """在给定预算内执行未完成的样本，异常单列且不吞掉错误。

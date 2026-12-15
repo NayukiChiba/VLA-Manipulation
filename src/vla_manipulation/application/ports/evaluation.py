@@ -1,0 +1,23 @@
+"""批量评测依赖的外部操作。"""
+
+from typing import Protocol
+
+from src.vla_manipulation.domain.evaluation.study import Case
+
+
+class EpisodeLookup(Protocol):
+    """检查指定回合是否已有完整记录。"""
+
+    def __call__(self, case: Case, /) -> bool: ...
+
+
+class Rollout(Protocol):
+    """完成一个回合并保存证据。"""
+
+    def __call__(self, case: Case, /) -> None: ...
+
+
+class FailureRecorder(Protocol):
+    """将执行错误与正常超时分开记录。"""
+
+    def __call__(self, case: Case, error: str, /) -> None: ...

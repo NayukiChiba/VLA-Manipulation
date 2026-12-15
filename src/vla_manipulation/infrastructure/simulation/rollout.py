@@ -7,9 +7,10 @@ from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
 
-from src.vla_manipulation.application.evaluation.episode import run_episode
-from src.vla_manipulation.application.policy.control import adapt
-from src.vla_manipulation.application.policy.instruction import policy_input
+from src.vla_manipulation.application.ports.evaluation import Rollout
+from src.vla_manipulation.application.use_cases.evaluation.episode import run_episode
+from src.vla_manipulation.application.use_cases.policy.control import adapt
+from src.vla_manipulation.application.use_cases.policy.instruction import policy_input
 from src.vla_manipulation.infrastructure.storage.studies import StudyArchive
 from src.vla_manipulation.infrastructure.storage.study_store import drive_root
 
@@ -23,7 +24,7 @@ def create_rollout(
     language_dev_config: Mapping,
     schedule_config: Mapping,
     training_config: Mapping,
-) -> Callable:
+) -> Rollout:
     """绑定冻结协议与归档，在首个待执行样本到来后才加载 CUDA 实现。
 
     Args:

@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.vla_manipulation.application.evaluation.episode import run_episode
+from src.vla_manipulation.application.use_cases.evaluation.episode import run_episode
 from src.vla_manipulation.domain.policy.episode import bounded_action, end_reason
 
 
