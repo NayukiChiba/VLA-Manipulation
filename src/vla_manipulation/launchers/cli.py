@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-from src.vla_manipulation.launchers.args.m1 import parser
+from src.vla_manipulation.launchers.args import parser
 
 
 def main() -> None:

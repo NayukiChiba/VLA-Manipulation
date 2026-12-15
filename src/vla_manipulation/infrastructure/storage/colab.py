@@ -1,4 +1,4 @@
-"""在临时目录和 Drive 项目目录之间复核 M1 证据。"""
+"""在临时目录和 Drive 项目目录之间核对单回合记录。"""
 
 import json
 from pathlib import Path
