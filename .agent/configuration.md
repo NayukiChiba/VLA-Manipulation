@@ -77,7 +77,7 @@ snapshots_dir: configs/snapshots
 在 `configs/__init__.py` 中声明公开配置。
 
 ```python
-from ._loader import load_config, load_paths
+from configs._loader import load_config, load_paths
 
 paths = load_paths("paths.yaml")
 training_config = load_config("training.yaml", paths=paths)

@@ -81,6 +81,7 @@ outputs/                  # 运行记录、权重、图表、视频和评测清�
 ## 开发与验证
 
 - 在仓库根目录用 `uv sync` 同步依赖。运行依赖声明在 `pyproject.toml` 的 `[project].dependencies`，开发工具维护在 `[dependency-groups].dev`。
+- Python 导入使用仓库根目录下的绝对路径，如 `from src.vla_manipulation.api import study` 与 `from configs import paths`。测试、notebook 和文档示例遵循相同规则。
 - 新功能同步更新测试和说明。运行 `uv run ruff check .`、`uv run ruff format --check .`，有测试后运行 `uv run pytest`。检查 Python、notebook 和 Markdown 中的 Python 示例。
 - 使用 Node.js 22 或更新版本运行 `npm --prefix docs ci` 和 `npm --prefix docs run docs:build`。按 GitHub Pages 的 DOCS_BASE 复核站内链接。部署由 GitHub Pages 工作流处理。
 - Colab 和 SwanLab notebook 按单元格顺序交互验证，记录实际经过的步骤。上传前检查源码和输出中的个人信息及凭据。配置变更后重启 kernel。仅将实际验证的环境步骤标为通过。
