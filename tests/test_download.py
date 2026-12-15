@@ -202,22 +202,23 @@ def test_setup_without_config_dependencies(monkeypatch, command, missing_package
     [([], "controlled"), (["--through", "training"], "training")],
 )
 def test_setup_then_reproduce(installs, monkeypatch, options, through):
+    from unittest.mock import Mock
+
+    change_dir, replace = Mock(), Mock()
+    monkeypatch.setattr(download.os, "chdir", change_dir)
+    monkeypatch.setattr(download.os, "execv", replace)
     monkeypatch.setattr(download, "check_host", lambda: None)
     monkeypatch.setattr("sys.argv", ["main.py", "reproduce", "--setup", *options])
     cli.main()
     paths = download.project_paths()
-    check, run = installs[-2:]
+    check = installs[-1]
     assert check[0][1:] == ["-m", "src.vla_manipulation.launchers.download"]
     assert Path(check[0][0]).is_relative_to(paths.venv_dir)
-    assert run[0] == [
-        check[0][0],
-        str(paths.entry_file),
-        "reproduce",
-        "--through",
-        through,
-    ]
-    assert run[1]["cwd"] == paths.root
-    assert run[1]["check"]
+    change_dir.assert_called_once_with(paths.root)
+    python = check[0][0]
+    replace.assert_called_once_with(
+        python, [python, str(paths.entry_file), "reproduce", "--through", through]
+    )
 
 
 def test_setup_rejects_plan_and_stops_without_gpu(installs, monkeypatch):
