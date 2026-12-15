@@ -171,6 +171,45 @@ print(window(255, manifest["lengths"]["8"], cfg["chunk_size"]))
 | `steps`、`validate_every`、`save_every` | 8,000、2,000、1,000 | 总步数是验证周期的整数倍，验证周期是保存周期的整数倍 |
 | `validation_samples` | 512 | 取自留出的 5,747 个时间点，固定为 32 批 |
 
+### 在开发机上重演一次断点恢复 {#trace}
+
+下面调用真实的 `train_segment`，把优化、验证、落盘和上报换成只记顺序的函数。使用默认训练配置，从已完成的第 1,000 步继续到第 2,000 步。这个例子只需[轻量环境](./quickstart.md#offline)，没有模型更新、文件写入或网络请求。
+
+```python
+from configs import training_config
+from src.vla_manipulation.application.use_cases.training.optimization import (
+    train_segment,
+)
+
+events = []
+end = train_segment(
+    training_config,
+    1000,
+    2000,
+    update=lambda step: events.append(("update", step)),
+    validate=lambda step: events.append(("validate", step)),
+    save=lambda step: events.append(("save", step)),
+    report=lambda step: events.append(("report", step)),
+)
+print(end, len(events))
+print(events[:2])
+print(events[-4:])
+```
+
+```text
+2000 2002
+[('update', 1001), ('report', 1001)]
+[('update', 2000), ('validate', 2000), ('save', 2000), ('report', 2000)]
+```
+
+1,000 次更新各上报一次，另外验证一次、保存一次，所以共有 2,002 个事件。把终点改成 1,500 再试，程序会在第一次更新前拒绝执行，因为该步不在保存周期上。要核对检查点内的真实内容，再看[状态和索引](#run-id)。
+
+::: details 展开实际的分段循环和选模函数
+
+<<< ../../src/vla_manipulation/application/use_cases/training/optimization.py
+
+:::
+
 ## 选择规则
 
 程序从 34 条验证轨迹中展开 5,747 个时间点，以 `Random(42).sample` 不放回抽取 512 个。第 2,000、4,000、6,000、8,000 步均使用同一组起点，验证前切换评估模式并重置策略。
