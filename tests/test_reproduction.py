@@ -213,7 +213,7 @@ def test_missing_act_data_uses_checkout_command(pinned, tmp_path, monkeypatch):
     assert verify.call_args_list == [call(check=True), call(check=True)]
 
 
-def test_only_unstaged_platform_choice_is_allowed(tmp_path):
+def test_only_unstaged_platform_and_parallel_choices_are_allowed(tmp_path):
     import subprocess
 
     from src.vla_manipulation.infrastructure.runtime.runner import clean_revision
@@ -226,6 +226,8 @@ def test_only_unstaged_platform_choice_is_allowed(tmp_path):
     folder.mkdir()
     platform = folder / "platform.yaml"
     platform.write_text("platform: local")
+    parallel = folder / "parallel.yaml"
+    parallel.write_text("enabled: false\nworkers: 2")
     git("add", ".")
     git(
         "-c",
@@ -239,12 +241,23 @@ def test_only_unstaged_platform_choice_is_allowed(tmp_path):
         "test",
     )
     head = clean_revision(tmp_path)
+    parallel.write_text("enabled: true\nworkers: 2")
+    assert clean_revision(tmp_path) == head
     platform.write_text("platform: colab")
     assert clean_revision(tmp_path) == head
     (folder / "training.yaml").touch()
     with pytest.raises(ValueError, match="干净检出"):
         clean_revision(tmp_path)
     (folder / "training.yaml").unlink()
+    git("add", "configs/parallel.yaml")
+    with pytest.raises(ValueError, match="干净检出"):
+        clean_revision(tmp_path)
+    git("restore", "--staged", "configs/parallel.yaml")
+    parallel.unlink()
+    with pytest.raises(ValueError, match="干净检出"):
+        clean_revision(tmp_path)
+    git("restore", "configs/parallel.yaml")
+    assert clean_revision(tmp_path) == head
     git("add", ".")
     with pytest.raises(ValueError, match="干净检出"):
         clean_revision(tmp_path)
