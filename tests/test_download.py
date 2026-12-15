@@ -11,6 +11,7 @@ from src.vla_manipulation.launchers import download
 
 @pytest.fixture
 def installs(monkeypatch, tmp_path):
+    monkeypatch.setenv("VLA_PLATFORM", "local")
     calls = []
     monkeypatch.setattr(download.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(download.shutil, "which", lambda cmd: cmd)
