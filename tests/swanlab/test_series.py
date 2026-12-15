@@ -60,7 +60,7 @@ def test_track_once(tmp_path, monkeypatch):
 
 
 def test_project_isolation(tmp_path):
-    from src.vla_manipulation.infrastructure.tracking import sync_series
+    from src.vla_manipulation.infrastructure.reporting.tracking import sync_series
 
     with pytest.raises(ValueError, match="独立"):
         sync_series(

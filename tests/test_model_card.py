@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.vla_manipulation.infrastructure.model_card import category
+from src.vla_manipulation.infrastructure.policies.model_card import category
 
 
 def test_category():

@@ -9,7 +9,7 @@ from lerobot.policies.act import ACTConfig, ACTPolicy
 from safetensors.torch import load_file
 
 from src.vla_manipulation.domain.training import window
-from src.vla_manipulation.infrastructure.libero import CAMERAS
+from src.vla_manipulation.infrastructure.simulation.libero import CAMERAS
 
 
 def make_act(cfg: dict, pretrained: bool = True, device: str = "cuda") -> ACTPolicy:

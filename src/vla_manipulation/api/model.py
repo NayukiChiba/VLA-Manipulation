@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from configs import model_config
-from src.vla_manipulation.infrastructure.model_card import inspect_snapshot
+from src.vla_manipulation.infrastructure.policies.model_card import inspect_snapshot
 
 
 def describe_model() -> dict:

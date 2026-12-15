@@ -5,7 +5,7 @@ from hashlib import sha256
 
 import pytest
 
-from src.vla_manipulation.infrastructure.compare import compare
+from src.vla_manipulation.infrastructure.storage.compare import compare
 
 
 def _sample(directory, value=1, seed=42):
@@ -57,7 +57,7 @@ def test_reject_truncated_record(tmp_path, file):
 
 
 def test_mirror_isolated_and_idempotent(tmp_path):
-    from src.vla_manipulation.infrastructure.colab import mirror
+    from src.vla_manipulation.infrastructure.storage.colab import mirror
 
     local = tmp_path / "a"
     dest = tmp_path / "b"

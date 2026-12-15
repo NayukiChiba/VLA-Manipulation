@@ -1,8 +1,8 @@
 """提供 Colab 单回合证据归档与回读入口。"""
 
 from configs import paths
-from src.vla_manipulation.infrastructure.colab import mirror
-from src.vla_manipulation.infrastructure.study_store import drive_root
+from src.vla_manipulation.infrastructure.storage.colab import mirror
+from src.vla_manipulation.infrastructure.storage.study_store import drive_root
 
 
 def archive(first: str, second: str, restore: bool = False) -> dict:

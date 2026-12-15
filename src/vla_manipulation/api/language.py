@@ -11,8 +11,11 @@ from configs import (
     paths,
     training_config,
 )
-from src.vla_manipulation.infrastructure.retrieval import retriever, training_texts
-from src.vla_manipulation.infrastructure.study_store import canonical, publish
+from src.vla_manipulation.infrastructure.policies.retrieval import (
+    retriever,
+    training_texts,
+)
+from src.vla_manipulation.infrastructure.storage.study_store import canonical, publish
 
 
 def make_retriever():

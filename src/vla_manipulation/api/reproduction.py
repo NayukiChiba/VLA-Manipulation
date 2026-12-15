@@ -10,8 +10,12 @@ from src.vla_manipulation.api.controlled import checkpoint, design
 from src.vla_manipulation.api.data import prepare_data
 from src.vla_manipulation.api.study import study
 from src.vla_manipulation.application.reproduction import STAGES, sequence
-from src.vla_manipulation.infrastructure.runner import checkout, exclusive, execute_cli
-from src.vla_manipulation.infrastructure.study_store import (
+from src.vla_manipulation.infrastructure.runtime.runner import (
+    checkout,
+    exclusive,
+    execute_cli,
+)
+from src.vla_manipulation.infrastructure.storage.study_store import (
     canonical,
     drive_root,
     publish,

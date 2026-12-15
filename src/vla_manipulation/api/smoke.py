@@ -18,13 +18,16 @@ def smoke(folder: Path, group: str) -> dict:
         folder: export-model 生成的目录。
         group: act、smolvla 或 combined，每次只运行一组。
     """
-    from src.vla_manipulation.infrastructure.evidence import (
+    from src.vla_manipulation.infrastructure.simulation.evidence import (
         encode,
         frame,
         save_initial,
         write_json,
     )
-    from src.vla_manipulation.infrastructure.libero import environment, prepare
+    from src.vla_manipulation.infrastructure.simulation.libero import (
+        environment,
+        prepare,
+    )
 
     settings = dict(evaluation_config, initial_state=47)
     runtime = prepare("cuda", settings["seed"], paths.output_dir / "libero")

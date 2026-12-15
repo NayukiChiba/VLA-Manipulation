@@ -13,8 +13,8 @@ from configs import (
 )
 from src.vla_manipulation.api.controlled import checkpoint
 from src.vla_manipulation.api.model import describe_model
-from src.vla_manipulation.infrastructure.retrieval import training_texts
-from src.vla_manipulation.infrastructure.study_store import (
+from src.vla_manipulation.infrastructure.policies.retrieval import training_texts
+from src.vla_manipulation.infrastructure.storage.study_store import (
     canonical,
     drive_root,
     publish,

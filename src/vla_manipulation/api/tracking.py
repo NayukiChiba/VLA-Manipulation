@@ -17,8 +17,8 @@ from src.vla_manipulation.domain.series import (
     numeric,
     training_points,
 )
-from src.vla_manipulation.infrastructure.study_store import canonical, publish
-from src.vla_manipulation.infrastructure.tracking import sync_series
+from src.vla_manipulation.infrastructure.reporting.tracking import sync_series
+from src.vla_manipulation.infrastructure.storage.study_store import canonical, publish
 
 
 def series(kind: str, source: Path) -> tuple[str, list]:

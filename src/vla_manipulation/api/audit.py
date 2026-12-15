@@ -19,7 +19,7 @@ from src.vla_manipulation.domain.controlled import CONDITIONS, GROUPS, instructi
 from src.vla_manipulation.domain.metrics import seed_metrics, summarize
 from src.vla_manipulation.domain.pairs import compare, pair_rows
 from src.vla_manipulation.domain.study import benchmark
-from src.vla_manipulation.infrastructure.study_store import unpack
+from src.vla_manipulation.infrastructure.storage.study_store import unpack
 
 
 def _check_case(row: dict, case) -> None:

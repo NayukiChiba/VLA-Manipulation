@@ -14,7 +14,11 @@ from src.vla_manipulation.domain.media import (
 )
 from src.vla_manipulation.domain.pairs import pair_rows
 from src.vla_manipulation.domain.study import benchmark
-from src.vla_manipulation.infrastructure.study_store import canonical, publish, unpack
+from src.vla_manipulation.infrastructure.storage.study_store import (
+    canonical,
+    publish,
+    unpack,
+)
 
 
 def _development(source: Path):
@@ -64,7 +68,10 @@ def media(source: Path, development: bool = False) -> dict:
             a, b = selected["improvement"]
             videos.update(baseline_failure=by_key[a], improved_success=by_key[b])
 
-    from src.vla_manipulation.infrastructure.rollout_media import movie, stills
+    from src.vla_manipulation.infrastructure.reporting.rollout_media import (
+        movie,
+        stills,
+    )
 
     index = {
         "study": source.name,

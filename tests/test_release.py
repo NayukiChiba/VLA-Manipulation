@@ -2,7 +2,11 @@
 
 import pytest
 
-from src.vla_manipulation.infrastructure.release import REQUIRED, install, package
+from src.vla_manipulation.infrastructure.storage.release import (
+    REQUIRED,
+    install,
+    package,
+)
 
 
 def test_round_trip(tmp_path):

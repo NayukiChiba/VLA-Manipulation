@@ -6,7 +6,10 @@ from hashlib import sha256
 from configs import paths, training_config
 from src.vla_manipulation.api.data import prepare_data
 from src.vla_manipulation.domain.training import validate_budget
-from src.vla_manipulation.infrastructure.study_store import canonical, drive_root
+from src.vla_manipulation.infrastructure.storage.study_store import (
+    canonical,
+    drive_root,
+)
 
 
 def train(resume: bool = False, until: int | None = None) -> dict:
@@ -33,7 +36,7 @@ def train(resume: bool = False, until: int | None = None) -> dict:
 
     if git("status", "--porcelain"):
         raise ValueError("请使用干净检出进行训练")
-    from src.vla_manipulation.infrastructure.act_training import fit
+    from src.vla_manipulation.infrastructure.training.act_training import fit
 
     protocol = {"commit": git("rev-parse", "HEAD"), "training": cfg, "dataset": info}
     key = "act_" + sha256(canonical(protocol)).hexdigest()[:16]
