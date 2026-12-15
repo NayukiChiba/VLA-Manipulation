@@ -10,7 +10,7 @@
 | 参数、变量和属性 | `snake_case` | `episode_id`、`active_episodes`、`self.data_dir` |
 | 类、异常类和类型别名 | `PascalCase` | `EpisodeStore`、`EpisodeNotFoundError`、`EpisodeId` |
 | 常量 | `UPPER_SNAKE_CASE` | `API_VERSION`、`CONFIG_DIR` |
-| 项目维护的配置键、数据目录和缓存目录 | `snake_case` | `request_timeout_seconds`、`raw_episodes/`、`episode_cache/` |
+| 项目维护的配置键与数据目录 | `snake_case` | `request_timeout_seconds`、`raw_episodes/`、`training/` |
 
 - 函数名写动作，类型名写所代表的对象。例如，`load_settings()` 表示读取配置，`AppSettings` 表示读取后的配置对象。
 - 带单位的值在命名中标明单位，例如 `retry_delay_seconds` 和 `max_file_size_bytes`。可由配置调整的值在配置文件中用同样明确的键名维护。

@@ -15,6 +15,8 @@ status = audit(sample, progress=True)
 print(status["verified"], len(cases))
 ```
 
+上述 `audit` 是只读 Python 接口。复跑在阶段结束时自动核验归档。示例只含一个回合，不能据此给出总体成功率。
+
 内部用例 `inspect_study` 依赖 `application/ports/evaluation.py` 的 `StudyReader` 协议。基础设施层的 `DirectoryReader` 实现按需读取清单与回合。新存储实现沿用同一接口，避免将具体目录规则带入评测逻辑。
 
 ## 变更规则

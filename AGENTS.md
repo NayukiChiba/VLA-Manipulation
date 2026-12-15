@@ -33,7 +33,9 @@ src/vla_manipulation/
 ├── application/              # ports 定义接口，use_cases 组织步骤
 ├── domain/                   # learning、evaluation、policy、reporting 规则
 └── infrastructure/           # 数据、模型、仿真、训练、存储、进程和图表
-configs/                      # 加载器与 YAML
+configs/                      # 统一路径、模块 YAML 和实验差异
+data/libero/                  # 本机生成的训练示范，默认不提交
+data/simulator/               # 本机仿真配置，默认不提交
 scripts/                      # 平台环境与持久化适配
 docs/project/                 # 选型、协议、运行、迁移
 docs/deployment/              # 安装、设备与实验记录
@@ -44,13 +46,13 @@ outputs/figures/              # 分析图表和回放
 ```
 
 - `VLA-Manipulation-reports/` 是独立私有仓库，在其中工作先阅读它自己的 `AGENTS.md`。不要把私有仓库、署名、私人文件或密钥提交到公开项目。
-- 运行目录按文件名放行已审查的小型记录。换机验证见[运行与复现](docs/project/reproduction.md)。大文件与私有交付另行备份，不上传原始日志、检查点或身份信息。
+- 运行目录按文件名放行已审查的小型记录。换机验证见[运行与复现](docs/project/reproduction.md)。大文件与私有交付另行备份。公开 Git 不提交整批日志、训练断点或身份信息。SwanLab 使用经过筛选的训练指标与运行日志。
 
 ## 配置管理
 
 - 运行参数按职责分别写入模块 YAML。字段和非敏感默认值在 YAML 中维护。给现有模块新增字段时编辑对应的 YAML。
 - `configs/__init__.py` 负责加载和公开导出。调用方直接使用 `from configs import paths` 或导入对应模块的 `*_config`。
-- 配置目录、dotenv 文件和公共路径由 `configs/paths.yaml` 管理，相对路径基于仓库根目录解析。机器覆盖写入被忽略的 `configs/paths.local.yaml`。
+- 配置目录、dotenv 文件和公共路径由 `configs/paths.yaml` 管理，相对路径基于仓库根目录解析。机器覆盖写入被忽略的 `configs/paths.local.yaml`。业务代码与平台脚本使用 `paths.root` 和相应字段，不推断目录层级，不散落机器路径。
 - 模块参数按默认 YAML、选定的实验 YAML、`.env`、进程环境变量和显式启动参数的顺序覆盖。个人账号和 API Key 等凭据由环境或被 Git 忽略的 `.env` 提供。
 
 ## 运行与复现
@@ -59,16 +61,16 @@ outputs/figures/              # 分析图表和回放
 - 每次 Colab 启动成功后，立即用输入框提醒用户挂载 Google Drive。确认授权后核对真实挂载点，禁止向未挂载的同名目录写入。只向 MyDrive 下的 VLA-Manipulation 项目归档，按运行编号复核摘要，结束后先核对备份，按照用户指示保留或释放运行时。
 - 工作空间可沿用 Go2 的私有配置，SwanLab 使用独立项目。禁止将整个环境文件上传到云盘、笔记本、公开仓库或实验日志。私有交付由用户打包和发送。
 - 根入口只负责 `download`、`baseline`、`data`、`act`、`ablate`、`reproduce`。归档检查、分析绘图、回放处理及推理集成使用 Python 接口。依赖由外层指向内层，仿真和模型实现置于基础设施层。
-- 每次正式运行固定代码、权重、数据版本和种子，保存实际配置与逐回合日志。SwanLab 用于比较实验，本地记录须能单独复算。遵守[实验协议](docs/project/protocol.md)。
+- 每次正式运行固定代码、权重、数据版本和种子，保存实际配置与逐回合日志。SwanLab 用于比较实验，本地记录须能单独复算。实验名采用 `Platform-Model-Stage-Hash`，设备型号留在环境字段。遵守[实验协议](docs/project/protocol.md)。
 - 区分论文数字、上游结果、本项目实测和计划。记录第三方许可与复现边界，不把单回合验证写成正式结果。
 
 ## 开发与验证
 
-- 在仓库根目录用 `uv sync --locked --inexact` 同步开发依赖。仿真和 SwanLab 共用同一个虚拟环境。运行依赖声明在 `pyproject.toml` 的 `[project].dependencies`，开发工具维护在 `[dependency-groups].dev`。
+- 在仓库根目录用 `uv sync --locked --inexact` 同步开发依赖。仿真和 SwanLab 共用同一个虚拟环境。基础依赖、仿真与分组可选依赖、开发工具分别维护在 `pyproject.toml` 的 `[project].dependencies`、`[project.optional-dependencies]` 和 `[dependency-groups].dev`。
 - Python 导入使用仓库根目录下的绝对路径，如 `from src.vla_manipulation.api import study` 与 `from configs import paths`。测试、notebook 和文档示例遵循相同规则。
-- 新功能同步更新测试和说明。运行 `uv run --no-sync ruff check .`、`uv run --no-sync ruff format --check .`，有测试后运行 `uv run --no-sync pytest`。检查 Python、notebook 和 Markdown 中的 Python 示例。
+- 新功能同步更新测试和说明。运行 `uv run --no-sync ruff check .`、`uv run --no-sync ruff format --check .`，运行 `uv run --no-sync pytest`。检查 Python、notebook 和 Markdown 中的 Python 示例。
 - 使用 Node.js 22 或更新版本运行 `npm --prefix docs ci` 和 `npm --prefix docs run docs:build`。按 GitHub Pages 的 DOCS_BASE 复核站内链接。部署由 GitHub Pages 工作流处理。
-- Colab 和 SwanLab notebook 按单元格顺序交互验证，记录实际经过的步骤。上传前检查源码和输出中的个人信息及凭据。配置变更后重启 kernel。仅将实际验证的环境步骤标为通过。
+- Colab notebook 按单元格顺序验证，记录实际经过的步骤。SwanLab 测试位于 `tests/swanlab/`，云端检查用 CLI 回读。上传前检查源码和输出中的个人信息及凭据。配置变更后重启 kernel。仅将实际验证的环境步骤标为通过。
 
 ## Issue 与 PR
 
