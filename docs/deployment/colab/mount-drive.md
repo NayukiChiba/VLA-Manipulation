@@ -68,9 +68,9 @@ colab exec -s vla-demo -f "$probe_dir/test_drive_mount.ipynb"
 | `/content/py-env/VLA-Manipulation/` | 项目 Python 3.12 与锁定依赖 | 新会话从锁文件重建 |
 | `仓库/data/libero/`、`仓库/data/simulator/` | 解码示范、当前主机的仿真路径 | 保留数据版本与摘要，新会话重建 |
 | `仓库/outputs/runs/<run_id>/` 和 `仓库/configs/snapshots/<run_id>/` | 单回合视频、动作、配置 | [显式同步两个完整回合](./resume-training.md#mirror) |
-| `仓库/outputs/runs/studies/` | 清单副本和本次执行的散文件 | 按批次编号到项目盘复核 ZIP |
-| `仓库/outputs/runs/audits/`、`仓库/outputs/runs/tracking/` | 流程核验结果、实验记录和默认外置归档下的 SDK 日志 | 保留需要的核验文件和日志，离线记录需另行备份 |
-| `项目盘/outputs/studies/` | 按批次写入的计划、完整回合 ZIP 和异常记录 | 核对清单签名、已验证数和下一回合 |
+| `仓库/outputs/runs/eval/` | 清单副本和本次执行的散文件 | 按批次编号到项目盘复核 ZIP |
+| `仓库/outputs/runs/audits/`、`仓库/outputs/runs/swanlab/` | 流程核验结果、实验记录和默认外置归档下的 SDK 日志 | 保留需要的核验文件和日志，离线记录需另行备份 |
+| `项目盘/outputs/eval/` | 按批次写入的计划、完整回合 ZIP 和异常记录 | 核对清单签名、已验证数和下一回合 |
 | `项目盘/outputs/training/` | ACT 计划、状态、索引、候选权重和最终选模记录 | 按 `act_…` 编号核查最新一对索引与状态 |
 
 只读写 Drive 中的项目目录。不要同步整个 `MyDrive`、检出目录、Python 环境、`.env`、授权文件或个人账号配置。
@@ -83,6 +83,6 @@ colab exec -s vla-demo -f "$probe_dir/test_drive_mount.ipynb"
 archive_dir: "{colab_archive}/outputs/experiment-b"
 ```
 
-重新启动 Python 进程，用 [`download --dry-run`](./robot-training.md#install) 确认 `archive` 指到 `…/outputs/experiment-b`。批量 ZIP 和 ACT 状态会写到该目录下的 `studies/` 和 `training/`。单回合[同步脚本](./resume-training.md#mirror)仍按运行编号保存到项目盘的 `outputs/runs/` 与 `configs/snapshots/`。接续同一实验时记得恢复相同路径覆盖。
+重新启动 Python 进程，用 [`download --dry-run`](./robot-training.md#install) 确认 `archive` 指到 `…/outputs/experiment-b`。批量 ZIP 和 ACT 状态会写到该目录下的 `eval/` 和 `training/`。单回合[同步脚本](./resume-training.md#mirror)仍按运行编号保存到项目盘的 `outputs/runs/` 与 `configs/snapshots/`。接续同一实验时记得恢复相同路径覆盖。
 
 完成挂载检查后，继续[在临时盘准备环境](./robot-training.md#install)。

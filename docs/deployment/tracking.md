@@ -7,10 +7,10 @@
 | 你刚做的操作 | 首先检查 | 会自动出现在云端吗 |
 | --- | --- | --- |
 | `baseline setup` 或 `baseline eval` | `runs_dir/<run_id>/result.json` 和单回合文件 | 当前入口只写本地。下方历史预实验的回放已单独记录 |
-| `baseline run` 或 `ablate run` | `archive_dir/studies/<批次>/` 的回合包与 `errors/` | 当前批量入口只写归档。看板的实时进度来自已有批次的独立同步，重新执行命令不会自动创建同名进度曲线 |
+| `baseline run` 或 `ablate run` | `archive_dir/eval/<批次>/` 的回合包与 `errors/` | 当前批量入口只写归档。看板的实时进度来自已有批次的独立同步，重新执行命令不会自动创建同名进度曲线 |
 | `act train` 或 `act resume` | 终端 `SwanLab online/offline run=… start=…`，训练目录下的 `step_*.json` | 当前源码逐步调用 SDK，在线模式可见。离线模式保留本机日志 |
 | `reproduce` | 先确认终端正在执行哪个子进程 | 进入当前版本 ACT 阶段后才由训练进程直接记损失，前面的基准阶段没有更新步 |
-| Python `track` | `tracking_dir/<类型>_<完整摘要>/series.json` 和模式回执 | 由 `mode` 与 `online` 决定。只复算已结束的相应序列 |
+| Python `track` | `swanlab_dir/<类型>_<完整摘要>/series.json` 和模式回执 | 由 `mode` 与 `online` 决定。只复算已结束的相应序列 |
 
 若想把**正在训练的曲线**接到自己的工作区，先做[凭据预检](#credentials)。如果只有旧归档，直接看[补传](#从归档复算)。
 
@@ -90,7 +90,7 @@ python main.py act resume
 
 - `configs/swanlab.yaml` 的 `training_mode: auto` 在两项凭据齐全时使用在线模式，缺少时离线保存。可显式指定 `online` 或 `offline`。在线初始化失败会报错，请核对凭据和网络后从最近的完整状态恢复。
 - 每个更新步记录 `train/loss`、`train/norm`。每 2,000 步追加同一步的 `validation/l1`。首次直接训练会记录标准输出中的进度、硬件与依赖版本。配置包含执行版本、训练超参数、数据摘要与软件版本。关闭主机名、完整命令、Git 远程地址和标准错误采集。请勿在训练输出中打印凭据。云端编号保存在训练目录的 `swanlab/online.id`。迁移训练时一并保留。
-- 离线模式默认将日志写入训练目录的 `swanlab/`。训练归档位于项目之外时，SDK 日志在本地 `outputs/runs/tracking/<训练编号>/`，在线恢复编号仍在原训练归档。日志按分段保存。登录后按 SDK 提示用 `swanlab sync 日志目录` 上传。切换在线模式不会自动补传此前离线记录。恢复实验时 SDK 会限制部分环境与终端采集，检查续训进度请同时核对绝对步号和训练目录的 `step_*.json`。
+- 离线模式默认将日志写入训练目录的 `swanlab/`。训练归档位于项目之外时，SDK 日志在本地 `outputs/runs/swanlab/<训练编号>/`，在线恢复编号仍在原训练归档。日志按分段保存。登录后按 SDK 提示用 `swanlab sync 日志目录` 上传。切换在线模式不会自动补传此前离线记录。恢复实验时 SDK 会限制部分环境与终端采集，检查续训进度请同时核对绝对步号和训练目录的 `step_*.json`。
 - 已经启动的历史版本可由本地只读同步归档。旧版 ACT 每 1,000 步提交一次完整的训练历史，曲线随检查点成批更新。回合监控可能滞后于设备上的实际进度。
 
 ### 从一次更新追到曲线
@@ -110,11 +110,11 @@ import json
 from configs import paths, swanlab_config
 from src.vla_manipulation.api import track
 
-source = paths.archive_dir / "studies" / "BENCHMARK_ID"
+source = paths.archive_dir / "eval" / "BENCHMARK_ID"
 if swanlab_config["mode"] != "offline":
     raise ValueError("先把复算模式设为 offline，再检查待记录的指标")
 receipt = track("benchmark", source)
-folder = paths.tracking_dir / f"benchmark_{receipt['sha256']}"
+folder = paths.swanlab_dir / f"benchmark_{receipt['sha256']}"
 points = json.loads((folder / "series.json").read_bytes())
 print(receipt["mode"], [step for step, metrics in points])
 print(sorted(points[0][1]))
@@ -128,8 +128,8 @@ print(sorted(points[0][1]))
 | --- | --- | --- |
 | language | `outputs/runs/diagnostics/instructions/<摘要>.json` | 1，检查文件名、模型、数据与样本数 |
 | training | 归档内的 `training/act_*` 目录 | 完整训练历史、更新步与定期验证 |
-| benchmark | `studies/benchmark_*` 目录 | 三个种子，须核验 1,200 回合 |
-| controlled | `studies/controlled_*` 目录 | 三个种子，须核验 900 回合与 60 个配对块 |
+| benchmark | `eval/benchmark_*` 目录 | 三个种子，须核验 1,200 回合 |
+| controlled | `eval/controlled_*` 目录 | 三个种子，须核验 900 回合与 60 个配对块 |
 
 在线与离线回执分别保存。复算入口和实时训练使用不同实验，切勿将种子间的连线解释为训练进展。SwanLab 只保存选定的指标，原始日志、视频和恢复状态见[归档迁移](../project/usage/reproduction.md)。
 

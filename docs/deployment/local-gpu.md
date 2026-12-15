@@ -39,7 +39,7 @@ source .venv/bin/activate
 python main.py reproduce --plan
 ```
 
-默认结果位于仓库的 `outputs/runs/studies/` 与 `outputs/runs/training/`。需要存入其他磁盘时，在首次运行前[指定已有磁盘下的独立目录](../project/usage/reproduction.md)。普通 Linux 模式没有 AutoDL 的设备标记检查，请自行核对设备与实验版本。安装完成后跳到[第 4 节](#acceptance)。
+默认结果位于仓库的 `outputs/runs/eval/` 与 `outputs/runs/training/`。需要存入其他磁盘时，在首次运行前[指定已有磁盘下的独立目录](../project/usage/reproduction.md)。普通 Linux 模式没有 AutoDL 的设备标记检查，请自行核对设备与实验版本。安装完成后跳到[第 4 节](#acceptance)。
 
 ## 3　AutoDL 单卡运行与恢复 {#reproduce}
 
@@ -88,7 +88,7 @@ python main.py reproduce --plan
     ├── .vla-device.sha256                # 实验设备标记
     ├── .reproduce.lock                   # 完整流程的进程锁文件
     └── outputs/                          # archive_dir
-        ├── studies/<评测编号>/             # 清单、回合 ZIP、异常记录
+        ├── eval/<评测编号>/             # 清单、回合 ZIP、异常记录
         └── training/<训练编号>/            # 训练索引、断点、候选和最终选择
 ```
 
@@ -134,7 +134,7 @@ log="outputs/runs/logs/reproduce-$(date -u +%Y%m%dT%H%M%SZ).log"
 python main.py reproduce 2>&1 | tee "$log"
 ```
 
-中断后在同一 GPU、同一检出和相同配置下重新执行原命令。控制台的 `study=... commit=...` 可定位 `archive_dir/studies/<评测编号>/plan.json`。程序会复核已完成的回合包，从第一条缺失记录继续。ACT 从最后一个有效索引恢复，单独恢复训练时参阅 [ACT 训练与恢复](../project/control/act.md)。若换了 GPU，为新实验选择单独的空归档。不要改写原设备标记。
+中断后在同一 GPU、同一检出和相同配置下重新执行原命令。控制台的 `study=... commit=...` 可定位 `archive_dir/eval/<评测编号>/plan.json`。程序会复核已完成的回合包，从第一条缺失记录继续。ACT 从最后一个有效索引恢复，单独恢复训练时参阅 [ACT 训练与恢复](../project/control/act.md)。若换了 GPU，为新实验选择单独的空归档。不要改写原设备标记。
 
 ### 仅接续历史冻结批次 {#frozen}
 
@@ -154,7 +154,7 @@ VLA_STORAGE_BACKEND=autodl python main.py reproduce
 
 ## 6　保留结果和排查错误 {#troubleshooting}
 
-备份时保留整个 `VLA-Manipulation-archive/` 下的 `outputs/studies/`、`outputs/training/` 以及根目录的隐藏文件 `.vla-device.sha256`。仅复制 `outputs/` 会遗漏原设备标记，恢复时程序会拒绝初始化已有内容的目录。在原卡恢复前核对原始标记和备份来源，不要重建、修改或公开标记。另存仓库内的单回合、配置快照、日志和复核摘要。SwanLab 曲线不能恢复优化器或随机数状态。结束实例前检查[独立备份与迁移](../project/usage/reproduction.md)、[逐回合复算](../project/experiments/protocol.md#独立复算)和[平台存储说明](https://www.autodl.com/docs/instance_data/)。
+备份时保留整个 `VLA-Manipulation-archive/` 下的 `outputs/eval/`、`outputs/training/` 以及根目录的隐藏文件 `.vla-device.sha256`。仅复制 `outputs/` 会遗漏原设备标记，恢复时程序会拒绝初始化已有内容的目录。在原卡恢复前核对原始标记和备份来源，不要重建、修改或公开标记。另存仓库内的单回合、配置快照、日志和复核摘要。SwanLab 曲线不能恢复优化器或随机数状态。结束实例前检查[独立备份与迁移](../project/usage/reproduction.md)、[逐回合复算](../project/experiments/protocol.md#独立复算)和[平台存储说明](https://www.autodl.com/docs/instance_data/)。
 
 | 现象 | 定位和处理 |
 | --- | --- |
