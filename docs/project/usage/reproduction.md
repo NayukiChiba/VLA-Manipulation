@@ -116,6 +116,28 @@ db4129c b6ca1929ef97b1f5
 
 这里的 `1` 是 Git 样本中的完整回合数，与训练机进度无关。读取自己的基准时，将 `batch` 改为 `paths.archive_dir / "studies" / "实际的 benchmark_… 编号"`。受控、候选和联调批次用[逐批核验代码](../experiments/protocol.md#读取自己的归档)。完整归档上运行 `audit(batch)` 才能得到总体统计。
 
+### 离线复算同卡的两次检出 {#paired-archive}
+
+`benchmark_b6ca1929ef97b1f5` 由 `db4129c` 完成。随后切换到 `600a844`，训练 `act_0cd7513d71a8e9e0`，执行四个候选回放、开发联调及 `controlled_a60cf65e0bcb4f72`。两个版本都使用串行评测。训练的 14 个数据加载进程不改变评测并发度。
+
+在完整归档所在的机器上，让 `paths.archive_dir` 指向包含 `training/` 和 `studies/` 的目录。在新 Python 进程中先选取归档登记，再导入配置。核对这批数据时保留原有目录及签名。
+
+```python
+import os
+
+os.environ["VLA_EXPERIMENT"] = "paired_archive"
+
+from configs import paths, reproduction_config
+from src.vla_manipulation.api import audit, figures
+
+name = "controlled_a60cf65e0bcb4f72"
+print(dict(reproduction_config))
+print(audit(paths.archive_dir / "studies" / name)["verified"])
+print(figures(paths.archive_dir, name)["act"])
+```
+
+这份配置只给历史数据分析选择对应的基准和训练版本。普通 `reproduce` 在当前提交生成新清单。不要将这里的配置与旧版存储兼容选项混用，也不要重命名已有归档来绕过校验。
+
 ### 为什么换了提交就多出一个目录
 
 预览清单时不需要生成结果目录。运行时 [StudyArchive.open](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/storage/studies.py) 对包含执行提交的协议计算摘要，用前 16 个十六进制字符构成目录名。以下代码用当前检出复算，核对命令行预览里的签名。

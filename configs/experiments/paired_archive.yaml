@@ -1,0 +1,7 @@
+# 只用于离线读取同卡的两次检出。基准与选模记录均须匹配完整摘要。
+# 普通 reproduce 仍执行当前版本。此配置不用于启动旧版 CLI。
+reproduction:
+  benchmark: db4129c0707a7384407049fe6640235c7a4dad71
+  benchmark_signature: b6ca1929ef97b1f5ef9ace9bbdb838061c1ba6ba72ed969e68c6126004e4d992
+  training: 600a844275f48da9421dfe449041d94c76e9927e
+  controlled: 600a844275f48da9421dfe449041d94c76e9927e

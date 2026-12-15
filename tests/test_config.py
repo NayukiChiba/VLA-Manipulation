@@ -220,3 +220,21 @@ def test_act_loader_controls(parallel_paths, monkeypatch):
             m.setenv("VLA_ACT_LOADER_" + field, value)
             with pytest.raises(ValueError):
                 load_config("act_loader", parallel_paths)
+
+
+def test_paired_archive_preserves_reference_and_training(monkeypatch, tmp_path):
+    """离线复算匹配两个执行版本，不覆盖新训练或单卡并行设置。"""
+    paths = project_paths._replace(env_file=tmp_path / ".env")
+    for key in ("BENCHMARK", "BENCHMARK_SIGNATURE", "TRAINING", "CONTROLLED"):
+        monkeypatch.delenv(f"VLA_REPRODUCTION_{key}", raising=False)
+    monkeypatch.delenv("VLA_EXPERIMENT", raising=False)
+    base = load_config("reproduction", paths)
+    training = load_config("training", paths)
+    parallel = load_config("parallel", paths)
+    monkeypatch.setenv("VLA_EXPERIMENT", "paired_archive")
+    ref = load_config("reproduction", paths)
+    assert ref["benchmark"] == base["benchmark"]
+    assert ref["benchmark_signature"] == base["benchmark_signature"]
+    assert ref["training"] == ref["controlled"] != ref["benchmark"]
+    assert load_config("training", paths) == training
+    assert load_config("parallel", paths) == parallel
