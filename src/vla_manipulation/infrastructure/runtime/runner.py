@@ -95,11 +95,18 @@ def execute_cli(folder: Path, *args: str, revision: str | None = None) -> list[s
         stdout=subprocess.PIPE,
         text=True,
     ) as p:
-        for line in p.stdout:
-            print(line, end="", flush=True)
-            match = re.fullmatch(r"study=(\w+) commit=([a-f0-9]{40})", line.strip())
-            if match and match[2] == (revision or folder.name):
-                names.append(match[1])
+        try:
+            for line in p.stdout:
+                print(line, end="", flush=True)
+                match = re.fullmatch(r"study=(\w+) commit=([a-f0-9]{40})", line.strip())
+                if match and match[2] == (revision or folder.name):
+                    names.append(match[1])
+        except KeyboardInterrupt:
+            # 终端同时通知前台进程组。等阶段进程排空在途回合后再关闭管道和运行锁。
+            for line in p.stdout:
+                print(line, end="", flush=True)
+            p.wait()
+            raise
         if p.wait():
             raise RuntimeError(f"{args[0]} 运行失败，核对日志后用原版本恢复")
     return names
