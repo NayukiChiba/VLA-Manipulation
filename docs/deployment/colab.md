@@ -29,7 +29,7 @@ Colab 内核会向子进程传递 `MPLBACKEND=module://matplotlib_inline.backend
 ```bash
 export UV_PROJECT_ENVIRONMENT=/content/py-env/VLA-Manipulation
 export MUJOCO_GL=egl MPLBACKEND=Agg TOKENIZERS_PARALLELISM=false
-uv sync --locked --extra m1 --no-dev --python 3.12
+uv sync --locked --extra simulation --no-dev --python 3.12
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export __EGL_VENDOR_LIBRARY_FILENAMES=/content/vla-nvidia-egl.json
 printf '%s\n' '{"file_format_version":"1.0.0","ICD":{"library_path":"libEGL_nvidia.so.0"}}' > "$__EGL_VENDOR_LIBRARY_FILENAMES"
