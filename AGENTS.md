@@ -45,7 +45,12 @@ docs/project/                 # 项目文档总览
 docs/deployment/              # 安装、设备与实验记录
 notebooks/colab/              # 交互验证
 tests/                        # 单元测试、真实回放样例和设备检查
-outputs/runs/                 # 运行、归档与匿名参考样本
+outputs/runs/                 # 本地运行与匿名参考样本，远程归档根由配置选择
+├── eval/                     # 基准、曲线、联调和受控回合
+├── training/                 # ACT 训练状态、权重和选模结果
+├── swanlab/                  # 指标、回执与同步进度
+├── logs/                     # 手动保留的运行日志
+└── diagnostics/              # 环境、语言与调度检查
 outputs/figures/              # 分析图表和回放
 ```
 
