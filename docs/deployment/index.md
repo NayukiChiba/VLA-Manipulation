@@ -2,6 +2,16 @@
 
 [Linux GPU 与 AutoDL](./local-gpu.md) 用于安装依赖、训练 ACT、评测 SmolVLA 和执行五组对照。[Colab](./colab.md) 提供独立的仿真示例和 Drive 归档。普通电脑可以运行测试、检查实验计划或[复核已保存的结果](../project/reproduction.md)。
 
+## 安装依赖
+
+所有平台从仓库根目录使用同一个安装入口。只做轻量开发可用 `uv sync --locked --inexact`。要安装本机支持的可选依赖，运行以下命令。
+
+```bash
+uv run --no-project --python 3.12 main.py download --deps-only
+```
+
+先安装包含 SwanLab 的核心依赖和开发工具，再尝试完整仿真组。失败时分别安装分析、数据、物理引擎和策略依赖，并打印各组状态。遇到失败时按 uv 报错检查目标平台的软件包、网络和磁盘。预览安装计划用 `--dry-run`。激活环境后运行 `python main.py reproduce --plan` 验证入口，完整复跑需先完成 GPU 资源准备。
+
 ## 第一次运行前
 
 | 检查 | 留存证据 |
@@ -16,7 +26,7 @@
 
 ## 跑通基线 {#baseline}
 
-按目标平台的步骤安装依赖，激活虚拟环境后，在仓库根目录执行。AutoDL 需先设置 `export VLA_EXPERIMENT=autodl`。
+按目标平台的步骤安装依赖，激活虚拟环境后，在仓库根目录执行。冻结批次使用对应平台的脚本。
 
 ```bash
 python main.py baseline setup
