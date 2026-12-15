@@ -44,7 +44,7 @@ uv run --no-sync python main.py baseline verify smolvla_libero_spatial_s42_20261
 }
 ```
 
-这说明初始图像摘要与状态相同，逐行动作记录未发现差异，两次都在第 77 步成功。没有比较加载和推理耗时。要从原始文件亲自算出步数、限幅次数和时延，可以对照[回合实现](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/application/use_cases/evaluation/episode.py)。
+这说明初始图像摘要与状态相同，逐行动作记录未发现差异，两次都在第 77 步成功。没有比较加载和推理耗时。要从原始文件亲自算出步数、限幅次数和时延，见[复算真实回合](./baseline.md#replay)。
 
 ::: tip 找不到示例文件
 确认工作目录下有 `main.py`，并用 `git ls-files 'outputs/runs/*/result.json'` 确认记录随仓库检出。若改过 `runs_dir`，`verify` 会去改后的目录找编号。先在未覆盖路径的独立检出执行本例，不要把示例复制进正在写入的实验。
