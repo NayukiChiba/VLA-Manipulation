@@ -1,67 +1,60 @@
-# 工程架构与配置
+# 工程架构
 
-训练、仿真、配对评测和交付验证共享一个命令入口。各项实验是否完成以运行记录为准。
-
-## 目录布局
+从仓库根目录运行 `python main.py <命令>`。定位一个功能时，先看启动参数，再看应用用例，最后看具体的模型、环境和存储实现。
 
 ```text
-VLA-Manipulation/
-├── main.py
-├── src/vla_manipulation/
-│   ├── domain/                 # 指令、观测、动作与指标规则
-│   ├── application/            # 用例及策略、环境和记录接口
-│   ├── infrastructure/         # LeRobot、LIBERO、CSV、SwanLab
-│   ├── api/                    # 依赖组装与公开操作
-│   └── launchers/args/         # 启动适配与参数注册
-├── configs/
-│   ├── __init__.py             # 显式导出只读配置
-│   ├── _loader.py              # 读取、合并与解析路径
-│   ├── paths.yaml
-│   ├── model.yaml
-│   ├── dataset.yaml
-│   ├── training.yaml
-│   ├── evaluation.yaml
-│   ├── study.yaml              # 完整基准
-│   ├── controlled.yaml         # 配对与扰动
-│   ├── language.yaml           # 语言模型和选择阈值
-│   ├── language_dev.yaml       # 开发用语
-│   ├── schedule.yaml           # 执行前缀
-│   └── snapshots/              # 去除凭据后的生效参数
-├── notebooks/colab/
-├── tests/
-├── outputs/
-│   ├── runs/                   # 原始日志
-│   ├── dataset/                # 按示范划分的缓存
-│   ├── studies/                # 评测清单和独立回合
-│   ├── training/               # Drive 中的训练归档
-│   ├── figures/
-│   ├── videos/
-│   └── evaluation/             # 逐组与逐回合记录
-└── docs/
+main.py
+configs/                           # 模块 YAML、路径与实验覆盖
+src/vla_manipulation/
+├── launchers/
+│   ├── cli.py                     # 分派命令，显示结果和错误
+│   ├── bootstrap.py               # 仅用标准库引导 uv 安装
+│   └── args/
+│       ├── runtime.py             # download、prepare、reproduce
+│       ├── evaluation/            # baseline、ablate、audit
+│       ├── training/              # data、act
+│       ├── policy/                # 推理和策略诊断
+│       └── reporting/             # 图表、视频、实验记录
+├── api/
+│   ├── __init__.py                # 公开 Python 函数和 __all__
+│   └── _wiring.py                 # 绑定配置与具体依赖
+├── application/
+│   ├── ports/                     # 训练、回合执行与归档读取接口
+│   └── use_cases/
+│       ├── execution/             # 资源自检和多阶段顺序
+│       ├── training/              # 预算、训练分段、验证和选模
+│       ├── evaluation/            # 评测设计、回合、对照与复算
+│       ├── policy/                # 指令选择与动作执行
+│       └── reporting/             # 结果组织和报告数据
+├── domain/                        # 可独立测试的规则
+│   ├── learning/                  # 示范划分和采样
+│   ├── evaluation/                # 成功判定、配对、指标
+│   ├── policy/                    # 观测和动作约定
+│   └── reporting/                 # 曲线与图表数据规则
+└── infrastructure/
+    ├── datasets/                  # 读取视频与轨迹、构造批次
+    ├── policies/                  # SmolVLA、ACT、指令检索
+    ├── training/                  # Torch 更新、验证与检查点
+    ├── simulation/                # LIBERO、双相机、回合记录
+    ├── storage/                   # 归档、签名与完整性校验
+    ├── reporting/                 # 绘图、媒体编码、SwanLab
+    └── runtime/                   # 解释器、版本与进程锁
+scripts/                           # 可选的平台启动脚本
+tests/                             # 单元测试、离线复核和设备检查
 ```
 
-## 如何执行一次评测
+## 从命令定位代码
 
-启动层解析参数，API 装配配置、策略、仿真器与日志适配器。应用层依次重置环境、获取观测、请求动作、执行并判定终止。领域层定义动作约束和指标，外层适配器负责读写第三方格式。训练和评测复用相同的观测转换和控制约定。
-
-## 运行入口
-
-入口形式为 `python main.py <command>`。首先阅读 [基线验证](../deployment/index.md#baseline)和[实验协议](./protocol.md)。
-
-| 命令 | 职责 | 主要产物 |
+| 入口 | 应用层处理 | 外部实现 |
 | --- | --- | --- |
-| `setup` | 验证运行环境和渲染 | 设备与版本记录 |
-| `prepare-data` | 校验数据和划分 | 数据清单 |
-| `train` | 训练共享 ACT | 权重、曲线、参数快照 |
-| `eval` | 加载策略执行评测 | 原始记录与回放 |
-| `serve` | 处理策略推理请求 | 带动作约定的动作块 |
-| `study` | 完整基准及开发样本 | 分组结果和素材索引 |
-| `ablate` / `audit` | 执行配对与消融、独立复算 | 归档与种子统计 |
-| `check-language` / `check-schedule` | 开发集诊断 | 指令及动作调度记录 |
-| `describe-model` / `save-model` | 核对基座、导出选定权重 | 推理包及文件摘要 |
-| `verify-model` | [交付包的最小验证](./policy.md) | 一个独立回合及视频 |
-| `verify` | 核对两次运行条件、轨迹与视频摘要 | 首个差异步和终止原因 |
+| `baseline plan` | `evaluation/plans.py` 构造套件、任务、种子和初态组合 | 只读取配置 |
+| `baseline run` | `evaluation/study.py` 校验协议，逐项跳过已验收的样本 | `simulation/rollout.py` 首次需要时加载策略，`storage/studies.py` 保存回合 |
+| `act train`、`act resume` | `training/session.py` 核对预算与数据，`optimization.py` 安排更新、验证和保存 | `training/act_training.py` 管理模型和优化器，`reporting/training.py` 记录曲线 |
+| `ablate run` | `evaluation/ablation.py` 绑定验证集选中的权重 | 五组共用场景、控制接口和存储 |
+| `audit` | `evaluation/audit.py` 核对清单后调用领域统计 | `storage/reader.py` 逐个读取回合，内存中无需保留整批视频 |
 
-## 参数与数据流
+## 依赖边界
 
-模块默认值 → 实验覆盖 → 本地 `.env` → 进程环境变量 → 显式启动参数。相对路径按仓库根目录解析。保存去除凭据的配置快照并绑定运行编号。原始日志在本地独立可读，SwanLab 用于观察过程。运行结果经校验后选取图表与统计量进入论文，论文无需启动仿真。
+领域层只处理数据与规则。应用层通过参数和 `ports` 接口使用外部能力。基础设施层实现接口。启动层只从公开 API 调用业务功能。新增命令时，在对应的 `launchers/args/` 子包注册参数，在 `cli.py` 转发，在应用层实现步骤。依赖方向与离线导入由 `tests/test_architecture.py` 检查。
+
+`configs/paths.yaml` 管理目录。单机默认将可重建的数据放在 `.cache/`，实验记录放在 `outputs/runs/`，图表和选出的回放放在 `outputs/figures/`。详见[换机与恢复](./reproduction.md)、[配置与部署](../deployment/index.md)及[实验协议](./protocol.md)。

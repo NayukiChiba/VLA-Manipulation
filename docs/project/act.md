@@ -4,7 +4,7 @@
 
 ## 训练输入
 
-按[四任务示范](./dataset.md)生成缓存，再运行 `python main.py prepare-data --check`。预登记清单摘要为 `aea898da314617bd4eb1551bfc54809db00eb8a3480499d02b589ef29b5fa212`。训练集共 21,197 个时间点，从全部时间点均匀有放回抽样。长轨迹在训练中获得的抽样机会相应更多。
+按[四任务示范](./dataset.md)生成缓存，再运行 `python main.py data check`。预登记清单摘要为 `aea898da314617bd4eb1551bfc54809db00eb8a3480499d02b589ef29b5fa212`。训练集共 21,197 个时间点，从全部时间点均匀有放回抽样。长轨迹在训练中获得的抽样机会相应更多。
 
 - 使用 LeRobot 0.7.1 的 ACT 和 ResNet18 的 ImageNet V1 权重，输入两路 256 × 256 RGB，像素先除以 255，再按 ImageNet 通道均值与标准差变换。
 - 8 维状态和 7 维动作分别按训练帧统计标准化。动作窗口从当前时刻起向后取 50 步，超过轨迹末尾的部分填零并以 `action_is_pad` 屏蔽。推理时还原动作尺度，执行前 10 步或在环境成功时提前结束。
@@ -12,16 +12,17 @@
 
 ## 分段与恢复
 
-只在完成[独立环境与 Drive 检查](../deployment/colab.md)的 Colab GPU 上训练。请勿与正式计时并发。首次准备示范和视觉权重需联网。在主线的干净检出内使用独立 Python 环境。
+在通过[资源自检](../deployment/local-gpu.md)的单卡主机训练。请勿与正式计时并发。首次准备示范和视觉权重需联网。在主线的干净检出内使用独立 Python 环境。
 
 ```bash
-unset HF_HUB_OFFLINE
-python main.py prepare-data --check
-python main.py train --until 1000
-python main.py train --resume
+python main.py data check
+python main.py act train --until 1000
+python main.py act resume
 ```
 
-上限为 8,000 次更新，`--until` 是绝对步号，须为 1,000 的整数倍。训练批次由种子 42 和更新步号共同决定。每 1,000 步将网络、优化器、CPU 与 CUDA 随机数、指标历史和步数写入项目 Drive 的 `outputs/training/act_<摘要>/`。先存有摘要的状态文件，再提交 JSON 索引。重连后用相同提交和配置重新准备并核对数据，再执行恢复命令。不存在完成的状态索引时从头开始，损坏则中止。
+上限为 8,000 次更新，`--until` 是绝对步号，须为 1,000 的整数倍。训练批次由种子 42 和更新步号共同决定。每 1,000 步将网络、优化器、CPU 与 CUDA 随机数、指标历史和步数写入归档根下的 `training/act_<摘要>/`。先存有摘要的状态文件，再提交 JSON 索引。重连后用相同提交和配置重新准备并核对数据，再执行恢复命令。不存在完成的状态索引时从头开始，损坏则中止。
+
+训练与恢复共用 [SwanLab 实验](../deployment/tracking.md)，完整的优化器与随机数状态保存在本地检查点。恢复时须沿用相同版本与清单。训练完成后运行 `python main.py act check ACT_RUN`，将 `ACT_RUN` 换成实际编号。
 
 ## 选择规则
 

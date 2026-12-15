@@ -21,4 +21,4 @@
 | [lerobot/smolvla_libero](https://huggingface.co/lerobot/smolvla_libero) · [训练配置](https://huggingface.co/lerobot/smolvla_libero/blob/main/train_config.json) | 模型卡标注 Apache-2.0。已使用 LIBERO 数据训练，不能据此主张从未见过这些任务 |
 | [lerobot/libero](https://huggingface.co/datasets/lerobot/libero) | 数据卡标注 Apache-2.0，列出 40 个任务、1,693 条示范。记录本次实际使用的子集和修订号 |
 
-以上为选型依据。LeRobot 转换版数据卡和 LIBERO 原始数据的许可标注不同，归档时保留两处来源、署名和处理说明。[复核包来源清单](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/SOURCES.md)列出实际使用的提交、处理器、依赖、许可声明和文件摘要。分发前按实际文件逐项核对。不得将上游发布值填入本项目结果表。
+以上为选型依据。LeRobot 转换版数据卡和 LIBERO 原始数据的许可标注不同，归档时保留两处来源、署名和处理说明。[第三方来源清单](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/SOURCES.md)列出实际使用的提交、处理器、依赖、许可声明和文件摘要。分发前按实际文件逐项核对。不得将上游发布值填入本项目结果表。
