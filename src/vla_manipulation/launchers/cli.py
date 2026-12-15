@@ -14,10 +14,14 @@ def main() -> None:
 
     args = cli.parse_args()
     try:
-        if args.command == "download" and not args.training:
+        if args.command == "download":
             from src.vla_manipulation.launchers.bootstrap import install_training
 
-            install_training()
+            install_training(
+                dry_run=args.dry_run,
+                deps_only=args.deps_only,
+                require_gpu=args.training,
+            )
             return
         from src.vla_manipulation.api import (
             ablate,
@@ -41,7 +45,7 @@ def main() -> None:
             verify,
         )
 
-        if args.command == "download":
+        if args.command == "prepare":
             result = prepare_training()
         elif args.command == "figures":
             result = figures(Path(args.root), args.study)

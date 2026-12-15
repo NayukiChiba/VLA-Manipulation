@@ -21,7 +21,7 @@ def main() -> None:
     archive = autodl_root(
         disk,
         initialize=sys.argv[1:2] == ["download"]
-        and not set(sys.argv[2:]) - {"--training"},
+        and not set(sys.argv[2:]) - {"--training", "--deps-only"},
     )
     os.environ.setdefault("HF_HOME", str(disk / ".cache/vla/huggingface"))
     os.environ.setdefault("TORCH_HOME", str(disk / ".cache/vla/torch"))

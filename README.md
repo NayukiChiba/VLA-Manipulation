@@ -13,14 +13,16 @@ git clone https://github.com/NayukiChiba/VLA-Manipulation.git
 cd VLA-Manipulation
 ```
 
-训练和仿真使用 Linux x86_64、单张 NVIDIA GPU、580 或更新的驱动及 NVIDIA EGL。以下命令安装锁定的 Python 3.12 环境，下载模型与示范，并用一个预留回合检查渲染和推理。
+开发机和训练机都可以运行以下命令。只想预览安装清单时，加上 `--dry-run`。
 
 ```bash
 uv run --no-project --python 3.12 main.py download
 source .venv/bin/activate
 ```
 
-已经准备好资源时，重新打开终端只需在仓库根目录激活环境。只想安装依赖时使用 `uv sync --locked --extra simulation`。
+- **无 GPU 开发机**会安装基础依赖和开发工具，尝试安装完整仿真组。完整组失败时，继续分别尝试图表、数据、物理引擎和策略依赖。终端逐组列出成功项和失败项。SwanLab 独立安装到 `.venv-tracking`。无需下载权重和示范。
+- **训练机**使用 Linux x86_64、单张 NVIDIA GPU、580 或更新的驱动及 NVIDIA EGL。满足条件时，默认继续下载模型和示范，用一个预留回合检查渲染和推理。只想装依赖可用 `download --deps-only`，之后用 `prepare` 单独准备资源。
+- **只改代码或离线复核**可直接跳到[本地测试](#本地测试)，用轻量环境测试。Windows PowerShell 用 `.\.venv\Scripts\Activate.ps1` 激活环境。
 
 ## 跑通 SmolVLA 基线
 
@@ -93,7 +95,8 @@ python main.py verify-model outputs/runs/model --group combined
 
 | 命令与参数 | 作用和输出 | 运行条件 |
 | --- | --- | --- |
-| `download` | 安装依赖，准备模型、示范和预留回合 | GPU，首次联网 |
+| `download [--dry-run / --deps-only / --training]` | 默认按主机能力安装。三个选项互斥，分别表示预览、只装依赖、要求 GPU 准备通过 | uv，首次安装需联网 |
+| `prepare` | 单独检查 CUDA 与渲染，准备权重和示范并验证预留回合 | GPU，已安装仿真组 |
 | `baseline setup [--device cuda]` | 检查环境和双视角首帧 | 仿真环境 |
 | `baseline eval [--device cuda]` | 运行一次基线并保存动作和视频 | 仿真环境 |
 | `baseline verify FIRST SECOND` | 比对两次 `baseline eval` 的初态、轨迹和视频摘要 | 只读，两个运行编号 |
@@ -139,10 +142,10 @@ python main.py reproduce
 
 ## 本地测试
 
-在无需仿真的独立开发环境中执行。普通同步会移除可选的 GPU 依赖。
+换台电脑开发只需克隆仓库并安装锁定依赖。Git 已带上两次基线回放、逐步动作、示范划分和一份含真实回合的评测样本，可直接在 CPU 上[离线核对](outputs/runs/reference/README.md)。继续之前的训练或批量评测时，还要[迁移对应归档](docs/project/reproduction.md)。
 
 ```bash
-uv sync --locked
+uv sync --locked --inexact
 uv run --no-sync python main.py reproduce --plan
 uv run --no-sync pytest -q
 ```
