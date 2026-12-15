@@ -15,7 +15,7 @@ python -c "from configs import paths; print(paths.dataset_dir, paths.archive_dir
 python main.py act data check
 ```
 
-1. 保留提交号。训练要求工作区干净，允许唯一例外是未暂存的 `configs/platform.yaml`。修改代码或超参数会改变训练计划。
+1. 保留提交号。仅 `configs/platform.yaml` 和 `configs/parallel.yaml` 可有未暂存的修改。修改代码或训练超参数会改变训练计划。[并行开关](./configuration.md#parallel)只影响评测，ACT 参数仍按步更新。
 2. 核对两处路径。训练从 `dataset_dir` 读取示范，向 `archive_dir/training/` 写状态与权重。云端归档可能位于仓库之外，见[目录与迁移](../usage/reproduction.md)。
 3. 对照[四任务示范](./dataset.md#check)。清单应为 165 条轨迹、26,944 帧，摘要与 `configs/training.yaml` 的 `dataset_sha256` 完全一致。训练入口还会再校验一次。缺文件先回到[下载与解码](./dataset.md#prepare)。
 4. 若需在线记录，开训前按 [SwanLab 指南](../../deployment/tracking.md)检查凭据。默认 `training_mode: auto` 在缺少凭据时使用离线日志。模型、优化器和随机数状态由训练归档保存。
