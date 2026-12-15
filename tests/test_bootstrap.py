@@ -48,3 +48,56 @@ def test_locked_environment(monkeypatch, tmp_path):
     assert calls[1][0][0] == str(tmp_path / "bin/python")
     assert calls[1][0][-2:] == ["download", "--training"]
     assert all(c[1]["check"] for c in calls)
+
+
+def test_download_flags_and_lightweight_help():
+    import sys
+
+    from src.vla_manipulation.launchers.args.m1 import parser
+
+    assert not parser().parse_args(["download"]).training
+    with pytest.raises(SystemExit):
+        parser().parse_args(["download", "--training", "--file", "bundle.zip"])
+    p = subprocess.run(
+        [sys.executable, "-S", "main.py", "download", "--help"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "--training" in p.stdout
+
+
+@pytest.mark.parametrize("existing", [True, False])
+def test_prepare_training(monkeypatch, existing):
+    from configs import training_config
+    from src.vla_manipulation.api import preflight
+
+    calls = []
+
+    def data(check=False):
+        calls.append(check)
+        if not existing and len(calls) == 1:
+            raise FileNotFoundError()
+        return {"sha256": training_config["dataset_sha256"]}
+
+    monkeypatch.setattr(preflight, "storage_config", {"backend": "autodl"})
+    monkeypatch.setattr(preflight, "probe", lambda: {"gpu": "mock"})
+    monkeypatch.setattr(preflight, "drive_root", lambda: None)
+    monkeypatch.setattr(preflight, "autodl_root", lambda disk, initialize: None)
+    monkeypatch.setattr(
+        preflight, "run", lambda cmd, device: {"run_id": "demo", "reason": "timeout"}
+    )
+    monkeypatch.setattr(preflight, "describe_model", lambda: {"sha256": {}})
+    monkeypatch.setattr(preflight, "prepare_data", data)
+    monkeypatch.setattr(
+        preflight,
+        "check_language",
+        lambda: {"correct": 12, "positives": 12, "false_replacements": 0},
+    )
+    monkeypatch.setattr(preflight, "cache_backbone", lambda weights: "digest")
+    result = preflight.prepare_training()
+    assert calls == ([True] if existing else [True, False, True])
+    assert result["reason"] == "timeout"
+    monkeypatch.setattr(preflight, "prepare_data", lambda check: {"sha256": "invalid"})
+    with pytest.raises(ValueError, match="清单"):
+        preflight.prepare_training()

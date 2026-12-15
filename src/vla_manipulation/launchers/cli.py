@@ -1,6 +1,7 @@
 """将命令行参数传给应用入口。"""
 
 import json
+import os
 from pathlib import Path
 
 from .args.m1 import parser
@@ -11,6 +12,26 @@ def main() -> None:
     cli = parser()
     args = cli.parse_args()
     try:
+        from configs import paths, storage_config
+
+        if storage_config["backend"] == "autodl":
+            os.environ.update(
+                MUJOCO_GL="egl",
+                MPLBACKEND="Agg",
+                TOKENIZERS_PARALLELISM="false",
+                __EGL_VENDOR_LIBRARY_FILENAMES=str(
+                    paths.config_dir / "nvidia-egl.json"
+                ),
+                OMP_NUM_THREADS="1",
+                OPENBLAS_NUM_THREADS="1",
+            )
+            os.environ.setdefault(
+                "HF_HOME", str(paths.autodl_disk / ".cache/vla/huggingface")
+            )
+            os.environ.setdefault(
+                "TORCH_HOME", str(paths.autodl_disk / ".cache/vla/torch")
+            )
+
         from ..api import (
             ablate,
             archive,
@@ -25,6 +46,7 @@ def main() -> None:
             media,
             play,
             prepare_data,
+            prepare_training,
             reproduce,
             review,
             run,
@@ -37,7 +59,11 @@ def main() -> None:
         )
 
         if args.command == "download":
-            result = download_release(Path(args.file) if args.file else None)
+            result = (
+                prepare_training()
+                if args.training
+                else download_release(Path(args.file) if args.file else None)
+            )
         elif args.command == "play":
             result = play(args.video)
         elif args.command == "freeze":
@@ -91,3 +117,7 @@ def main() -> None:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (ValueError, RuntimeError, OSError) as exc:
         cli.exit(1, f"{exc}\n")
+
+
+if __name__ == "__main__":
+    main()
