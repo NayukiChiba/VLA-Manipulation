@@ -75,6 +75,10 @@ def execute_cli(folder: Path, *args: str, revision: str | None = None) -> list[s
     elif revision:
         # 普通训练与父进程共用同一套路径和训练配置。
         env.update({k: v for k, v in os.environ.items() if k.startswith("VLA_")})
+        if args[:2] in (("act", "train"), ("act", "resume")):
+            for key in ("SWANLAB_API_KEY", "WHU_SWANLAB_WORKSPACE"):
+                if key in os.environ:
+                    env[key] = os.environ[key]
     names = []
     print(">>>", folder.name, *args, flush=True)
     with subprocess.Popen(

@@ -60,6 +60,16 @@ def evaluation_points(data: dict, seeds: list[int], controlled: bool) -> list:
     return result
 
 
+def training_metrics(update: dict, validation: dict | None = None) -> dict:
+    """选取一次更新的损失、梯度范数及可选的同一步验证误差。"""
+    values = numeric(update, ("loss", "norm"), "train")
+    if validation is not None:
+        if update["step"] != validation["step"]:
+            raise ValueError("验证与训练步号不匹配")
+        values.update(numeric(validation, ("l1",), "validation"))
+    return values
+
+
 def training_points(record: dict, cfg: dict) -> list:
     """校验连续更新及验证间隔，返回每步训练和定期验证标量。"""
     steps = cfg["steps"]
@@ -72,8 +82,5 @@ def training_points(record: dict, cfg: dict) -> list:
         != list(range(cfg["validate_every"], steps + 1, cfg["validate_every"]))
     ):
         raise ValueError("训练或验证历史不完整")
-    val = {v["step"]: numeric(v, ("l1",), "validation") for v in checks}
-    return [
-        (v["step"], {**numeric(v, ("loss", "norm"), "train"), **val.get(v["step"], {})})
-        for v in history
-    ]
+    val = {v["step"]: v for v in checks}
+    return [(v["step"], training_metrics(v, val.get(v["step"]))) for v in history]

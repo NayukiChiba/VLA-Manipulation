@@ -1,3 +1,5 @@
 project: VLA-Manipulation
 public: true
 mode: offline
+# 训练优先在线记录，无凭据时保存离线日志。上方 mode 仅控制事后复算。
+training_mode: auto
