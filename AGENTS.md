@@ -45,7 +45,7 @@ docs/project/                 # 项目文档总览
 docs/deployment/              # 安装、设备与实验记录
 notebooks/colab/              # 交互验证
 tests/                        # 单元测试、真实回放样例和设备检查
-outputs/runs/                 # 本地运行与匿名参考样本，远程归档根由配置选择
+outputs/runs/                 # 单次运行用 episodes/，批量评测用 eval/
 ├── eval/                     # 基准、曲线、联调和受控回合
 ├── training/                 # ACT 训练状态、权重和选模结果
 ├── swanlab/                  # 指标、回执与同步进度
@@ -55,7 +55,7 @@ outputs/figures/              # 分析图表和回放
 ```
 
 - `VLA-Manipulation-reports/` 是独立私有仓库，在其中工作先阅读它自己的 `AGENTS.md`。不要把私有仓库、署名、私人文件或密钥提交到公开项目。
-- 运行目录按文件名放行已审查的小型记录。换机验证见[运行与复现](./docs/project/usage/reproduction.md)。大文件与私有交付另行备份。公开 Git 不提交整批日志、训练断点或身份信息。SwanLab 使用经过筛选的训练指标与运行日志。
+- `outputs/` 只跟踪目录说明。已审查的匿名小样本放在 `tests/fixtures/`。换机验证见[运行与复现](./docs/project/usage/reproduction.md)。大文件与私有交付另行备份。公开 Git 不提交整批日志、训练断点或身份信息。SwanLab 使用经过筛选的训练指标与运行日志。
 
 ## 配置管理
 
