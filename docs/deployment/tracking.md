@@ -1,6 +1,20 @@
 # SwanLab 实验记录
 
-[项目看板](https://swanlab.cn/@NayukiChiba/VLA-Manipulation)中，[4090 D 基准进度](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/wok73vax)按清单顺序展示已核验的回合。横轴为回合序号。累计成功率会受任务先后顺序影响，完整分数按[实验协议](../project/protocol.md)另行计算。
+[项目看板](https://swanlab.cn/@NayukiChiba/VLA-Manipulation)中，[AutoDL-SmolVLA-Benchmark-b6ca1929](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/wok73vax)按清单顺序展示已核验的回合。横轴为回合序号。累计成功率会受任务先后顺序影响，完整分数按[实验协议](../project/protocol.md)另行计算。
+
+## 按名称找实验
+
+实验名由 `Platform-Model-Stage-Hash` 四段组成。以 `AutoDL-ACT-Train-3a017db9` 为例，在 AutoDL 上训练 ACT，训练计划的 SHA-256 以 `3a017db9` 开头。设备型号、驱动和渲染器在环境或配置中查看。链接按 SwanLab 运行编号定位，改名不影响续训。
+
+| 阶段 | 内容 | 末尾 8 位的来源 |
+| --- | --- | --- |
+| `Preflight`、`PreflightEGL`、`PreflightMesa` | 单回合推理和渲染验证 | 回放视频 |
+| `Retrieval` | 指令检索验证 | 开发记录 |
+| `Benchmark`、`Ablation` | SmolVLA 基准或 SmolVLA 与 ACT 对照的逐回合进度 | 评测计划 |
+| `Train`、`TrainReplay` | ACT 训练或完整训练历史复算 | 训练计划或最后一次保存的训练记录 |
+| `BenchmarkSummary`、`AblationSummary` | 完整评测按种子统计 | 核验后的统计结果 |
+
+平台脚本会填入 `AutoDL` 或 `Colab`。直接运行默认使用 `Local`。异机补传时，在本机的 `.env` 中将 `VLA_SWANLAB_PLATFORM` 临时设为原始执行平台，如 `AutoDL`，补传后移除。平台名仅用英文字母和数字。
 
 ## 区分预实验与正式数据
 
@@ -8,9 +22,9 @@
 
 | 独立记录 | 环境与结果 |
 | --- | --- |
-| [T4 默认渲染](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/2zfyyayb) | Mesa，两次第 80 步成功 |
-| [T4 NVIDIA EGL](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/81khr3un) | 两次第 77 步成功，仓库附带这两次回放 |
-| [4090 D 自检](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/cw12zsxn) | 第 79 步成功 |
+| [Colab-SmolVLA-PreflightMesa-9e4630b4](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/2zfyyayb) | Mesa，两次第 80 步成功 |
+| [Colab-SmolVLA-PreflightEGL-2c51eac7](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/81khr3un) | 两次第 77 步成功，仓库附带这两次回放 |
+| [AutoDL-SmolVLA-Preflight-66c906f1](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/cw12zsxn) | 第 79 步成功 |
 
 评测进度实验按清单顺序展示 `progress/episodes`、`progress/running_success_rate` 与单回合时延。归档补传的日志时间是上传时间，原始回合耗时来自日志行末的秒数。历史环境按执行时采集的版本恢复，未记录的资源利用率无法追溯。
 
@@ -37,7 +51,7 @@ python main.py act resume
 ```
 
 - `configs/swanlab.yaml` 的 `training_mode: auto` 在两项凭据齐全时使用在线模式，缺少时离线保存。可显式指定 `online` 或 `offline`。在线初始化失败会报错，请核对凭据和网络后从最近的完整状态恢复。
-- 每个更新步记录 `train/loss`、`train/norm`。每 2,000 步追加同一步的 `validation/l1`。首次直接训练会记录标准输出中的进度、硬件与依赖版本。配置包含执行版本、训练超参数、数据摘要与软件版本。关闭主机名、完整命令、Git 远程地址和标准错误采集。请勿在训练输出中打印凭据。在线实验名来自训练编号，云端编号保存在训练目录的 `swanlab/online.id`。迁移训练时一并保留。
+- 每个更新步记录 `train/loss`、`train/norm`。每 2,000 步追加同一步的 `validation/l1`。首次直接训练会记录标准输出中的进度、硬件与依赖版本。配置包含执行版本、训练超参数、数据摘要与软件版本。关闭主机名、完整命令、Git 远程地址和标准错误采集。请勿在训练输出中打印凭据。云端编号保存在训练目录的 `swanlab/online.id`。迁移训练时一并保留。
 - 离线模式默认将日志写入训练目录的 `swanlab/`。训练归档位于项目之外时，SDK 日志在本地 `outputs/runs/tracking/<训练编号>/`，在线恢复编号仍在原训练归档。日志按分段保存。登录后按 SDK 提示用 `swanlab sync 日志目录` 上传。切换在线模式不会自动补传此前离线记录。恢复实验时 SDK 会限制部分环境与终端采集，检查续训进度请同时核对绝对步号和训练目录的 `step_*.json`。
 - 已经启动的历史版本可由本地只读同步归档。旧版 ACT 每 1,000 步提交一次完整的训练历史，曲线随检查点成批更新。回合监控可能滞后于设备上的实际进度。
 
@@ -70,4 +84,4 @@ swanlab api run series NayukiChiba/VLA-Manipulation/RUN_ID --type media
 swanlab api run summary NayukiChiba/VLA-Manipulation/RUN_ID
 ```
 
-[开发实验 reoxyum8](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/reoxyum8) 关联文件摘要 `73211803`。CLI 回读包含 12 次正确选择、0 次错误替换与 23.60 ms 的 CPU 检索中位数。该记录只检查文本选择与日志传输。
+[Colab-SmolVLA-Retrieval-73211803](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/reoxyum8) 关联文件摘要 `73211803`。CLI 回读包含 12 次正确选择、0 次错误替换与 23.60 ms 的 CPU 检索中位数。该记录只检查文本选择与日志传输。
