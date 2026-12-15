@@ -1,82 +1,167 @@
 # 运行与复现
 
-## 换电脑继续开发
+要接着跑，先确认**上一次的执行版本、归档目录、运行编号和设备**。要从头跑，先完成[训练机自检](../deployment/index.md#resources)。只在另一台电脑读数据时，可以直接从[迁移清单](#move)开始。
 
-新检出带有代码、依赖锁、配置、两次独立回放、示范划分和一条真实基准记录。开发与离线复核无需账号。安装 Git 和 uv 后在仓库根目录运行以下命令。
+## 从头执行 {#start}
+
+从训练机仓库根目录执行。先激活 `download` 打印的解释器，确认 Git 没有其他修改。默认允许 `configs/platform.yaml` 是唯一的未暂存改动。把当次实际配置、命令、终端日志与版本号一起保留。
 
 ```bash
-uv sync --locked --inexact
-uv run --no-sync pytest -q
-uv run --no-sync python main.py baseline verify smolvla_libero_spatial_s42_20261214T153544449552Z smolvla_libero_spatial_s42_20261214T153657015265Z
-uv run --no-sync pytest -q tests/test_reference.py
-uv run --no-sync python main.py reproduce --plan
+git rev-parse HEAD
+git status --short
+python main.py reproduce --plan
 ```
 
-两次预实验都在第 77 步成功。随仓库的评测样本只含 1 个回合，测试会核对 `verified = 1` 和 `total = 1200`，并检查缺少回合时拒绝输出总体成绩。最后一条命令根据当前检出的版本计算计划。计划中的回合数与已经完成的数量分别核对。
+查看 `versions.benchmark`、`versions.training`、`versions.controlled`。正常运行三个字段都是当前提交。`versions.benchmark_signature` 是含提交号的完整基准方案摘要。保留它，再根据这次能跑的预算选择**一条**命令。
 
-## 哪些文件需要带走
-
-| 目标 | 随 Git 提供 | 还需准备 |
+| 目的 | 命令 | 结束前需要核验的结果 |
 | --- | --- | --- |
-| 开发、测试、查看协议 | 代码、依赖锁、默认配置、参考记录与校验值 | 重新创建本机虚拟环境 |
-| 重新训练 | 固定模型修订、数据划分和训练配置 | 在 [GPU 环境](../deployment/local-gpu.md)运行 `download` 获取外部资产 |
-| 复算整批评测或续跑 | 读取和校验程序 | 复制对应 `studies/<编号>/`，保留原名、清单、所有回合包和异常记录 |
-| 恢复 ACT 训练 | 训练协议与数据来源 | 复制完整 `training/act_<摘要>/`，含计划、索引、状态、候选权重和已有结果 |
-| 保留已生成的图与实验日志 | 经核验选入 Git 的参考文件 | 备份 `outputs/figures/`、`outputs/runs/tracking/`、`outputs/runs/diagnostics/`、`configs/snapshots/` 与外部日志 |
+| 先单独确认一个正式回合能写入 | `python main.py baseline run --limit 1` | 找到 `study=` 行和新包，按下节读取进度 |
+| 完成四套件 | `python main.py reproduce --through benchmark` | 1,200 条 ZIP、清单签名、每个种子的统计 |
+| 继续训练 | `python main.py reproduce --through training` | 基准已验收、训练完成、入选权重摘要和示范统计相符 |
+| 检查候选随训练变化 | `python main.py reproduce --through curve` | 默认四份独立的开发回放清单，每份 4 条 |
+| 联调全部组合 | `python main.py reproduce --through pilot` | 开发初态 46，60 条记录 |
+| 完整执行或接续 | `python main.py reproduce` | 正式 900 条、60 个配对块，以及前面全部阶段 |
 
-单回合记录位于 `outputs/runs/<运行编号>/`。批量实验从 `archive_dir` 读取，默认为 `outputs/runs`。外置归档时请检查实际数据盘中的目录。本地同名目录可能只有清单。SwanLab 记录数值曲线，恢复所需的优化器、随机数状态、逐步动作和回放均依赖原始文件。
+[sequence](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/application/use_cases/execution/reproduction.py) 从基准开始按顺序执行至指定终点。一个阶段失败，后面的阶段不会先跑。若只做 ACT，不依赖四套件成绩，可直接按[分段训练](./act.md#train)执行。
+
+### 终端输出怎么读
+
+- `>>>` 后是即将启动的子进程所在目录名和参数。父进程使用自己的 Python 解释器，等待子进程退出后才进入下一项。
+- `study=<批次> commit=<提交>` 是批次标识。批量命令每发布一个回合，打印回合键、终止原因、控制步数和本回合耗时秒数。它包含场景准备和视频编码，不能当成推理延迟。
+- 训练看到 `checkpoint 1000 …` 后，第一段已保存。默认完整流程会新开进程恢复到 8,000 步，便于验证真实断点链路。训练日志中 `start` 是已经完成的更新数。
+- 阶段核验会写 `paths.audits_dir/<批次>.json`。最终控制台汇总按阶段分组。直接执行 `baseline run` 仅报告本次处理情况，全量核验需单独执行或交给 `reproduce`。
+
+## 目录如何生效 {#storage}
+
+先打印真实位置。`runs_dir` 是当前检出的工作目录，`archive_dir` 是批量实验证据的读取与写入位置。默认 local 下两者相同。AutoDL 和 Colab 通常不同，具体路径见[配置参考](./configuration.md#paths)。
+
+```bash
+python -c "from configs import paths; print(paths.runs_dir, paths.archive_dir, paths.audits_dir, sep='\n')"
+```
+
+```text
+runs_dir/
+├── smolvla_…/                        单回合结果和回放
+├── studies/<批次>/
+│   ├── plan.json                     本机的计划副本
+│   └── runs/<会话>/<回合键>/           执行期间写入的散文件
+├── audits/                           全流程核验结果
+├── diagnostics/                      指令和调度开发记录
+└── tracking/                         指标复算和部分外置归档的 SDK 日志
+
+archive_dir/
+├── studies/<批次>/
+│   ├── plan.json                     归档计划原始字节
+│   ├── <回合键>.zip                  一个完整回合
+│   └── errors/<回合键>_<会话>.json    发生异常时才有
+└── training/act_<摘要>/
+    ├── plan.json                     提交、训练参数和数据清单信息
+    ├── step_01000.json               第一个已发布的状态索引
+    ├── state_01000_<摘要>.pt          模型、优化器和随机数等训练状态
+    ├── act_02000_<摘要>.safetensors   第一个验证候选
+    ├── swanlab/online.id             当前版本在线训练的云端编号
+    └── result.json                   全预算完成时的选模结果
+```
+
+上图省略后续检查点。单回合的 `config.json` 在 `snapshots_dir/<run_id>/`，示范在 `dataset_dir`，分析图在 `figures_dir`。在本机只看到 `plan.json` 时，先查 `archive_dir` 下的同名目录。只拿到平台上的训练曲线无法还原检查点。
+
+## 只读核对一份归档 {#inspect}
+
+先用随仓库的样本熟悉方法。脚本只读取本地文件，核对目录名、清单、回合内容和下一项。不要重新格式化 `plan.json`，即使 JSON 对象含义相同，空格变化也会改变摘要。
+
+```python
+import json
+from hashlib import sha256
+
+from configs import paths
+from src.vla_manipulation.api import audit
+
+batch = paths.root / "outputs/runs/reference/benchmark_b6ca1929ef97b1f5"
+raw = (batch / "plan.json").read_bytes()
+signature = sha256(raw).hexdigest()
+assert batch.name == "benchmark_" + signature[:16]
+plan = json.loads(raw)
+status = audit(batch, progress=True)
+assert status["commit"] == plan["commit"] and status["signature"] == signature
+print(plan["commit"][:7], signature[:16])
+print(status["verified"], status["total"], status["errors"], status["next"])
+```
+
+```text
+db4129c b6ca1929ef97b1f5
+1 1200 0 smolvla_standard_libero_spatial_t0_s42_i2
+```
+
+这里的 `1` 是 Git 样本中的完整回合数，与训练机进度无关。读取自己的基准时，将 `batch` 改为 `paths.archive_dir / "studies" / "实际的 benchmark_… 编号"`。受控、候选和联调批次用[逐批核验代码](./protocol.md#读取自己的归档)。完整归档上运行 `audit(batch)` 才能得到总体统计。
+
+### 为什么换了提交就多出一个目录
+
+预览清单时不需要生成结果目录。运行时 [StudyArchive.open](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/storage/studies.py) 对包含执行提交的协议计算摘要，用前 16 个十六进制字符构成目录名。以下代码用当前检出复算，核对命令行预览里的签名。
+
+```python
+import json
+from hashlib import sha256
+
+from src.vla_manipulation.api import reproduce, study
+
+versions = reproduce(plan=True)["versions"]
+plan = {**study(plan=True), "commit": versions["benchmark"]}
+raw = json.dumps(plan, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()
+digest = sha256(raw).hexdigest()
+assert digest == versions["benchmark_signature"]
+print("benchmark_" + digest[:16])
+```
+
+- 修改提交，即使只改了文档，也会改变新运行的基准编号。接续旧版时不要在运行目录直接拉取新代码。
+- `--limit` 控制扫描中允许新增的回合数，`--until` 控制本段训练停止的步号，均不进入计划签名。
+- 训练另用 `commit`、`training` 和 `dataset` 组成计划。五组受控清单还要绑定已选 ACT、统计量、实际指令和调度设置。不能只凭任务、种子相同就合并实验。
+
+## 恢复已有进度 {#resume}
+
+先停止旧的写入进程，保留当前文件不动，查看最后一个明确完成的回合或训练索引。若最初执行的是 `reproduce`，优先用原命令及相同的覆盖参数恢复。若最初逐条执行，按下表操作。
+
+| 中断处 | 看什么 | 在同一设备和配置下怎样继续 |
+| --- | --- | --- |
+| 单次 `baseline eval` | `result.json` 或 `error.json` 的阶段 | 原命令重跑，创建新编号。没有从中间一帧续跑的入口 |
+| `baseline run` 或 `ablate run` | `audit(..., progress=True)` 的 `next`、`verified` 和异常数 | 原命令接续。已通过摘要与结构校验的 ZIP 跳过，缺包的回合从原初态跑 |
+| ACT 只有计划、还未写出首个索引 | 确认 `plan.json` 完整且逐字节相符 | `python main.py act resume` 从第 1 步重新更新 |
+| ACT 在第 3,450 步中断 | 最新索引 `step_03000.json` 指向的 `.pt` 存在且摘要正确 | `act resume` 首次更新是第 3,001 步。云端多出的曲线点不能代替本地状态 |
+| ACT 已写 `result.json` | 核对 `selected`、验证记录和候选文件 | 先运行 `python main.py act check ACT_RUN`，然后继续 `curve` 或 `ablate` |
+| 散文件存在，没有 ZIP | 先看对应错误记录和最后完成的动作 | 保留散文件供排错，修复后让同一批次重新执行缺失项 |
+
+**损坏不能当作缺失跳过。** 已有 ZIP 校验失败，先对照原始备份查传输问题。最新训练索引存在但对应状态损坏时，读取器不会自动回退。先保留损坏副本，在独立目录用已验证的同批备份修复，再核对计划和摘要。不要自行编辑 `step_*.json`、伪造结果或从另一张卡拼接有效样本。
+
+`exclusive` 在 `run_lock` 上用非阻塞文件锁保护当前 `reproduce`。进程退出后系统释放锁，锁文件仍可存在。该锁不能阻止单独执行的 `baseline run`、`act train`、`ablate run` 或另一台主机写入同一归档。出现“已有复跑进程占用该设备”时先核对进程，不要删除锁文件。
+
+## 哪些文件需要带走 {#move}
+
+1. **换电脑开发**。只需克隆代码和锁文件，按[离线示例](./quickstart.md#offline)重建环境。Git 中有两次回放、示范清单、模型与指令诊断和一份单包样本。无需复制旧的虚拟环境。
+2. **只读复算**。从原始持久目录复制 `studies/<批次>/`，包含计划、全部 ZIP 和 `errors/`。要画训练曲线还需对应的 `training/<编号>/` 记录与四个 `curve_…` 批次。保留源文件，等待传输完成后再跑[核验](#inspect)。
+3. **继续训练或评测**。保留整套 `training/`，包括恢复索引、状态、全部候选、统计和在线记录编号，备好对应的源码提交、锁文件与原始非敏感覆盖参数。解码示范可以从锁定版本重建，用 `data check` 核对摘要。恢复前核对设备、驱动、渲染器和初态。
+4. **还原单回合与素材**。另存 `runs_dir/<run_id>/` 和对应的配置快照、诊断文件、原始终端日志、SDK 日志和已生成图表视频。只同步批量 ZIP 不会带走这些文件。凭据通过目标环境单独配置。
+
+[AutoDL](../deployment/local-gpu.md#troubleshooting) 保留原始隐藏设备标记，只在原卡恢复。[Colab](../deployment/colab.md#mirror) 需要在运行时结束前核对 Drive 中的文件。异机只读复核可以在 `local` 下向 `audit` 传副本的路径。换卡做新实验，使用独立目录和新的结果记录。
 
 ### 在另一块磁盘上读取
 
-在 `configs/platform.yaml` 选择平台即会使用[对应默认目录](../deployment/index.md)。只有需要自定义磁盘位置时，才创建不提交的 `configs/paths.local.yaml`。只填需要覆盖的项，目录相对于仓库根目录，支持绝对路径和空格。以下示例让不同检出共享已有的只读归档与解码数据。
+提前打印[生效路径](./configuration.md#inspect)。例如普通 Linux 有一份挂载在仓库同级目录的完整归档，`configs/paths.local.yaml` 可写为下例。
 
 ```yaml
 archive_dir: "../shared experiments/runs"
 dataset_dir: "../shared experiments/dataset"
 ```
 
-`archive_dir` 指向含 `training` 与 `studies` 的目录，在 local 下默认跟随 `runs_dir`。训练示范由 `dataset_dir` 指定，默认 `data/libero/`。如果已有旧版示范，直接指向原来的示范目录，再执行 `python main.py data check` 核对[示范划分](./dataset.md)。新机器没有示范时执行 `python main.py data prepare`。不要复制虚拟环境或把密钥放入路径文件。
+`archive_dir` 指向含 `studies` 和 `training` 的上一级，`dataset_dir` 下直接放数据配置摘要目录。多套检出读取同一份数据时只允许一个进程写入。除核对上文的批次摘要外，按[示范步骤](./dataset.md#check)核对数组和清单，按[训练步骤](./act.md#run-id)核对实际状态。
 
-### 目录如何生效
+## 旧入口迁移 {#legacy}
 
-`configs/paths.yaml` 提供默认值，`configs/paths.local.yaml` 只写本机差异。进程环境变量 `VLA_ARCHIVE_DIR` 等可以覆盖同名字段。引用会跟随上级目录移动，例如改动 `output_dir` 后，默认的 `runs_dir`、`figures_dir` 也会移动。只覆盖 `archive_dir` 时，单回合与批量记录会放在不同位置。
+当前代码直接使用 `main.py`。新实验默认取当前 Git 提交。只有原始计划确实对应冻结版本时，才使用 [AutoDL 原批次](../deployment/local-gpu.md#frozen)或 [Colab T4 预实验](../deployment/colab.md#reproduce)的特殊参数。前者基准摘要前缀为 `b6ca1929`，后者为 `df9d2500`。两份记录分开保留。
 
-| 目录 | 保存内容 | 中断后的作用 |
-| --- | --- | --- |
-| `runs_dir/<运行编号>/` | 单回合首尾图、回放、逐步动作与结果 | 独立检查单回合 |
-| `archive_dir/studies/<评测编号>/` | `plan.json`、每个已完成回合的 ZIP 与单独的错误记录 | 校验后跳过已完成的回合，未完成的回合从初态重跑 |
-| `archive_dir/training/act_…/` | 计划、`step_*.json`、`state_*.pt` 和候选权重 | 以最后一份完整索引为准，恢复优化器、模型、随机数和步号 |
-| `dataset_dir`、`libero_dir` | 训练示范和仿真器配置 | 按版本准备，不能替代回合包或训练断点 |
-
-例如第 3,450 步中断且最后一份有效状态为 3,000 步，恢复后第一次更新是第 3,001 步。评测的超时是有效失败，不会在恢复时重新抽取。旧提交按原有文件格式读取数据。
-
-### 恢复已有进度
-
-1. 只读分析可以使用原始归档的副本。继续写入前停止旧进程，确认同步完毕，保留原件。核对 `plan.json` 中的提交、权重、数据与配置，使用原提交对应的命令。新提交会生成不同的运行编号。
-2. 完整复跑逐阶段核验已有回合。只读检查见[独立复算](./protocol.md#独立复算)。异常尝试和超时分别统计。
-3. 在相同实验条件下重新执行原来的 `baseline run` 或 `ablate run ACT_RUN`，逐包校验并跳过完成项。ACT 用 `act resume` 恢复最后一份完整状态。仅有推理用的 `.safetensors` 无法恢复训练。已结束的训练用 `act check ACT_RUN` 核对验证选模和权重。
-4. 使用冻结提交启动的批次按 [AutoDL](../deployment/local-gpu.md#reproduce) 或 [Colab](../deployment/colab.md#reproduce) 的版本说明恢复。同一批次只允许一个写入进程，既有正式实验固定在同一设备。换卡后独立建档，避免把不同设备的画面摘要和延迟混入同一统计。
-
-## 从头执行
-
-激活准备好的训练环境，使用干净的完整 Git 检出。本机可保留未暂存的 `configs/platform.yaml` 平台选择。以下命令分别只查看预算、执行到基准结束、验证已有阶段并继续后续步骤。
-
-```bash
-python main.py reproduce --plan
-python main.py reproduce --through benchmark
-python main.py reproduce
-```
-
-依次执行 1,200 个基准回合、8,000 步 ACT 训练、16 个检查点回放、60 个联调回合和 900 个正式对照回合。训练先在 1,000 步保存状态，再从独立进程恢复。逐步运行见[实验协议](./protocol.md)与[训练说明](./act.md)。
-
-## 旧入口迁移
-
-`download --training` 包含原来的 GPU 资源自检。训练自动记录指标，`reproduce` 会核验每个阶段。分析与集成仅使用 `src.vla_manipulation.api` 的 Python 函数。
-
-| 用途 | 接口 |
+| 目标 | 当前入口 |
 | --- | --- |
-| 单独读取评测记录 | [audit](./protocol.md#独立复算) |
+| 安装及资源自检 | [download](./commands.md#download) |
+| 训练现场记录、归档指标补传 | [SwanLab 与 track](../deployment/tracking.md#从归档复算) |
 | 指令与调度诊断 | [check_language、check_schedule](./improvement.md) |
-| 补传已完成的指标 | [track](../deployment/tracking.md#从归档复算) |
 | 推理包复测与标准流服务 | [smoke、serve](./policy.md#推理包与最小验证) |
-| 对已有归档绘图、选取回放 | `figures(root, study)`、`media(source)` |
+| 从已归档的回合重建统计、图表和回放 | [Python 接口](./architecture.md) |
