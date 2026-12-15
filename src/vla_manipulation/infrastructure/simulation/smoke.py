@@ -15,7 +15,7 @@ def smoke(folder: Path, group: str) -> dict:
     """加载一个交付策略，完成一回合并回读视频。
 
     Args:
-        folder: export-model 生成的目录。
+        folder: save-model 生成的目录。
         group: act、smolvla 或 combined，每次只运行一组。
     """
     from src.vla_manipulation.infrastructure.simulation.evidence import (

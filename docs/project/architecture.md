@@ -58,7 +58,7 @@ VLA-Manipulation/
 | `study` | 完整基准及开发样本 | 分组结果和素材索引 |
 | `ablate` / `audit` | 执行配对与消融、独立复算 | 归档与种子统计 |
 | `check-language` / `check-schedule` | 开发集诊断 | 指令及动作调度记录 |
-| `describe-model` / `export-model` | 核对基座、导出选定权重 | 推理包及文件摘要 |
+| `describe-model` / `save-model` | 核对基座、导出选定权重 | 推理包及文件摘要 |
 | `verify-model` | [交付包的最小验证](./policy.md) | 一个独立回合及视频 |
 | `verify` | 核对两次运行条件、轨迹与视频摘要 | 首个差异步和终止原因 |
 

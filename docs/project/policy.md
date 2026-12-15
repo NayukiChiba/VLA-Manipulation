@@ -37,7 +37,7 @@
 在已安装仿真依赖的 [GPU 环境](../deployment/index.md) 运行。导出需要已有基座快照、示范清单和独立归档目录里的完整训练记录。设置 `ACT_RUN` 为实际训练编号后执行第一条。持有推理包的复核者直接从第二条开始，可将 `outputs/model` 换成实际目录。首次加载组合策略要联网获取锁定的公开 VLA 和 MiniLM 文件。
 
 ```bash
-python main.py export-model "${ACT_RUN:?}" outputs/model
+python main.py save-model "${ACT_RUN:?}" outputs/model
 python main.py verify-model outputs/model --group act
 python main.py verify-model outputs/model --group combined
 ```
