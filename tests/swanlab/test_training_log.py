@@ -16,6 +16,7 @@ from src.vla_manipulation.infrastructure.reporting import training
 def sdk(monkeypatch, tmp_path):
     import swanlab
 
+    monkeypatch.chdir(tmp_path)
     events = []
 
     def init(**kw):
@@ -37,7 +38,7 @@ def sdk(monkeypatch, tmp_path):
     return events
 
 
-def test_online_resume(sdk, tmp_path):
+def test_online_resume(sdk, tmp_path, capsys):
     folder = tmp_path / "act_run"
     (tmp_path / ".env").write_text(
         "SWANLAB_API_KEY=fixture-key\nWHU_SWANLAB_WORKSPACE=fixture-workspace\n"
@@ -45,7 +46,9 @@ def test_online_resume(sdk, tmp_path):
     cfg = dict(training_config, steps=4, save_every=2, validate_every=4)
     for start in (0, 2):
         checked = {}
-        with training.training_log(folder, "a" * 64, cfg, start) as log:
+        with training.training_log(
+            folder, "a" * 64, cfg, start, commit="a" * 40
+        ) as log:
             assert os.environ["SWANLAB_API_KEY"] == "fixture-key"
             train_segment(
                 cfg,
@@ -64,12 +67,29 @@ def test_online_resume(sdk, tmp_path):
     assert first["mode"] == "online" and first["resume"] == "never"
     assert second["id"] == "test-id" and second["resume"] == "must"
     assert "fixture-key" not in str(first["config"])
+    assert not os.path.isabs(first["log_dir"])
+    assert str(tmp_path) not in first["log_dir"]
+    assert first["config"]["clip_norm"] == cfg["clip_norm"]
+    assert first["config"]["commit"] == "a" * 40
+    settings = first["settings"]
+    assert (
+        settings.probe.hardware
+        and settings.probe.requirements
+        and settings.probe.monitor
+    )
+    assert not any((settings.probe.runtime, settings.probe.git, settings.probe.swanlab))
+    assert settings.terminal.proxy_type == "stdout"
+    output = capsys.readouterr().out
+    assert "ACT step=4/4" in output and "validation/l1=0.2" in output
+    assert not any(k in output for k in ("fixture-key", "never", str(tmp_path)))
     assert sdk[-2][1] == {"train/loss": 0.25, "train/norm": 1, "validation/l1": 0.2}
 
 
 def test_no_login_and_error(sdk, tmp_path):
     with pytest.raises(ValueError, match="步号"):
-        with training.training_log(tmp_path, "a" * 64, training_config, 0) as log:
+        with training.training_log(
+            tmp_path, "a" * 64, training_config, 0, commit="a" * 40
+        ) as log:
             log(dict(step=1, norm=1, loss=2), dict(step=2, l1=1))
     assert sdk[0][1]["mode"] == "offline"
     assert sdk[-1] == ("finish", {"state": "crashed", "error": "记录中断"})
@@ -90,3 +110,26 @@ def test_only_pass_training_credentials(monkeypatch, tmp_path):
     )
     for command in [("act", "train"), ("act", "resume"), ("baseline", "run")]:
         execute_cli(tmp_path, *command, revision="a" * 40)
+
+
+def test_imported_metrics_keep_original_device(sdk, tmp_path):
+    from src.vla_manipulation.infrastructure.reporting.tracking import sync_series
+
+    sync_series(
+        "training",
+        "a" * 64,
+        [(1, {"train/loss": 0.5})],
+        {"project": "VLA-Manipulation", "mode": "offline", "public": True},
+        tmp_path / ".env",
+        tmp_path,
+    )
+    settings = sdk[0][1]["settings"]
+    assert not any(
+        (
+            settings.probe.hardware,
+            settings.probe.runtime,
+            settings.probe.monitor,
+            settings.probe.requirements,
+        )
+    )
+    assert settings.terminal.proxy_type == "none"
