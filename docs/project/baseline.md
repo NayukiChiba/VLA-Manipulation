@@ -54,7 +54,11 @@ python main.py baseline describe
 
 ## 3　复算真实回合 {#replay}
 
-下面的代码只读 Git 中的[两次回放](./quickstart.md#offline)，不需要本地安装 Torch。它分别从逐步日志和汇总中取数，遇到步号断裂、视频改变或首末帧数量不符会在断言处停止。适合在根目录的项目 Python 解释器里执行。
+本例取自 Colab T4 的两次预实验，提交 `085e6ef`，Spatial 任务 0，初态 0，种子 42。下方是第一次运行的回放。左侧为外部相机，右侧为腕部相机。
+
+<video controls preload="metadata" playsinline aria-label="Spatial 任务 0 的双视角抓取回放" src="../../outputs/runs/smolvla_libero_spatial_s42_20261214T153544449552Z/episode.mp4" style="width:100%;max-width:640px"></video>
+
+下面的代码只读 Git 中的两次回放。按[本地验证](./quickstart.md#offline)准备环境，不需要本地安装 Torch。它分别从逐步日志和汇总中取数，遇到步号断裂、视频改变或首末帧数量不符会在断言处停止。适合在根目录的项目 Python 解释器里执行。
 
 ```python
 import json

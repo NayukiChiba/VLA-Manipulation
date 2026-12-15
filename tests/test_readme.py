@@ -22,6 +22,20 @@ def _leaves(cli, prefix=()):
         yield from _leaves(nested, (*prefix, name))
 
 
+def test_quickstart_matches_readme():
+    """两处共用同一组可直接复制的检出、复现和无卡验证命令。"""
+    pages = ("README.md", "docs/project/quickstart.md")
+    examples = [
+        re.findall(
+            r"^```bash\n(.*?)\n```", (paths.root / page).read_text(), re.M | re.S
+        )
+        for page in pages
+    ]
+    assert examples[0] == examples[1]
+    assert "uv run --no-project main.py reproduce --setup" in examples[0]
+    assert "uv run --locked pytest -q tests/test_reference.py" in examples[0]
+
+
 @pytest.mark.parametrize("page", ["README.md", "docs/project/commands.md"])
 def test_command_index(page):
     content = (paths.root / page).read_text()
