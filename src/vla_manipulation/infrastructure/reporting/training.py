@@ -18,7 +18,15 @@ from src.vla_manipulation.infrastructure.storage.study_store import publish
 
 
 @contextmanager
-def training_log(folder: Path, signature: str, cfg: dict, start: int, *, commit: str):
+def training_log(
+    folder: Path,
+    signature: str,
+    cfg: dict,
+    start: int,
+    *,
+    commit: str,
+    workers: int = 0,
+):
     """在同一训练归档中保存日志与恢复编号。
 
     Args:
@@ -27,6 +35,7 @@ def training_log(folder: Path, signature: str, cfg: dict, start: int, *, commit:
         cfg: 当前实际训练配置。
         start: 已完成的更新步号。
         commit: 本次实际执行的代码版本。
+        workers: 额外的示范加载进程数。
     """
     mode = swanlab_config["training_mode"]
     if mode == "auto":
@@ -81,6 +90,7 @@ def training_log(folder: Path, signature: str, cfg: dict, start: int, *, commit:
         os=platform.system(),
         arch=platform.machine(),
         policy="ACT",
+        loader_workers=workers,
         platform=settings["platform"],
     )
     for package in ("lerobot", "torch", "torchvision", "numpy", "swanlab", "protobuf"):

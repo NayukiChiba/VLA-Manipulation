@@ -52,7 +52,7 @@ def test_online_resume(sdk, tmp_path, capsys):
     for start in (0, 2):
         checked = {}
         with training.training_log(
-            folder, "a" * 64, cfg, start, commit="a" * 40
+            folder, "a" * 64, cfg, start, commit="a" * 40, workers=2
         ) as log:
             assert os.environ["SWANLAB_API_KEY"] == "fixture-key"
             train_segment(
@@ -71,6 +71,7 @@ def test_online_resume(sdk, tmp_path, capsys):
     first, second = sdk[0][1], sdk[4][1]
     assert first["name"] == second["name"] == "AutoDL-ACT-Train-aaaaaaaa"
     assert first["config"]["platform"] == "AutoDL"
+    assert first["config"]["loader_workers"] == second["config"]["loader_workers"] == 2
     assert first["mode"] == "online" and first["resume"] == "never"
     assert second["id"] == "test-id" and second["resume"] == "must"
     assert "fixture-key" not in str(first["config"])
