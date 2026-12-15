@@ -8,19 +8,21 @@ search: false
 
 ```text
 outputs/course/
-├── code/                   # 工程副本或仓库链接、提交号与复现步骤
+├── README.md               # 阅读顺序和运行编号
+├── code/README.md          # 仓库链接、发布标签与复现步骤
 ├── model/                  # 已选 ACT、处理信息、加载示例与输入输出说明
-├── reports/final.pdf       # 署名终稿
+├── reports/                # final.pdf、progress.pdf、proposal.pdf
+├── evidence/               # 逐回合数据、训练历史、素材索引与上游清单
 ├── figures/                # 统计图和关键帧 PNG
 ├── videos/                 # 带指令和时间戳的 H.264 视频
-└── evaluation.md           # 单页评测清单，也可交 xlsx
+└── evaluation.md           # 单页评测清单
 ```
 
 图表、素材、推理包与论文由不同入口生成，当前没有自动收集或发送步骤。先完成[数据与视频冻结](./experiments.md#freeze)，登记 `benchmark_…`、`act_…`、`controlled_…`、执行提交和 SHA-256，再从对应批次复制成品。
 
 ## 1　让复核者找到同一份代码 {#code}
 
-1. 按[代码条款](../requirements/submission.md#code)选择完整工程目录或[公开仓库链接](https://github.com/NayukiChiba/VLA-Manipulation)。在 `code/` 的说明中给出各阶段的实际提交号、安装入口和运行环境。若三个阶段使用不同版本，逐一标注。当前默认分支可能已经更新。
+1. 按[代码条款](../requirements/submission.md#code)选择完整工程目录或[公开仓库链接](https://github.com/NayukiChiba/VLA-Manipulation)。在 `code/README.md` 给出发布标签、安装入口和运行环境，在 `evaluation.md` 列出各阶段的实际提交号。若三个阶段使用不同版本，逐一标注。当前默认分支可能已经更新。
 2. 保留 README、`pyproject.toml`、`uv.lock`、模块配置、源码和必要的数据准备说明，列出[示范来源与划分](../../project/control/dataset.md)、[权重来源与许可](../../project/experiments/references.md)、训练种子、评测种子、改写模板及超参数位置。涉及自采、清洗或重标注时，按[数据条款](../requirements/submission.md#model)附数据说明卡与预处理脚本。
 3. 写明[安装步骤](../../deployment/index.md)、[完整运行入口](../../project/usage/commands.md#reproduce)、[断点恢复](../../project/control/act.md#resume)、[日志与迁移](../../project/usage/reproduction.md)及[推理接口](../../project/control/policy.md#本地进程推理接口)。正式流程要读取 Git 提交并检查工作区。只随包放源码快照时，另给出克隆和检出固定提交的办法。
 
@@ -37,7 +39,7 @@ python main.py act save ACT_RUN outputs/course/model
 
 **还要另附加载示例和说明。** `act save` 只写上述三份文件。说明中列出两路相机、8 维状态、7 维动作各维的含义与缩放、归一化方向、夹爪约定、指令模板与分词方式、训练步数和各策略触发条件。按[模型接口](../../project/control/policy.md#模型看到了什么)与[动作执行](../../project/control/policy.md#预测与执行)核对。公开 SmolVLA 和检索模型需按锁定版本另行准备，写清下载与加载入口。
 
-以下示例可作为随包验证脚本的主体。在已准备 GPU 资源的项目根目录执行，交付文件应位于示例给出的相对位置。解压到其他位置时只改模型目录。验证阶段独占设备，避免干扰正式计时。
+本次在 `model/README.md` 提供可直接运行的加载示例。独立初态 47 上，ACT 和组合策略分别在第 89 和 79 步完成任务。在已准备 GPU 资源的项目根目录执行，交付文件应位于示例给出的相对位置。解压到其他位置时只改模型目录。验证阶段独占设备，避免干扰正式计时。
 
 ```python
 from pathlib import Path

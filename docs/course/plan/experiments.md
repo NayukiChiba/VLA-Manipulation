@@ -70,6 +70,8 @@ for folder in sorted((paths.archive_dir / "eval").glob("controlled_*")):
 
 ## 3　锁定数据、图表与视频 {#freeze}
 
+本次归档固定 `benchmark_b6ca1929ef97b1f5`、`act_0cd7513d71a8e9e0`、`controlled_a60cf65e0bcb4f72`。核对[三种工况实测](../../project/experiments/protocol.md#measured)时，从 [Release](https://github.com/NayukiChiba/VLA-Manipulation/releases/tag/reproduction-v1) 取得 `vla-reproduction-v1.zip`。在 `evidence/paired.jsonl` 按套件、任务、初态和种子配对。改写条件下有 16 次从基座失败变为组合成功，6 次从成功变为失败。另 38 次判定相同。复核反例时同时检查 `interventions.csv` 和 `media.json`，区分指令变化和动作执行长度变化。
+
 建议在独立备份中按下表保留原始目录结构。`paths.archive_dir` 负责实验归档，图表目录和核验摘要可能位于另一块盘。先看[实际路径](../../project/usage/reproduction.md)，再按[论文素材导出](../reports.md#单页评测与统计图)生成文件。
 
 | 保留对象 | 最少要能复查什么 |
