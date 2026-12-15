@@ -1,5 +1,6 @@
 """批量评测依赖的外部操作。"""
 
+from collections.abc import Iterator
 from typing import Protocol
 
 from src.vla_manipulation.domain.evaluation.study import Case
@@ -21,6 +22,14 @@ class FailureRecorder(Protocol):
     """将执行错误与正常超时分开记录。"""
 
     def __call__(self, case: Case, error: str, /) -> None: ...
+
+
+class Dispatcher(Protocol):
+    """消费主进程筛出的回合，返回已成功归档的数量。"""
+
+    def __call__(
+        self, cases: Iterator[Case], evaluate: Rollout, failure: FailureRecorder, /
+    ) -> int: ...
 
 
 class StudyReader(Protocol):
