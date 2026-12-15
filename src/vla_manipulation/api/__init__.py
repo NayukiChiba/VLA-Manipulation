@@ -10,6 +10,7 @@ from .figures import figures
 from .language import check_language
 from .media import media
 from .model import describe_model
+from .preflight import prepare_training
 from .reproduction import reproduce
 from .review import download_release, freeze, play, review
 from .schedule import check_schedule
@@ -21,6 +22,7 @@ from .training import train
 
 __all__ = [
     "download_release",
+    "prepare_training",
     "freeze",
     "play",
     "review",
