@@ -9,6 +9,19 @@ from configs import paths
 from src.vla_manipulation.launchers.args import parser
 
 
+def _subcommands(cli):
+    return next((a for a in cli._actions if isinstance(a, _SubParsersAction)), None)
+
+
+def _leaves(cli, prefix=()):
+    sub = _subcommands(cli)
+    if sub is None:
+        yield prefix
+        return
+    for name, nested in sub.choices.items():
+        yield from _leaves(nested, (*prefix, name))
+
+
 @pytest.mark.parametrize("page", ["README.md", "docs/project/commands.md"])
 def test_command_index(page):
     content = (paths.root / page).read_text()
@@ -24,15 +37,12 @@ def test_command_index(page):
         if example.endswith("--help"):
             continue
         args = cli.parse_args(example.split())
-        step = getattr(args, "step", "")
-        commands.add(f"{args.command} {step}".strip())
+        nested = cli
+        command = []
+        while sub := _subcommands(nested):
+            name = getattr(args, sub.dest)
+            command.append(name)
+            nested = sub.choices[name]
+        commands.add(tuple(command))
 
-    def leaves(cli, prefix=""):
-        sub = next((a for a in cli._actions if isinstance(a, _SubParsersAction)), None)
-        if sub is None:
-            yield prefix.strip()
-        else:
-            for name, nested in sub.choices.items():
-                yield from leaves(nested, prefix + name + " ")
-
-    assert commands == set(leaves(cli))
+    assert commands == set(_leaves(cli))
