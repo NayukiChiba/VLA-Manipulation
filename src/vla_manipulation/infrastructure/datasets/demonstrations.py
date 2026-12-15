@@ -104,11 +104,11 @@ def _decode(file, requests, dest):
 
 
 def prepare(settings: dict, output: Path) -> dict:
-    """构建训练与验证的逐轨迹缓存，统计量仅在训练集估计。
+    """构建训练与验证的逐轨迹训练数组，统计量仅在训练集估计。
 
     Args:
         settings: 示范来源和划分配置。
-        output: 临时磁盘上的缓存根目录。
+        output: 示范数据根目录。
     """
     root = _download(settings, ["data/*", "meta/*"])
     info, tasks, episodes, table, assignments = _load_tables(root)
@@ -185,12 +185,12 @@ def prepare(settings: dict, output: Path) -> dict:
     }
 
 
-def verify_cache(settings: dict, output: Path) -> dict:
+def verify_dataset(settings: dict, output: Path) -> dict:
     """对照当前数据配置复查清单分区与每份独立数组的长度。
 
     Args:
         settings: 锁定的数据设置。
-        output: 本地缓存根目录。
+        output: 示范数据根目录。
     """
     path = output / sha256(canonical(settings)).hexdigest()[:16]
     data = (path / "manifest.json").read_bytes()
@@ -210,7 +210,7 @@ def verify_cache(settings: dict, output: Path) -> dict:
                 path / f"{eid}{suffix}.npy", mmap_mode="r", allow_pickle=False
             )
             if array.shape != shape or array.dtype != dtype:
-                raise ValueError(f"缓存损坏 {eid}{suffix}")
+                raise ValueError(f"示范数组损坏 {eid}{suffix}")
     return {
         "cache": path.name,
         "sha256": sha256(data).hexdigest(),

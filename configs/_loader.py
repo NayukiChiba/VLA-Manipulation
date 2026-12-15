@@ -35,7 +35,6 @@ class Paths(NamedTuple):
     chunks_dir: Path
     figures_dir: Path
     media_dir: Path
-    cache_dir: Path
     dataset_dir: Path
     libero_dir: Path
     assets_dir: Path

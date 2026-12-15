@@ -125,7 +125,7 @@ def run(command: str, device: str | None = None) -> dict:
             "dependencies": "用 uv sync --locked --extra simulation 安装仿真依赖",
             "device": "核对 CUDA 可用性、驱动和 PyTorch 构建",
             "environment": "检查 EGL、场景资源与初始状态编号",
-            "model": "检查模型缓存、处理器版本和显存",
+            "model": "检查模型文件、处理器版本和显存",
             "episode": "检查观测、动作和最后一条逐步记录",
             "video": "检查视频编码器和剩余空间",
         }

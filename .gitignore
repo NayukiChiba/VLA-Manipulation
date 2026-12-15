@@ -138,7 +138,6 @@ celerybeat.pid
 .env
 .envrc
 .venv
-.venv-tracking
 env/
 venv/
 ENV/
@@ -404,8 +403,9 @@ release/
 
 /configs/snapshots/
 /configs/paths.local.yaml
-# 数据集源码随 Git 管理，示范缓存写入 .cache/dataset/。
-/.cache/
+# 仅忽略生成的示范数组和本地仿真配置。
+/data/libero/
+/data/simulator/
 
 # 独立私有仓库与本地身份文件
 /VLA-Manipulation-reports/

@@ -7,7 +7,7 @@ from src.vla_manipulation.infrastructure.policies.model_card import inspect_snap
 
 
 def describe_model() -> dict:
-    """只读检查已缓存的锁定模型，不运行推理。"""
+    """只读检查已下载的锁定模型，不运行推理。"""
     from huggingface_hub import hf_hub_download
 
     cfg = dict(model_config)

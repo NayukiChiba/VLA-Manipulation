@@ -63,7 +63,7 @@ def test_paths_follow_workspace_and_local_override(tmp_path, monkeypatch):
         monkeypatch.delenv("VLA_" + key.upper(), raising=False)
     shutil.copy(project_paths.root / "configs/paths.yaml", directory)
     local = directory / "paths.local.yaml"
-    local.write_text("output_dir: output here\ncache_dir: nearby\n")
+    local.write_text("output_dir: output here\ndataset_dir: nearby/dataset\n")
     assert load_paths(root).archive_dir == root / "output here/runs"
     assert load_paths(root).dataset_dir == root / "nearby/dataset"
     local.write_text("archive_dir: custom\ndataset_dir: /mnt/training data\n")

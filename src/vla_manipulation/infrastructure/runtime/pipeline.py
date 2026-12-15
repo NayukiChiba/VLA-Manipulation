@@ -11,7 +11,7 @@ from src.vla_manipulation.application.use_cases.execution.reproduction import (
     STAGES,
     sequence,
 )
-from src.vla_manipulation.infrastructure.datasets.cache import prepare_data
+from src.vla_manipulation.infrastructure.datasets.prepare import prepare_data
 from src.vla_manipulation.infrastructure.runtime.runner import (
     checkout,
     clean_revision,
@@ -53,7 +53,7 @@ def _training(folder: Path, root: Path, version: str) -> dict:
         )
         info = prepare_data(check=True)
     if info["sha256"] != training_config["dataset_sha256"]:
-        raise ValueError("缓存数据摘要不符")
+        raise ValueError("示范数据摘要不符")
     plan = canonical(
         {"commit": version, "dataset": info, "training": dict(training_config)}
     )
