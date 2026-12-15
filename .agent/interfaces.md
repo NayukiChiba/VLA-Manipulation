@@ -21,7 +21,7 @@
 外部 Python 调用方从包的公开入口导入服务与异常。
 
 ```python
-from vla_manipulation.api import EpisodeNotFoundError, create_episode_service
+from src.vla_manipulation.api import EpisodeNotFoundError, create_episode_service
 
 service = create_episode_service()
 try:
@@ -39,7 +39,7 @@ else:
 ```python
 from typing import Protocol
 
-from vla_manipulation.domain.episode import Episode
+from src.vla_manipulation.domain.episode import Episode
 
 
 class EpisodeRepository(Protocol):
