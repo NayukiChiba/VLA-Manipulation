@@ -62,7 +62,8 @@ def evaluation_points(data: dict, seeds: list[int], controlled: bool) -> list:
 
 def training_metrics(update: dict, validation: dict | None = None) -> dict:
     """选取一次更新的损失、梯度范数及可选的同一步验证误差。"""
-    values = numeric(update, ("loss", "norm"), "train")
+    components = tuple(key for key in ("l1_loss", "kld_loss") if key in update)
+    values = numeric(update, ("loss", "norm", *components), "train")
     if validation is not None:
         if update["step"] != validation["step"]:
             raise ValueError("验证与训练步号不匹配")
