@@ -15,7 +15,7 @@
 
 ## 预测与执行
 
-[锁定的权重配置](https://huggingface.co/lerobot/smolvla_libero/blob/1611e7bf8e0769ca05e39c7604fdee32a96dd82d/config.json)给出 `chunk_size=50` 和 `n_action_steps=10`。即一次预测 50 步，默认执行前 10 步后再观察。运行时检查动作块形状。M1 使用 20 Hz 相对控制，解归一化后将有限动作逐维限制到 [-1, 1]，同时保留原始值与裁剪步数。
+[锁定的权重配置](https://huggingface.co/lerobot/smolvla_libero/blob/1611e7bf8e0769ca05e39c7604fdee32a96dd82d/config.json)给出 `chunk_size=50` 和 `n_action_steps=10`。即一次预测 50 步，默认执行前 10 步后再观察。运行时检查动作块形状。默认使用 20 Hz 相对控制，解归一化后将有限动作逐维限制到 [-1, 1]，同时保留原始值与裁剪步数。
 
 外部与腕部 RGB 先除以 255，处理器不再做通道标准化。状态按训练均值与标准差变换。SmolVLA 处理器为任务文本补换行，使用锁定的 SmolVLM2 分词器，右侧填充，最大长度 48。连续动作按下表依次乘标准差再加均值。数值为 Colab 文件读取值，保留五位小数，代码使用原始统计。
 
@@ -32,21 +32,21 @@
 每次重置清空历史观测和队列。成功、超时或异常后不再使用剩余动作。记录推理调用次数和实际控制步数，分别计算[延迟与控制频率](./protocol.md)。
 
 
-## 交付包与最小验证
+## 推理包与最小验证
 
-在已安装仿真依赖的 [Colab](../deployment/colab.md) 运行。导出需要已有基座快照、示范清单和项目 Drive 里的完整训练记录。设置 `ACT_RUN` 为实际训练编号后执行第一条。持有交付包的复核者直接从第二条开始，可将 `outputs/course/model` 换成实际目录。首次加载组合策略要联网获取锁定的公开 VLA 和 MiniLM 文件。
+在已安装仿真依赖的 [GPU 环境](../deployment/index.md) 运行。导出需要已有基座快照、示范清单和独立归档目录里的完整训练记录。设置 `ACT_RUN` 为实际训练编号后执行第一条。持有推理包的复核者直接从第二条开始，可将 `outputs/model` 换成实际目录。首次加载组合策略要联网获取锁定的公开 VLA 和 MiniLM 文件。
 
 ```bash
-python main.py export-model "${ACT_RUN:?}" outputs/course/model
-python main.py verify-model outputs/course/model --group act
-python main.py verify-model outputs/course/model --group combined
+python main.py export-model "${ACT_RUN:?}" outputs/model
+python main.py verify-model outputs/model --group act
+python main.py verify-model outputs/model --group combined
 ```
 
-每条验证命令各跑一个 Spatial 任务 0 的开发回合，初始状态 47、种子 42。先预热，再重置策略。运行目录 `outputs/runs/smoke_*` 下的 `result.json` 包含实际成功标记、步数和控制耗时，另存逐步记录与视频。超时也能生成完整记录，属于任务失败。该验证不计入正式统计。原有 `verify` 仍用于核对两个 M1 运行编号。
+每条验证命令各跑一个 Spatial 任务 0 的开发回合，初始状态 47、种子 42。先预热，再重置策略。运行目录 `outputs/runs/smoke_*` 下的 `result.json` 包含实际成功标记、步数和控制耗时，另存逐步记录与视频。超时也能生成完整记录，属于任务失败。该验证不计入正式统计。原有 `verify` 仍用于核对两个独立回合的运行编号。
 
 ## 本地进程推理接口
 
-`python main.py serve outputs/course/model --group combined` 启动一个仿真客户端专用的标准流进程。可选择 `act`、`smolvla`、`combined`。每行一个 UTF-8 JSON，响应写标准输出，模型日志写标准错误，输入结束时退出。外部进程负责执行动作、检测回合结束并提交下一次观测。
+`python main.py serve outputs/model --group combined` 启动一个仿真客户端专用的标准流进程。可选择 `act`、`smolvla`、`combined`。每行一个 UTF-8 JSON，响应写标准输出，模型日志写标准错误，输入结束时退出。外部进程负责执行动作、检测回合结束并提交下一次观测。
 
 - 每回合首先发送 `{"op":"reset","instruction":"open the middle drawer of the cabinet"}`，ACT 只能发 `{"op":"reset"}`。等到 `{"ready":true}` 再发观测。
 - 将已按 LeRobot 正确转向的两帧 256 × 256 × 3、HWC 排列的 uint8 RGB 原始字节分别编码为标准 Base64 字符串。以下示例接收环境返回的规范观测，参数 `process` 是通过文本管道启动的服务子进程。

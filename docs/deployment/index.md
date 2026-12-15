@@ -1,6 +1,6 @@
 # 环境与验收
 
-**Colab T4 已通过 M1 独立复跑。** Mac 用于单元测试与文档编辑。按 [LeRobot 的 LIBERO 集成说明](https://huggingface.co/docs/lerobot/libero)准备 Linux 环境。仿真优先使用 [Colab](./colab.md)，备选[本地 Linux GPU](./local-gpu.md)。
+[Linux GPU 与 AutoDL](./local-gpu.md) 用于安装依赖、训练 ACT、评测 SmolVLA 和执行五组对照。[Colab](./colab.md) 提供独立的仿真示例和 Drive 归档。普通电脑可以运行测试、检查实验计划或[复核已保存的结果](../project/reproduction.md)。
 
 ## 第一次运行前
 
@@ -12,4 +12,18 @@
 | 模型与处理器 | 下载修订号、加载日志、动作维度和控制模式 |
 | 存储与记录 | 逐步 JSONL、回放、配置快照能跨会话读取，日志无令牌 |
 
-先以单环境、单任务、单回合验证，再依据耗时与显存决定并发。按[实验记录说明](./tracking.md)建立独立 SwanLab 环境，并保留本地原始记录。通过标准见 [M1](../course/plan/m1-environment.md)。
+先以单环境、单任务、单回合验证，再依据耗时与显存决定并发。按[实验记录说明](./tracking.md)建立独立 SwanLab 环境，并保留本地原始记录。
+
+## 跑通基线 {#baseline}
+
+按目标平台的步骤安装依赖，激活虚拟环境后，在仓库根目录执行。AutoDL 需先设置 `export VLA_EXPERIMENT=autodl`。
+
+```bash
+python main.py setup
+python main.py eval
+python main.py eval
+```
+
+`setup` 检查设备与首帧。两个 `eval` 分别在新进程上运行 Spatial 任务 0，采用种子 42、预留初态 0，最多 280 步。分别记录两个 `run_id`，用 `python main.py verify 首次编号 复跑编号` 核对初态、动作轨迹、首次差异步和视频摘要。视频在 `outputs/runs/<run_id>/episode.mp4`，实际配置在 `configs/snapshots/<run_id>/`。核对成功后再跑完整基准。
+
+[仿真协议](../project/protocol.md) · [训练与恢复](./local-gpu.md#reproduce)
