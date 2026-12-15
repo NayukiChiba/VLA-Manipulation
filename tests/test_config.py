@@ -90,3 +90,36 @@ def test_path_links_follow_overrides(tmp_path, monkeypatch):
     monkeypatch.setenv("VLA_RUNS_DIR", "{archive_dir}")
     with pytest.raises(ValueError, match="无效路径引用"):
         load_paths()
+
+
+def test_platform_defaults_and_priority(tmp_path, monkeypatch):
+    import shutil
+
+    from configs._loader import load_paths
+
+    for key in (*Paths._fields, "swanlab_platform", "experiment"):
+        monkeypatch.delenv("VLA_" + key.upper(), raising=False)
+    monkeypatch.delenv("UV_PROJECT_ENVIRONMENT", raising=False)
+    directory = tmp_path / "configs"
+    directory.mkdir()
+    for name in ("paths.yaml", "swanlab.yaml"):
+        shutil.copy(project_paths.root / "configs" / name, directory)
+    assert load_paths(tmp_path).platform == "local"
+    local = directory / "paths.local.yaml"
+    local.write_text("platform: autodl\nautodl_disk: machine disk\n")
+    machine = load_paths(tmp_path)
+    assert (
+        machine.archive_dir
+        == tmp_path / "machine disk/VLA-Manipulation-archive/outputs"
+    )
+    assert machine.run_lock.parent == machine.autodl_archive
+    assert load_config("swanlab", machine)["platform"] == "AutoDL"
+    monkeypatch.setenv("VLA_PLATFORM", "colab")
+    session = load_paths(tmp_path)
+    assert session.archive_dir == session.colab_archive / "outputs"
+    assert session.venv_dir == session.colab_venv
+    assert session.run_lock == session.colab_lock
+    assert load_config("swanlab", session)["platform"] == "Colab"
+    monkeypatch.setenv("VLA_PLATFORM", "other")
+    with pytest.raises(ValueError, match="platform"):
+        load_paths(tmp_path)

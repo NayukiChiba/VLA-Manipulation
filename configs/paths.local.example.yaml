@@ -1,0 +1,2 @@
+# 复制为 configs/paths.local.yaml，选择 local、autodl 或 colab。
+platform: local

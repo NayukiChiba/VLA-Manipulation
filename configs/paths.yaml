@@ -1,3 +1,15 @@
+# 在 paths.local.yaml 中选择 local、autodl 或 colab，无需修改启动命令。
+platform: local
+platforms:
+  local: {}
+  autodl:
+    archive_dir: "{autodl_archive}/outputs"
+    run_lock: "{autodl_lock}"
+  colab:
+    archive_dir: "{colab_archive}/outputs"
+    run_lock: "{colab_lock}"
+    venv_dir: "{colab_venv}"
+
 # 相对路径以仓库根目录为基准。{字段名} 引用覆盖后的路径。
 config_dir: configs
 env_file: .env
