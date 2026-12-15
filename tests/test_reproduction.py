@@ -6,7 +6,7 @@ import pytest
 
 from configs import reproduction_config
 from src.vla_manipulation.api import study
-from src.vla_manipulation.application.execution.reproduction import sequence
+from src.vla_manipulation.application.use_cases.execution.reproduction import sequence
 from src.vla_manipulation.infrastructure.storage.study_store import canonical
 
 

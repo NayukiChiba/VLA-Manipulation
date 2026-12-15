@@ -37,7 +37,9 @@ def test_budget():
 
 
 def test_resume_matches_single_segment():
-    from src.vla_manipulation.application.training.optimization import train_segment
+    from src.vla_manipulation.application.use_cases.training.optimization import (
+        train_segment,
+    )
 
     cfg = dict(training_config, steps=8, save_every=2, validate_every=4)
 
@@ -61,7 +63,9 @@ def test_resume_matches_single_segment():
 
 
 def test_choose_earliest_best():
-    from src.vla_manipulation.application.training.optimization import choose_checkpoint
+    from src.vla_manipulation.application.use_cases.training.optimization import (
+        choose_checkpoint,
+    )
 
     assert (
         choose_checkpoint(
@@ -81,7 +85,9 @@ def test_invalid_stop_before_io():
 
 def test_training_session_preserves_dataset_and_resume():
     from configs import training_config
-    from src.vla_manipulation.application.training.session import train_session
+    from src.vla_manipulation.application.use_cases.training.session import (
+        train_session,
+    )
 
     cfg = dict(training_config)
     info = {"sha256": cfg["dataset_sha256"]}

@@ -13,7 +13,9 @@ from configs import (
 )
 from src.vla_manipulation.api.evaluation.controlled import design
 from src.vla_manipulation.api.training.bundle import verify_bundle
-from src.vla_manipulation.application.training.optimization import choose_checkpoint
+from src.vla_manipulation.application.use_cases.training.optimization import (
+    choose_checkpoint,
+)
 from src.vla_manipulation.domain.evaluation.study import benchmark
 from src.vla_manipulation.domain.reporting.report import evaluation
 from src.vla_manipulation.domain.reporting.review import recalculate

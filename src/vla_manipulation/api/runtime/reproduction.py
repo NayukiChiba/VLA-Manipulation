@@ -9,7 +9,10 @@ from src.vla_manipulation.api.evaluation.audit import audit
 from src.vla_manipulation.api.evaluation.controlled import checkpoint, design
 from src.vla_manipulation.api.evaluation.study import study
 from src.vla_manipulation.api.training.data import prepare_data
-from src.vla_manipulation.application.execution.reproduction import STAGES, sequence
+from src.vla_manipulation.application.use_cases.execution.reproduction import (
+    STAGES,
+    sequence,
+)
 from src.vla_manipulation.infrastructure.runtime.runner import (
     checkout,
     exclusive,

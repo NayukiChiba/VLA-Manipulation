@@ -25,7 +25,7 @@ def test_reject_repeated_seeds():
 
 
 def test_resume_and_limit():
-    from src.vla_manipulation.application.evaluation.study import execute
+    from src.vla_manipulation.application.use_cases.evaluation.study import execute
 
     cases = benchmark(study_config, True)
     done = [cases[0]]

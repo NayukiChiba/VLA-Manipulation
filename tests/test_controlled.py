@@ -56,7 +56,7 @@ def test_default_design_is_offline():
 
 def test_adaptation_resets_history():
     from configs import schedule_config
-    from src.vla_manipulation.application.policy.control import adapt
+    from src.vla_manipulation.application.use_cases.policy.control import adapt
 
     def infer(obs):
         return [[1, 0, 0, 0, 0, 0, obs]] * 10
