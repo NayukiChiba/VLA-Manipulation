@@ -217,6 +217,7 @@ plans/
 outputs/
 !/outputs/
 /outputs/*
+!/outputs/README.md
 !/outputs/runs/
 /outputs/runs/*
 !/outputs/runs/reference/

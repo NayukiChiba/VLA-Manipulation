@@ -1,0 +1,53 @@
+# 实验输出
+
+想看一次抓取，打开[示例回放](runs/smolvla_libero_spatial_s42_20261214T153544449552Z/episode.mp4)。想看完整评测，去 [GitHub Releases](https://github.com/NayukiChiba/VLA-Manipulation/releases)。要接着训练，先找到原机器上的 `archive_dir`，保留整个训练目录。
+
+## 为什么刚克隆就有文件
+
+Git 随代码保存 14 个匿名样本文件，共约 0.89 MiB。它们让没有 GPU 的电脑也能用真实记录运行回归测试。自己启动的新回合默认由 Git 忽略。
+
+| 路径 | 内容 | 用途 |
+| --- | --- | --- |
+| [runs/reference/](runs/reference/README.md) | 模型配置、示范划分、语言和动作调度样本、说明与校验清单 | 核对版本和数据划分。`dataset.json` 只列示范编号与统计量，训练图像由 `act data prepare` 准备 |
+| [runs/reference/benchmark_b6ca1929ef97b1f5/](runs/reference/benchmark_b6ca1929ef97b1f5/) | 1,200 个回合的计划和其中 1 个真实回合的 ZIP | 测试回合解包、摘要校验和未完成批次的处理。这里能验证 1 条，不能据此计算完整成功率 |
+| [第一次](runs/smolvla_libero_spatial_s42_20261214T153544449552Z/) 和 [第二次](runs/smolvla_libero_spatial_s42_20261214T153657015265Z/) T4 回放 | 每次保留 `result.json`、`steps.jsonl`、`episode.mp4` | 对比同一初态的两次独立运行。两次均在第 77 步成功，不计入正式评测 |
+
+在项目根目录运行以下测试。首次运行由 uv 安装依赖，无需下载模型和示范。
+
+```bash
+uv run --locked --inexact pytest -q tests/test_reference.py tests/test_parallel_rollouts.py
+```
+
+## 运行后去哪里找
+
+| 想找什么 | 去哪里看 |
+| --- | --- |
+| 一次仿真 | `runs/smolvla_…/` 或 `runs/smoke_…/`。先看 `result.json`，逐步动作看 `steps.jsonl`，双相机回放看 `episode.mp4`。只做环境检查时可能仅有初始帧 |
+| 一批评测 | 归档根下的 `studies/<批次>/`。计划是 `plan.json`，每个完成的回合对应一个 ZIP。前缀 `benchmark` 和 `controlled` 表示正式基准与配对评测，`curve` 和 `pilot` 表示开发回放 |
+| ACT 权重与断点 | 归档根下的 `training/act_<编号>/`。`result.json` 指向入选的 `.safetensors`。恢复训练还需要原计划、`step_*.json` 和对应的 `state_*.pt` |
+| 核验、测速和曲线 | `runs/audits/` 保存全流程核验结果，归档根下的 `benchmarks/` 保存数据加载测速，`runs/tracking/` 保存实验跟踪记录。在线曲线见 [SwanLab](https://swanlab.cn/@NayukiChiba/VLA-Manipulation) |
+| 分析图表和视频 | 用完整归档调用[分析接口](../docs/project/control/architecture.md#artifacts)后生成 `figures/<批次>/` 和 `figures/media/<批次>/` |
+
+默认本地配置的归档根是 `outputs/runs/`。AutoDL 和 Colab 将批量归档写到独立的持久化目录。在已安装依赖的工程根目录查看实际位置。
+
+```bash
+python -c "from configs import paths; print(paths.runs_dir, paths.archive_dir, sep='\n')"
+```
+
+## 为什么本机还有一个 `autodl-日期/`
+
+`runs/autodl-20261215/` 是一次手工整理的服务器备份。日期用来区分备份批次。AutoDL 和项目的训练命令都不会自动建立这个目录，换机时也无需照着创建。
+
+| 本机副本 | 从哪里来 |
+| --- | --- |
+| `archive/` | 来自服务器数据盘的 `VLA-Manipulation-archive/outputs/`，含评测回合、训练状态、核验与测速记录 |
+| `runs/`、`snapshots/` | 服务器单回合记录及当次配置 |
+| `logs/`、`language/`、`live/` | 终端日志、语言检查、同步进度与跟踪记录 |
+
+本机还可能有早期检查留下的 `setup-probes/`、`baseline-evidence/` 和私有交付目录。这些都由 Git 忽略。
+
+## 换机时要带走什么
+
+- **继续开发**　克隆工程即可，以上小样本已经随代码提供。
+- **加载模型或复核结果**　从 Release 下载 `vla-act-v1.zip` 或 `vla-reproduction-v1.zip`，用同名 `.sha256` 校验。上游模型、示范与仿真资产由 `download` 从原站获取，固定来源见 [SOURCES.md](../SOURCES.md)。
+- **继续训练或补跑评测**　备份整个 `archive_dir`、配置快照与执行版本。先按[迁移与恢复说明](../docs/project/usage/reproduction.md#move)核验副本，确认断点和回合包齐全后再清理原机。Release 的推理权重和 SwanLab 曲线都无法恢复优化器状态。
