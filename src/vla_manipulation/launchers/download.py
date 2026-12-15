@@ -11,11 +11,18 @@ from scripts import configure_platform
 
 
 def project_paths():
-    """在安装前也使用正式的路径解析器，裸解释器由 uv 补齐读取 YAML 的依赖。"""
+    """延迟导入路径配置，帮助和安装入口可由裸解释器启动。"""
+    from configs import paths
+
+    return paths
+
+
+def _installation_paths():
+    """仅在安装阶段通过 uv 补齐配置依赖，完整保留原始启动参数。"""
     try:
-        from configs import paths
+        return project_paths()
     except ModuleNotFoundError as exc:
-        if exc.name not in {"yaml", "dotenv"} or sys.argv[1:2] != ["download"]:
+        if exc.name not in {"yaml", "dotenv"}:
             raise
         if not shutil.which("uv"):
             raise RuntimeError("请先安装 uv") from exc
@@ -35,7 +42,6 @@ def project_paths():
                 *sys.argv,
             ],
         )
-    return paths
 
 
 def configure_runtime() -> None:
@@ -112,7 +118,7 @@ def install_training(
     """
     if not shutil.which("uv"):
         raise RuntimeError("找不到 uv，请先安装 uv 并加入 PATH")
-    paths = project_paths()
+    paths = _installation_paths()
     root, target = paths.root, paths.venv_dir
     print(
         f"platform={paths.platform}\nvenv={target}\narchive={paths.archive_dir}",
@@ -164,12 +170,28 @@ def install_training(
         )
         return
     configure_platform(paths, initialize=True)
-    interpreter = target / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    _run_in_environment(paths, "-m", "src.vla_manipulation.launchers.download")
+
+
+def _run_in_environment(paths, *args: str) -> None:
+    executable = "Scripts/python.exe" if os.name == "nt" else "bin/python"
     subprocess.run(
-        [str(interpreter), "-m", "src.vla_manipulation.launchers.download"],
-        cwd=root,
+        [str(paths.venv_dir / executable), *args],
+        cwd=paths.root,
         check=True,
     )
+
+
+def setup_and_reproduce(through: str) -> None:
+    """在准备好的训练环境中复现，安装或自检失败时停止。
+
+    Args:
+        through: 要完成的最后一个阶段，沿用 reproduce 的阶段名。
+    """
+    install_training(require_gpu=True)
+    paths = project_paths()
+    # 子进程只接收复现终点，避免再次触发安装。
+    _run_in_environment(paths, str(paths.entry_file), "reproduce", "--through", through)
 
 
 if __name__ == "__main__":

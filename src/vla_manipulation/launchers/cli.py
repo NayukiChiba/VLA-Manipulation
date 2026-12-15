@@ -5,7 +5,11 @@ import subprocess
 from pathlib import Path
 
 from src.vla_manipulation.launchers.args import parser
-from src.vla_manipulation.launchers.download import configure_runtime, install_training
+from src.vla_manipulation.launchers.download import (
+    configure_runtime,
+    install_training,
+    setup_and_reproduce,
+)
 
 
 def main() -> None:
@@ -20,6 +24,9 @@ def main() -> None:
                 deps_only=args.deps_only,
                 require_gpu=args.training,
             )
+            return
+        if args.command == "reproduce" and args.setup:
+            setup_and_reproduce(args.through)
             return
         preview = getattr(args, "plan", False) or getattr(args, "step", None) in {
             "plan",
