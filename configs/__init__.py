@@ -6,6 +6,7 @@ paths = load_paths()
 model_config = load_config("model", paths)
 evaluation_config = load_config("evaluation", paths)
 study_config = load_config("study", paths)
+parallel_config = load_config("parallel", paths)
 dataset_config = load_config("dataset", paths)
 training_config = load_config("training", paths)
 language_config = load_config("language", paths)
@@ -27,4 +28,5 @@ __all__ = [
     "model_config",
     "evaluation_config",
     "study_config",
+    "parallel_config",
 ]

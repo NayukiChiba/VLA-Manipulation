@@ -6,6 +6,75 @@ from configs import paths as project_paths
 from configs._loader import Paths, load_config
 
 
+@pytest.fixture
+def parallel_paths(tmp_path, monkeypatch):
+    for key in ("VLA_EXPERIMENT", "VLA_PARALLEL_ENABLED", "VLA_PARALLEL_WORKERS"):
+        monkeypatch.delenv(key, raising=False)
+    paths = project_paths._replace(config_dir=tmp_path, env_file=tmp_path / ".env")
+    (tmp_path / "parallel.yaml").write_text("enabled: false\nworkers: 2\n")
+    return paths
+
+
+def test_parallel_precedence(parallel_paths, monkeypatch):
+    from configs import parallel_config
+
+    paths = parallel_paths
+    assert set(parallel_config) == {"enabled", "workers"}
+    with pytest.raises(TypeError):
+        parallel_config["enabled"] = True
+    assert load_config("parallel", paths) == {"enabled": False, "workers": 2}
+    folder = paths.config_dir / "experiments"
+    folder.mkdir()
+    experiment = folder / "demo.yaml"
+    experiment.write_text("parallel: {enabled: true, workers: 3}")
+    monkeypatch.setenv("VLA_EXPERIMENT", "demo")
+    assert load_config("parallel", paths) == {"enabled": True, "workers": 3}
+    paths.env_file.write_text("VLA_PARALLEL_ENABLED=false\nVLA_PARALLEL_WORKERS=4\n")
+    assert load_config("parallel", paths) == {"enabled": False, "workers": 4}
+    monkeypatch.setenv("VLA_PARALLEL_ENABLED", "true")
+    monkeypatch.setenv("VLA_PARALLEL_WORKERS", "5")
+    assert load_config("parallel", paths) == {"enabled": True, "workers": 5}
+    experiment.write_text("parallel: {worker: 3}")
+    with pytest.raises(ValueError, match="未知 parallel 字段"):
+        load_config("parallel", paths)
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [
+        "enabled: true",
+        "enabled: false\nworkers: 2\nworker: 3",
+        "enabled: 1\nworkers: 2",
+        "enabled: 'true'\nworkers: 2",
+        "enabled: false\nworkers: 1",
+        "enabled: false\nworkers: true",
+        "enabled: true\nworkers: 2.0",
+        "enabled: true\nworkers: '2'",
+    ],
+)
+def test_reject_invalid_parallel_yaml(parallel_paths, settings):
+    (parallel_paths.config_dir / "parallel.yaml").write_text(settings)
+    with pytest.raises(ValueError, match="parallel"):
+        load_config("parallel", parallel_paths)
+
+
+def test_reject_parallel_override_types(parallel_paths, monkeypatch):
+    folder = parallel_paths.config_dir / "experiments"
+    folder.mkdir()
+    (folder / "demo.yaml").write_text("parallel: {workers: '3'}")
+    monkeypatch.setenv("VLA_EXPERIMENT", "demo")
+    with pytest.raises(ValueError, match="VLA_PARALLEL_WORKERS"):
+        load_config("parallel", parallel_paths)
+    monkeypatch.delenv("VLA_EXPERIMENT")
+    monkeypatch.setenv("VLA_PARALLEL_ENABLED", "1")
+    with pytest.raises(ValueError, match="VLA_PARALLEL_ENABLED"):
+        load_config("parallel", parallel_paths)
+    monkeypatch.setenv("VLA_PARALLEL_ENABLED", "false")
+    monkeypatch.setenv("VLA_PARALLEL_WORKERS", "0")
+    with pytest.raises(ValueError, match="parallel.workers"):
+        load_config("parallel", parallel_paths)
+
+
 def test_precedence(tmp_path, monkeypatch):
     paths = project_paths._replace(config_dir=tmp_path, env_file=tmp_path / ".env")
     (tmp_path / "evaluation.yaml").write_text("seed: 42\n")
