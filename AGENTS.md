@@ -85,6 +85,12 @@ outputs/                  # 运行记录、权重、图表、视频和评测清�
 - 使用 Node.js 22 或更新版本运行 `npm --prefix docs ci` 和 `npm --prefix docs run docs:build`。按 GitHub Pages 的 DOCS_BASE 复核站内链接。部署由 GitHub Pages 工作流处理。
 - Colab 和 SwanLab notebook 按单元格顺序交互验证，记录实际经过的步骤。上传前检查源码和输出中的个人信息及凭据。配置变更后重启 kernel。仅将实际验证的环境步骤标为通过。
 
+## Issue 与 PR
+
+- 先按[议题规范](.agent/git-commits.md#issue-规范)查重。一个主议题覆盖一个独立验收目标，允许多个小 PR。已有目标的进度、验证、失败及后续步骤写评论，保持验收清单最新。
+- 新议题使用[项目任务模板](.github/ISSUE_TEMPLATE/task.yml)和 `type(scope): 中文目标` 标题。命令行与 API 同样填写背景与目标、方案与产物、验证方式、验收清单。
+- 部分交付仅关联主议题，所有验收项通过后才关闭。起草、推送、审查、Rebase 合入和合并后核验见[完整流程](.agent/git-commits.md#从-issue-到验收)。
+
 ## Git 提交规范
 
 两个仓库都遵循 [Issue、PR 与合并流程](.agent/git-commits.md)。按功能命名分支，最小颗粒度提交，提交后推送并同步记录。只能通过验收后的 Rebase and merge 合入 main。
