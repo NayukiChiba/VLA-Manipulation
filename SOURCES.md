@@ -17,7 +17,7 @@ SmolVLA 的 `model.safetensors` 在 Colab 读取的 SHA-256 为 `9a9f6413e42c0f3
 
 - 原始示范来自 Liu 等人的 [LIBERO](https://arxiv.org/abs/2306.03310)。[原项目](https://github.com/Lifelong-Robot-Learning/LIBERO#license)对数据标注 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，对代码标注 MIT。
 - 使用 LeRobot 团队的 [LIBERO 转换版](https://huggingface.co/datasets/lerobot/libero/tree/a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4)。该数据卡标注 Apache-2.0。保留两处署名与声明。
-- 本项目按四套任务各自第 0 项的原始指令选出 165 条示范。按任务分层，种子 42，整条轨迹划分。训练集 131 条共 21,197 帧，验证集 34 条共 5,747 帧。解码两路 RGB，按帧对齐 8 维状态和 7 维动作，只从训练集计算状态与动作统计。无重标注。可用 `python main.py data prepare` 重建。
+- 本项目按四套任务各自第 0 项的原始指令选出 165 条示范。按任务分层，种子 42，整条轨迹划分。训练集 131 条共 21,197 帧，验证集 34 条共 5,747 帧。解码两路 RGB，按帧对齐 8 维状态和 7 维动作，只从训练集计算状态与动作统计。无重标注。可用 `python main.py act data prepare` 重建。
 - 划分清单 SHA-256 为 `aea898da314617bd4eb1551bfc54809db00eb8a3480499d02b589ef29b5fa212`。它标识划分与统计，不覆盖上游视频字节。轨迹分离不能证明测试任务对预训练模型未见。
 
 ## 实现与输出

@@ -138,7 +138,7 @@ print("benchmark_" + digest[:16])
 
 1. **换电脑开发**。只需克隆代码和锁文件，按[离线示例](./quickstart.md#offline)重建环境。Git 中有两次回放、示范清单、模型与指令诊断和一份单包样本。无需复制旧的虚拟环境。
 2. **只读复算**。从原始持久目录复制 `studies/<批次>/`，包含计划、全部 ZIP 和 `errors/`。要画训练曲线还需对应的 `training/<编号>/` 记录与四个 `curve_…` 批次。保留源文件，等待传输完成后再跑[核验](#inspect)。
-3. **继续训练或评测**。保留整套 `training/`，包括恢复索引、状态、全部候选、统计和在线记录编号，备好对应的源码提交、锁文件与原始非敏感覆盖参数。解码示范可以从锁定版本重建，用 `data check` 核对摘要。恢复前核对设备、驱动、渲染器和初态。
+3. **继续训练或评测**。保留整套 `training/`，包括恢复索引、状态、全部候选、统计和在线记录编号，备好对应的源码提交、锁文件与原始非敏感覆盖参数。解码示范可以从锁定版本重建，用 `act data check` 核对摘要。恢复前核对设备、驱动、渲染器和初态。
 4. **还原单回合与素材**。另存 `runs_dir/<run_id>/` 和对应的配置快照、诊断文件、原始终端日志、SDK 日志和已生成图表视频。只同步批量 ZIP 不会带走这些文件。凭据通过目标环境单独配置。
 
 [AutoDL](../deployment/local-gpu.md#troubleshooting) 保留原始隐藏设备标记，只在原卡恢复。[Colab](../deployment/colab.md#mirror) 需要在运行时结束前核对 Drive 中的文件。异机只读复核可以在 `local` 下向 `audit` 传副本的路径。换卡做新实验，使用独立目录和新的结果记录。
@@ -161,6 +161,7 @@ dataset_dir: "../shared experiments/dataset"
 | 目标 | 当前入口 |
 | --- | --- |
 | 安装及资源自检 | [download](./commands.md#download) |
+| 准备和检查 ACT 示范 | 将旧脚本中的顶层 `data` 改为 `act data`，使用 [`act data prepare`](./dataset.md#prepare) 或 [`act data check`](./dataset.md#check)。已有示范可直接核验 |
 | 训练现场记录、归档指标补传 | [SwanLab 与 track](../deployment/tracking.md#从归档复算) |
 | 指令与调度诊断 | [check_language、check_schedule](./improvement.md) |
 | 推理包复测与标准流服务 | [smoke、serve](./policy.md#推理包与最小验证) |

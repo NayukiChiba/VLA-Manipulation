@@ -1,11 +1,11 @@
 # 四任务示范与划分
 
-训练 ACT 需要能逐帧读取的示范。每条示范包含同一回合的两路视频、机械臂状态和专家动作。程序从上游 40 个任务中找出 4 个任务，按整条轨迹分出训练与验证集，再写出 330 份相机数组和 165 份状态与动作数组。**完成标志是 `data check` 输出 165 条轨迹、26,944 帧，且清单摘要与训练配置一致。**
+训练 ACT 需要能逐帧读取的示范。每条示范包含同一回合的两路视频、机械臂状态和专家动作。程序从上游 40 个任务中找出 4 个任务，按整条轨迹分出训练与验证集，再写出 330 份相机数组和 165 份状态与动作数组。**完成标志是 `act data check` 输出 165 条轨迹、26,944 帧，且清单摘要与训练配置一致。**
 
 | 目前有哪些文件 | 从哪里开始 |
 | --- | --- |
 | 刚克隆仓库，想知道训练集里有什么 | [离线核对随仓库的清单](#reference)，无需 GPU 或下载数据 |
-| 已在训练机完成 `download --training` | 直接运行 [`data check`](#check)，自检已经准备了示范 |
+| 已在训练机完成 `download --training` | 直接运行 [`act data check`](#check)，自检已经准备了示范 |
 | 只安装了依赖，或换机器后发现示范缺失 | [准备与核查](#准备与核查)，核对磁盘、平台初始化及路径后再准备 |
 | 准备好的数组已经复制到新盘 | 先设置 [`dataset_dir`](./reproduction.md)，再核验，避免重复解码 |
 
@@ -83,7 +83,7 @@ python -c "import av, huggingface_hub, numpy, pyarrow; print('data imports OK')"
 首次准备需能访问上游仓库。若 `download --training` 已通过，跳到下一步即可。资源自检先查现有数据，遇到缺失文件时才准备示范。显式执行下列命令会重新生成数组，避免与正在读取同一目录的训练进程并发。
 
 ```bash
-python main.py data prepare
+python main.py act data prepare
 ```
 
 从 [`prepare_data`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/datasets/prepare.py) 进入 [`demonstrations.py`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/datasets/demonstrations.py)，可以沿终端输出定位进度。
@@ -99,7 +99,7 @@ python main.py data prepare
 ### 3. 只读检查 {#check}
 
 ```bash
-python main.py data check
+python main.py act data check
 ```
 
 以下是默认配置与随仓库清单对应的预期结果。可用本页开头的代码核对轨迹数、帧数与文件摘要。
@@ -116,7 +116,7 @@ python main.py data check
 - `cache` 是保留的返回字段，取数据配置序列化后 SHA-256 的前 16 位，标识 `dataset_dir` 下的子目录。默认完整路径为 `data/libero/9351c75956afdefb/`。配置 `dataset_dir` 时只指定上一级。
 - `sha256` 来自 `manifest.json` **原始文件字节**。直接读取 JSON 再保存可能改变键顺序或空白，导致摘要变化。
 - `verify_dataset` 检查清单与当前数据配置、分区互斥性、轨迹长度，以及每个数组的数据类型和形状。它不重新解码视频，也不逐字节核验每个数组。跨机器迁移时应另核对文件校验值。
-- `data check` 只报告摘要。`download --training` 与 `act train`、`act resume` 才会比对 `configs/training.yaml` 中的 `dataset_sha256`。任何不一致都应先追查来源。
+- `act data check` 只报告摘要。`download --training` 与 `act train`、`act resume` 才会比对 `configs/training.yaml` 中的 `dataset_sha256`。任何不一致都应先追查来源。
 
 ### 4. 查看一条示范 {#arrays}
 
@@ -128,7 +128,7 @@ python main.py data check
 | `8_0.npy` | uint8，`[259, 256, 256, 3]` | 外部相机 RGB，按时间、高、宽、通道排列 |
 | `8_1.npy` | uint8，`[259, 256, 256, 3]` | 腕部相机 RGB，与外部相机和状态逐帧对齐 |
 
-准备好数据后，在项目 Python 解释器中按只读方式查看。下面调用与 `data check` 相同的数据接口，假设已按目标平台准备好目录。
+准备好数据后，在项目 Python 解释器中按只读方式查看。下面调用与 `act data check` 相同的数据接口，假设已按目标平台准备好目录。
 
 ```python
 import numpy as np
@@ -151,7 +151,7 @@ print("state", values[0, :8], "action", values[0, 8:])
 
 | 现象 | 检查与处理 |
 | --- | --- |
-| 找不到 `manifest.json` 或只有 `.part` | 核对 `dataset_dir`、配置目录键和前一次解码是否完成。缺文件时停止使用该目录的任务，再执行 `data prepare` |
+| 找不到 `manifest.json` 或只有 `.part` | 核对 `dataset_dir`、配置目录键和前一次解码是否完成。缺文件时停止使用该目录的任务，再执行 `act data prepare` |
 | 指令缺失、歧义或重复 | 比较 `configs/dataset.yaml` 的原句与锁定任务表，检查大小写、标点和对应套件 |
 | 示范帧不连续、视频提前终止 | 检查上游修订、分片和磁盘余量。先保留异常副本，重新取得对应分片后重建，禁止手工补帧 |
 | 示范数组损坏 | 按报错中的轨迹号与相机后缀定位文件。若从别处复制，先核验源文件和传输是否完整 |
