@@ -5,6 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from configs import (
+    act_loader_config,
     controlled_config,
     dataset_config,
     evaluation_config,
@@ -185,6 +186,7 @@ def train(resume: bool = False, until: int | None = None) -> dict:
             archive_root() / "training" / key,
             restore,
             stop,
+            workers=act_loader_config["workers"],
         )
 
     return train_session(
