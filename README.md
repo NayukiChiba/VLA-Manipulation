@@ -56,13 +56,15 @@ python main.py baseline run
 
 ## 训练 ACT
 
-ACT 读取外部相机、腕部相机和机械臂状态。训练集与验证集按示范轨迹划分，同一条轨迹不会跨集合。
+ACT 读取外部相机、腕部相机和机械臂状态。训练集与验证集按示范轨迹划分，同一条轨迹不会跨集合。首次准备[四任务示范](docs/project/dataset.md)时执行下面三步。若已通过 `download --training` 自检，可从第二步开始。
 
 ```bash
-python main.py data prepare
-python main.py data check
+python main.py act data prepare
+python main.py act data check
 python main.py act train
 ```
+
+`act data check` 只读核验训练示范，不需要运行编号。训练完成后用 `act check ACT_RUN` 核验选中的模型权重。
 
 短跑可用 `python main.py act train --until 1000`，目标步数应为 1,000 的倍数。默认训练 8,000 步，每 1,000 步保存一次状态，每 2,000 步在固定验证集上评估动作误差。中断后用 `python main.py act resume` 恢复。训练结束时记录输出中的 `run`，对应归档目录中 `training/act_*/` 下的训练记录和选中权重。
 

@@ -18,14 +18,15 @@ from src.vla_manipulation.launchers.cli import main
             {"development": True, "limit": 2},
         ),
         ("baseline plan", "study", {"plan": True}),
+        ("act data prepare", "prepare_data", {"check": False}),
+        ("act data check", "prepare_data", {"check": True}),
         ("act train", "train", {"resume": False, "until": None}),
         ("act resume --until 2000", "train", {"resume": True, "until": 2000}),
+        ("act check act_test", "check_act", {}),
         ("act curve act_test", "ablate", {"development": True, "curve": True}),
         ("ablate pilot act_test", "ablate", {"development": True, "limit": None}),
         ("ablate run act_test", "ablate", {"development": False, "limit": None}),
         ("ablate plan", "ablate", {"plan": True}),
-        ("data prepare", "prepare_data", {"check": False}),
-        ("data check", "prepare_data", {"check": True}),
     ],
 )
 def test_steps(command, operation, expected, monkeypatch):
@@ -61,8 +62,8 @@ def test_verify_selected_weight(monkeypatch, tmp_path):
 
 
 def test_expensive_steps_require_explicit_command(monkeypatch):
-    for command in ("act", "baseline", "ablate", "data"):
-        monkeypatch.setattr(sys, "argv", ["main.py", command])
+    for command in ("act", "act data", "baseline", "ablate"):
+        monkeypatch.setattr(sys, "argv", ["main.py", *command.split()])
         with pytest.raises(SystemExit) as exc:
             main()
         assert exc.value.code == 2
@@ -80,6 +81,7 @@ def test_expensive_steps_require_explicit_command(monkeypatch):
         "verify-model",
         "serve",
         "prepare",
+        "data",
     ],
 )
 def test_removed_commands(name, capsys):
@@ -96,4 +98,4 @@ def test_removed_commands(name, capsys):
 def test_training_commands_only():
     from src.vla_manipulation.launchers.args import parser
 
-    assert "{download,baseline,data,act,ablate,reproduce}" in parser().format_usage()
+    assert "{download,baseline,act,ablate,reproduce}" in parser().format_usage()

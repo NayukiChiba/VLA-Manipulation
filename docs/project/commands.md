@@ -16,6 +16,7 @@
 ```bash
 python main.py --help
 python main.py baseline --help
+python main.py act data --help
 python main.py act train --help
 python main.py ablate run --help
 ```
@@ -49,12 +50,14 @@ python main.py ablate run --help
 - `dev` 和 `run` 支持 `--limit N`，N 为正整数，默认无上限。设为 1 最多新增一个回合。单回合的控制步上限由配置决定。
 - 选项与位置参数见 `launchers/args/evaluation/baseline.py`。先看[第一个回合](./baseline.md)，再看[初态与种子分配](./protocol.md#初态怎样分配)。
 
-## data 和 act　训练与选模 {#act}
+## act　示范、训练与选模 {#act}
+
+训练前用 `act data check` 核查示范，无需提供训练编号。训练后用 `act check ACT_RUN` 核验指定运行的选模记录和权重。
 
 | 命令 | 前置条件 | 行为与输出 |
 | --- | --- | --- |
-| `data prepare` | 数据依赖、上游文件、充足磁盘 | 按冻结划分下载并解码，在 `dataset_dir` 生成相机和数值数组、清单。已有数据先用 check |
-| `data check` | 已有完整解码目录 | 校验数组和划分，返回目录键、清单 SHA-256、轨迹数及帧数。缺少文件时不会下载 |
+| `act data prepare` | 数据依赖、上游文件、充足磁盘 | 按冻结划分下载并解码，在 `dataset_dir` 生成相机和数值数组、清单。已有数据先用 `act data check` |
+| `act data check` | 已有完整解码目录 | 校验数组和划分，返回目录键、清单 SHA-256、轨迹数及帧数。缺少文件时不会下载 |
 | `act train` | 数据通过训练摘要检查、CUDA 和训练依赖就绪 | 新建训练计划，默认跑到 8,000 步。已有相同计划时拒绝重复启动 |
 | `act resume` | 已有同一计划与对应训练状态 | 继续至指定或默认终点。若尚无首个索引则从头开始 |
 | `act check ACT_RUN` | 训练已完成，选择记录和权重存在 | 读取选模记录并校验权重字节摘要，不执行仿真 |
@@ -64,13 +67,13 @@ python main.py ablate run --help
 `train` 与 `resume` 可加 `--until N`，N 为绝对更新步，须大于 0、不超过训练预算、对齐保存周期且不回退。下例第一段执行 1,000 步，第二段只增加 1,000 步，最后一段继续到总预算。用同一版本和设备分段执行。
 
 ```bash
-python main.py data check
+python main.py act data check
 python main.py act train --until 1000
 python main.py act resume --until 2000
 python main.py act resume
 ```
 
-参数在 `launchers/args/training/data.py`、`act.py`。核对[示范目录](./dataset.md#check)、[恢复索引](./act.md#resume)和[推理包包含的文件](./policy.md#推理包与最小验证)。`act save` 的目录参数是显式路径，相对路径基于命令工作目录。
+`launchers/args/training/act.py` 注册 ACT 子命令，并调用同目录 `data.py` 的 `register` 挂载 `act data` 下的 `prepare` 和 `check`。核对[示范目录](./dataset.md#check)、[恢复索引](./act.md#resume)和[推理包包含的文件](./policy.md#推理包与最小验证)。`act save` 的目录参数是显式路径，相对路径基于命令工作目录。
 
 ## ablate　五组配对比较 {#ablate}
 
