@@ -342,3 +342,20 @@ def test_only_unstaged_platform_and_parallel_choices_are_allowed(tmp_path):
     git("add", ".")
     with pytest.raises(ValueError, match="干净检出"):
         clean_revision(tmp_path)
+
+
+def test_interrupt_drains_in_flight_output_before_unlock(tmp_path, monkeypatch):
+    from src.vla_manipulation.infrastructure.runtime import runner
+
+    messages = []
+
+    def interrupt_once(line, *args, **kwargs):
+        messages.append(line.strip())
+        if line == "started\n":
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(runner, "print", interrupt_once, raising=False)
+    (tmp_path / "main.py").write_text("print('started')\nprint('archived')\n")
+    with pytest.raises(KeyboardInterrupt):
+        runner.execute_cli(tmp_path, "baseline", "run")
+    assert messages[-2:] == ["started", "archived"]
