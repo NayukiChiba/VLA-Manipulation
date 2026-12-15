@@ -101,15 +101,21 @@ def execute_cli(folder: Path, *args: str, revision: str | None = None) -> list[s
 
 
 def clean_revision(repo: Path) -> str:
-    """允许仅切换执行平台，其他工作区改动仍须先提交。"""
+    """仅允许未暂存的平台和并行设置，其他改动仍须先提交。"""
 
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
 
-    # 仅允许未暂存的平台选择。路径和训练超参数各自由独立文件管理。
     status = subprocess.check_output(["git", "status", "--porcelain", "-z"], cwd=repo)
-    platform_file = paths.platform_file.relative_to(paths.root).as_posix()
-    if status not in (b"", f" M {platform_file}\0".encode()):
+    # 并行参数另写入评测清单。暂存、删除、新增及其他模块的改动仍拒绝运行。
+    allowed = {
+        b" M " + os.fsencode(file.relative_to(paths.root).as_posix())
+        for file in (
+            paths.platform_file,
+            paths.platform_file.with_name("parallel.yaml"),
+        )
+    }
+    if status and not set(status.removesuffix(b"\0").split(b"\0")) <= allowed:
         raise ValueError("运行前请先提交代码或使用干净检出")
     return git("rev-parse", "HEAD")
 
