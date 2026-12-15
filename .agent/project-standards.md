@@ -18,7 +18,8 @@
 - `api` 的组装代码从根目录 `configs` 获取配置，创建基础设施实现并注入用例。领域和应用层通过参数或依赖接口获得所需的数据和能力。
 - 启动层负责启动方式，接口层负责边界转换，用例负责执行流程。例如，CLI 解析套件和种子，API 组装策略与环境，`run_episode` 编排回合，归档适配器保存结果。
 - 启动层只有 `download.py` 可导入通用的 `scripts` 平台接口。具体平台名、驱动绑定和挂载约束保留在 `scripts/` 与配置包。所有依赖安装、可选组回退和资源自检调度都在源码中维护。
-- 启动层只注册 `download`、`baseline`、`data`、`act`、`ablate`、`reproduce`。离线分析、归档复核、推理集成与补传使用 Python 接口。参数放在 `launchers/args/` 下按功能维护，覆盖值由启动适配传给应用接口。仿真、训练和评估流程放在应用层及对应的基础设施实现中。安装与平台脚本也必须从路径配置取值。可配置的目录与归档内部格式分开管理。环境安装、依赖同步和云端配置在 `docs/deployment/` 中维护。
+- 启动层只注册 `download`、`baseline`、`act`、`ablate`、`reproduce` 五个顶层命令。ACT 示范操作由 `args/training/act.py` 调用同目录下的 `data.register` 注册。`act data check` 校验示范，`act check ACT_RUN` 核验训练选出的权重。
+- 离线分析、归档复核、推理集成与补传使用 Python 接口。参数放在 `launchers/args/` 下按功能维护，覆盖值由启动适配传给应用接口。仿真、训练和评估流程放在应用层及对应的基础设施实现中。安装与平台脚本也必须从路径配置取值。可配置的目录与归档内部格式分开管理。环境安装、依赖同步和云端配置在 `docs/deployment/` 中维护。
 
 详见 [对外接口与兼容性](interfaces.md) 和 [配置管理](configuration.md)。
 
