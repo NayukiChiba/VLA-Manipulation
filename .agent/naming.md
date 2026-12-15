@@ -27,6 +27,7 @@
 | --- | --- | --- |
 | 有单位的值 | 标明单位与统计方式 | `latency_ms`、`control_hz`、`success_rate_pct` |
 | 实验组 | 描述可复核差异 | `smolvla_base`、`language_only`、`adaptive_only`、`combined` |
+| SwanLab 实验名 | `Platform-Model-Stage-Hash`，末段取来源 SHA-256 的前 8 位，显卡型号留在环境信息中 | `AutoDL-SmolVLA-Benchmark-b6ca1929` |
 | 运行编号 | 组别、套件、种子、批次 | `combined_libero_goal_s42_r01` |
 | 素材 | 任务、条件、回合与视角或内容 | `goal_t03_rewrite_s42_e07_wrist.mp4` |
 
