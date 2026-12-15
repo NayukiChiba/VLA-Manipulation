@@ -1,5 +1,7 @@
 # 运行 SmolVLA 与训练 ACT
 
+完成挂载并选择 Colab 后，可以[一键复现](../../project/quickstart.md#gpu)。本页按步骤说明如何分别检查环境、运行基线和训练 ACT。
+
 这页使用当前版本的 `main.py`。前提是已[连接空闲 GPU](./connect-gpu.md#host)，并在同一运行时[验证 Drive 读写](./mount-drive.md#probe)。首次安装要能访问 GitHub、Python 包源、Hugging Face 和视觉骨干权重的下载地址。所有命令在 **Colab 端**运行。
 
 ## 1　在临时磁盘安装 {#install}
