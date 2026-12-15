@@ -59,8 +59,13 @@ df -h /content /content/drive
 如需验证写入，使用 [`tests/colab/test_drive_mount.ipynb`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/tests/colab/test_drive_mount.ipynb)。已在本机克隆仓库的 CLI 用户可从**本机仓库根目录**提交这个探针。它只在项目目录独占创建一个随机文件，写入、读回并清理，成功时输出“项目目录读写通过”。
 
 ```bash
-colab exec -s vla-demo -f tests/colab/test_drive_mount.ipynb
+set -e
+probe_dir=$(mktemp -d)
+cp tests/colab/test_drive_mount.ipynb "$probe_dir/"
+colab exec -s vla-demo -f "$probe_dir/test_drive_mount.ipynb"
 ```
+
+CLI 可能在输入文件旁生成带执行结果的笔记本，所以上例使用本机临时副本。检查结果后仅在本机保留需要的记录，不要提交输出。
 
 | 位置 | 保存内容 | 运行时回收后 |
 | --- | --- | --- |
@@ -128,14 +133,14 @@ python main.py baseline eval
 
 ## 5　将单回合同步至 Drive {#mirror}
 
-将下面两行的示例值替换为**本次**的两个 `eval` 编号。给出的编号来自已有 T4 回放，只用于说明格式。在同一 Bash 会话中完成变量赋值和操作。`baseline verify` 检查两个回合的输入、日志和视频，若发现轨迹差异，应保留并查看 `first_different_step`。
+将下面两行的示例值替换为**本次**的两个 `eval` 编号。随仓库的两次 T4 回放只包含结果、动作和视频，可用来运行 `baseline verify`。它们缺少首末帧、初态文件与配置快照，不能直接用于下方的 14 文件同步。在同一 Bash 会话中完成变量赋值和操作。`baseline verify` 检查两个回合的输入、日志和视频，若发现轨迹差异，应保留并查看 `first_different_step`。
 
 ```bash
 set -e
 cd /content/VLA-Manipulation
 source /content/py-env/VLA-Manipulation/bin/activate
-first=smolvla_libero_spatial_s42_20261214T153544449552Z
-second=smolvla_libero_spatial_s42_20261214T153657015265Z
+first=FIRST_EVAL_RUN_ID
+second=SECOND_EVAL_RUN_ID
 python main.py baseline verify "$first" "$second"
 python -m scripts.colab.archive "$first" "$second"
 ```

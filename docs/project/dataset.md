@@ -6,7 +6,7 @@
 | --- | --- |
 | 刚克隆仓库，想知道训练集里有什么 | [离线核对随仓库的清单](#reference)，无需 GPU 或下载数据 |
 | 已在训练机完成 `download --training` | 直接运行 [`data check`](#check)，自检已经准备了示范 |
-| 只安装了依赖，或换机器后发现示范缺失 | [准备与核查](#准备与核查)，确认磁盘与路径，再运行 `data prepare` |
+| 只安装了依赖，或换机器后发现示范缺失 | [准备与核查](#准备与核查)，核对磁盘、平台初始化及路径后再准备 |
 | 准备好的数组已经复制到新盘 | 先设置 [`dataset_dir`](./reproduction.md)，再核验，避免重复解码 |
 
 ## 离线核对示范清单 {#reference}
@@ -69,7 +69,7 @@ validation 34 5747
 
 ### 1. 确认环境和磁盘 {#paths}
 
-以下命令在目标机器的项目根目录执行。先完成[安装与平台选择](../deployment/index.md)，激活 `download` 打印的环境。两个数据命令都需要 NumPy、PyArrow、PyAV 和 Hugging Face Hub。命令本身不训练模型，AutoDL 和 Colab 仍会检查设备或挂载。
+以下命令在目标机器的项目根目录执行。先完成[安装与平台选择](../deployment/index.md)，激活 `download` 打印的环境。两个数据命令都需要 NumPy、PyArrow、PyAV 和 Hugging Face Hub。命令本身不训练模型。普通 local 主机只需数据依赖。Colab 先[挂载 Drive](../deployment/colab.md#storage)。AutoDL 首次在空归档上必须用 [`download --training`](../deployment/local-gpu.md#reproduce) 初始化设备标记并准备示范，只装依赖会导致两个数据命令在设备检查时停止。
 
 ```bash
 python -c "from configs import paths; print(paths.platform, paths.dataset_dir)"
