@@ -129,6 +129,7 @@ def load_config(module: str, paths: Paths) -> MappingProxyType:
             "model",
             "evaluation",
             "study",
+            "parallel",
             "dataset",
             "training",
             "language",
@@ -147,11 +148,23 @@ def load_config(module: str, paths: Paths) -> MappingProxyType:
     for key, default in data.items():
         name = f"VLA_{module}_{key}".upper()
         value = env.get(name, overrides.get(key, default))
-        if isinstance(value, str) and type(default) in (int, float, dict, list, bool):
+        # 并行开关和进程数在 YAML 中必须显式给出布尔值和整数。
+        if (
+            isinstance(value, str)
+            and type(default) in (int, float, dict, list, bool)
+            and (name in env or module != "parallel")
+        ):
             value = yaml.safe_load(value)
         if type(value) is not type(default):
             raise ValueError(f"{name} 类型与默认值不一致")
         data[key] = value
+    if module == "parallel":
+        if data.keys() != {"enabled", "workers"}:
+            raise ValueError("parallel.yaml 需要且只接受 enabled 和 workers")
+        if type(data["enabled"]) is not bool:
+            raise ValueError("parallel.enabled 必须是布尔值 true 或 false")
+        if type(data["workers"]) is not int or data["workers"] < 2:
+            raise ValueError("parallel.workers 必须是至少为 2 的整数")
     if module == "swanlab" and data["platform"] == "auto":
         data["platform"] = {"local": "Local", "autodl": "AutoDL", "colab": "Colab"}[
             paths.platform
