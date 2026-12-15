@@ -60,8 +60,6 @@ def main() -> None:
             with redirect_stdout(sys.stderr):
                 serve(Path(args.directory), args.group, sys.stdin, sink)
             return
-        elif args.command == "describe-model":
-            result = describe_model()
         elif args.command == "ablate":
             if args.step == "plan":
                 result = ablate(plan=True)
@@ -85,17 +83,20 @@ def main() -> None:
         elif args.command == "data":
             result = prepare_data(check=args.step == "check")
         elif args.command == "baseline":
-            result = study(
-                development=args.step == "dev",
-                limit=args.limit,
-                plan=args.step == "plan",
-            )
+            if args.step in {"setup", "eval"}:
+                result = run(args.step, args.device)
+            elif args.step == "verify":
+                result = verify(args.first, args.second)
+            elif args.step == "describe":
+                result = describe_model()
+            elif args.step == "plan":
+                result = study(plan=True)
+            else:
+                result = study(development=args.step == "dev", limit=args.limit)
         elif args.command == "audit":
             result = audit(Path(args.directory), args.progress)
-        elif args.command == "verify":
-            result = verify(args.first, args.second)
         else:
-            result = run(args.command, args.device)
+            cli.error("未知命令")
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
         cli.exit(1, f"{exc}\n")

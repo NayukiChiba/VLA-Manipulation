@@ -19,11 +19,11 @@
 按目标平台的步骤安装依赖，激活虚拟环境后，在仓库根目录执行。AutoDL 需先设置 `export VLA_EXPERIMENT=autodl`。
 
 ```bash
-python main.py setup
-python main.py eval
-python main.py eval
+python main.py baseline setup
+python main.py baseline eval
+python main.py baseline eval
 ```
 
-`setup` 检查设备与首帧。两个 `eval` 分别在新进程上运行 Spatial 任务 0，采用种子 42、预留初态 0，最多 280 步。分别记录两个 `run_id`，用 `python main.py verify 首次编号 复跑编号` 核对初态、动作轨迹、首次差异步和视频摘要。视频在 `outputs/runs/<run_id>/episode.mp4`，实际配置在 `configs/snapshots/<run_id>/`。核对成功后再跑完整基准。
+`setup` 检查设备与首帧。两个 `eval` 分别在新进程上运行 Spatial 任务 0，采用种子 42、预留初态 0，最多 280 步。分别记录两个 `run_id`，用 `python main.py baseline verify 首次编号 复跑编号` 核对初态、动作轨迹、首次差异步和视频摘要。视频在 `outputs/runs/<run_id>/episode.mp4`，实际配置在 `configs/snapshots/<run_id>/`。核对成功后再跑完整基准。
 
 [仿真协议](../project/protocol.md) · [训练与恢复](./local-gpu.md#reproduce)

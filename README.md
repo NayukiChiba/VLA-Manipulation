@@ -27,7 +27,7 @@ source .venv/bin/activate
 使用预训练权重执行一次抓取，无需先训练。
 
 ```bash
-python main.py eval
+python main.py baseline eval
 ```
 
 终端会打印 `run_id`。在 `outputs/runs/<run_id>/` 中打开 `episode.mp4` 观看双视角回放，查看 `result.json` 和 `steps.jsonl` 核对结果与逐步动作。
@@ -35,10 +35,11 @@ python main.py eval
 完整基准覆盖空间、物体、目标和长序列四个套件。每套 10 个任务，每个任务用 3 个种子分别评测 10 个初态，共 1,200 回合。
 
 ```bash
-python main.py baseline
+python main.py baseline plan
+python main.py baseline run
 ```
 
-首次运行会生成 `outputs/runs/studies/benchmark_*/plan.json`。中断后在相同代码、设备和配置下重跑同一命令，程序会校验并跳过已完成的回合。只想先试一个回合时，可用 `python main.py baseline --limit 1` 新增一个回合。
+首次运行会生成 `outputs/runs/studies/benchmark_*/plan.json`。中断后在相同代码、设备和配置下重跑同一命令，程序会校验并跳过已完成的回合。只想先试一个回合时，可用 `python main.py baseline run --limit 1` 新增一个回合。
 
 ## 训练 ACT
 
@@ -75,7 +76,7 @@ python main.py ablate run ACT_RUN
 
 ## 核验与导出
 
-`baseline` 和 `ablate run` 会打印各自的实验编号。将 `BENCHMARK` 和 `STUDY` 替换为对应编号，生成评测清单、统计图和带时间戳的回放。最后两条用于保存模型和独立复测。
+`baseline run` 和 `ablate run` 会打印各自的实验编号。将 `BENCHMARK` 和 `STUDY` 替换为对应编号，生成评测清单、统计图和带时间戳的回放。最后两条用于保存模型和独立复测。
 
 ```bash
 python main.py audit outputs/runs/studies/BENCHMARK
@@ -93,17 +94,19 @@ python main.py verify-model outputs/runs/model --group combined
 | 命令与参数 | 作用和输出 | 运行条件 |
 | --- | --- | --- |
 | `download` | 安装依赖，准备模型、示范和预留回合 | GPU，首次联网 |
-| `setup [--device cuda]` | 检查环境和双视角首帧 | 仿真环境 |
-| `eval [--device cuda]` | 运行一次基线并保存动作和视频 | 仿真环境 |
-| `verify FIRST SECOND` | 比对两次 `eval` 的初态、轨迹和视频摘要 | 只读，两个运行编号 |
-| `describe-model` | 打印基座权重和处理器摘要 | 只读，已有模型缓存 |
+| `baseline setup [--device cuda]` | 检查环境和双视角首帧 | 仿真环境 |
+| `baseline eval [--device cuda]` | 运行一次基线并保存动作和视频 | 仿真环境 |
+| `baseline verify FIRST SECOND` | 比对两次 `baseline eval` 的初态、轨迹和视频摘要 | 只读，两个运行编号 |
+| `baseline describe` | 打印基座权重和处理器摘要 | 只读，已有模型缓存 |
 | `data prepare` | 下载并解码四任务示范，生成轨迹划分和归一化统计 | 仿真依赖，可用 CPU |
 | `data check` | 核对轨迹清单、数据类型与数组形状 | 只读，已有缓存 |
 | `act train [--until STEP]` | 训练 ACT，STEP 为绝对步号，按 1,000 步对齐 | GPU，已有示范 |
 | `act resume [--until STEP]` | 从最近的完整检查点继续 | GPU，已有训练记录 |
 | `act check ACT_RUN` | 核对验证误差、选中权重文件和 SHA-256 | 只读，训练已完成 |
 | `act curve ACT_RUN` | 在独立初态回放四个候选检查点，共 16 回合 | GPU，训练已完成 |
-| `baseline [plan/dev/run] [--limit N]` | 默认执行完整基准，`plan` 预览，`dev` 跑四个开发回合，N 限制本次新增回合 | GPU，计划只读 |
+| `baseline plan` | 打印完整基准清单 | 只读，CPU |
+| `baseline dev [--limit N]` | 在四套任务上各运行一个开发回合 | GPU |
+| `baseline run [--limit N]` | 执行完整基准，N 限制本次新增回合 | GPU |
 | `audit DIR [--progress]` | 核验归档，完整时复算指标。加 `--progress` 可查看未完成的清单 | 只读，CPU |
 | `check-language` | 检查改写匹配和冲突回退，保存逐条诊断 | CPU，已有示范和 MiniLM |
 | `check-schedule DIR` | 从四个开发回合分析动作块何时提前结束 | CPU，已有开发记录 |
@@ -118,7 +121,7 @@ python main.py verify-model outputs/runs/model --group combined
 | `media DIR [--development]` | 生成关键帧和视频，开发模式只预览开发回合 | 已有回放，须安装媒体依赖 |
 | `track KIND SOURCE [--online]` | 生成指标序列，默认离线，显式指定后上传 | [独立 SwanLab 环境](docs/deployment/tracking.md) |
 
-- `FIRST` 和 `SECOND` 是 `eval` 打印的运行编号。`ACT_RUN` 是 `act train` 返回的 `act_…` 编号。`MODEL_DIR` 是自行指定的推理目录。
+- `FIRST` 和 `SECOND` 是 `baseline eval` 打印的运行编号。`ACT_RUN` 是 `act train` 返回的 `act_…` 编号。`MODEL_DIR` 是自行指定的推理目录。
 - `ROOT` 默认为 `outputs/runs`，包含 `studies/` 和 `training/`。`STUDY` 是 `controlled_…` 目录名。`DIR` 是包含 `plan.json` 的完整实验目录路径。
 - `GROUP` 可选 `act`、`smolvla`、`combined`，默认 `combined`。`KIND` 可选 `language`、`training`、`benchmark`、`controlled`，`SOURCE` 为指令测试 JSON 或对应运行目录。
 - `STAGE` 按执行顺序为 `benchmark`、`training`、`curve`、`pilot`、`controlled`。省略时执行到最后。只想看预算，用 `--plan`，无需 GPU。

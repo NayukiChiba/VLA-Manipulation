@@ -33,7 +33,7 @@ uv sync --locked --extra simulation --no-dev --python 3.12
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export __EGL_VENDOR_LIBRARY_FILENAMES=/content/vla-nvidia-egl.json
 printf '%s\n' '{"file_format_version":"1.0.0","ICD":{"library_path":"libEGL_nvidia.so.0"}}' > "$__EGL_VENDOR_LIBRARY_FILENAMES"
-"$UV_PROJECT_ENVIRONMENT/bin/python" main.py setup
+"$UV_PROJECT_ENVIRONMENT/bin/python" main.py baseline setup
 ```
 
 ### 确认实际渲染器

@@ -3,7 +3,6 @@
 
 def register(subs) -> None:
     """注册模型检查与推理命令。"""
-    subs.add_parser("describe-model", help="从本地缓存核验基座权重和处理器")
     server = subs.add_parser("serve", help="从标准输入读取单客户端仿真请求")
     server.add_argument("directory")
     server.add_argument(

@@ -146,7 +146,9 @@ def run_pipeline(
             path = root / "studies" / expected
             if len(list(path.glob("*.zip"))) < len(benchmark["cases"]):
                 if execute_cli(
-                    folder, "study" if pinned else "baseline", revision=version
+                    folder,
+                    *(["study"] if pinned else ["baseline", "run"]),
+                    revision=version,
                 ) != [expected]:
                     raise ValueError("基准签名已变化")
             result = verify(expected, version)

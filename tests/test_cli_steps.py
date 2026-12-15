@@ -11,13 +11,13 @@ from src.vla_manipulation.launchers.cli import main
 @pytest.mark.parametrize(
     ("command", "operation", "expected"),
     [
-        ("baseline", "study", {"development": False, "limit": None, "plan": False}),
+        ("baseline run", "study", {"development": False, "limit": None}),
         (
             "baseline dev --limit 2",
             "study",
-            {"development": True, "limit": 2, "plan": False},
+            {"development": True, "limit": 2},
         ),
-        ("baseline plan", "study", {"development": False, "limit": None, "plan": True}),
+        ("baseline plan", "study", {"plan": True}),
         ("act train", "train", {"resume": False, "until": None}),
         ("act resume --until 2000", "train", {"resume": True, "until": 2000}),
         ("act curve act_test", "ablate", {"development": True, "curve": True}),
@@ -53,3 +53,11 @@ def test_verify_selected_weight(monkeypatch, tmp_path):
     path.write_bytes(b"modified")
     with pytest.raises(ValueError, match="损坏"):
         api.check_act(run)
+
+
+def test_expensive_steps_require_explicit_command(monkeypatch):
+    for command in ("act", "baseline", "ablate", "data"):
+        monkeypatch.setattr(sys, "argv", ["main.py", command])
+        with pytest.raises(SystemExit) as exc:
+            main()
+        assert exc.value.code == 2
