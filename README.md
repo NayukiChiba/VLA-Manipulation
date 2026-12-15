@@ -6,7 +6,7 @@
 
 [完整手册](https://nayukichiba.github.io/VLA-Manipulation/project/) · [第一次运行](docs/project/quickstart.md) · [命令速查](docs/project/commands.md) · [批量实验](docs/project/batch-commands.md) · [源码导读](docs/project/architecture.md) · [SwanLab 曲线](docs/deployment/tracking.md)
 
-在 Spatial 任务 0 的 30 个初态中，冻结的 SmolVLA 按原句成功 28 次，另 2 次超时。可以[同步查看成功和超时回放](https://nayukichiba.github.io/VLA-Manipulation/project/results.html#compare)，或从[回合包逐帧复算](docs/project/evidence.md)。这组数字只描述该任务。
+完整评测仍在进行。已有[单任务回放](https://nayukichiba.github.io/VLA-Manipulation/project/results.html#compare)可用于[逐帧复算](docs/project/evidence.md)。
 
 ## 安装
 
