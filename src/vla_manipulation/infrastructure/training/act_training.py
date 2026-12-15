@@ -15,11 +15,9 @@ from src.vla_manipulation.application.use_cases.training.optimization import (
     train_segment,
 )
 from src.vla_manipulation.domain.learning.training import indices, sample_batch
-from src.vla_manipulation.infrastructure.policies.act import (
-    Demonstrations,
-    Transform,
-    make_act,
-)
+from src.vla_manipulation.infrastructure.datasets.batches import Demonstrations
+from src.vla_manipulation.infrastructure.datasets.transforms import Transform
+from src.vla_manipulation.infrastructure.policies.act import make_act
 from src.vla_manipulation.infrastructure.storage.study_store import canonical, publish
 
 

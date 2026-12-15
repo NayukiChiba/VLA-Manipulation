@@ -7,13 +7,14 @@ from math import isfinite
 from typing import TextIO
 
 from src.vla_manipulation.domain.policy.episode import bounded_action
+from src.vla_manipulation.domain.policy.observation import RGB_BYTES, STATE_DIM
 
 
 def _image(value):
-    if not isinstance(value, str) or len(value) != 256 * 256 * 4:
+    if not isinstance(value, str) or len(value) != 4 * ((RGB_BYTES + 2) // 3):
         raise ValueError("需要原始 RGB 字节的 Base64")
     raw = b64decode(value, validate=True)
-    if len(raw) != 256 * 256 * 3 or min(raw) == max(raw):
+    if len(raw) != RGB_BYTES or min(raw) == max(raw):
         raise ValueError("无效图像")
     return raw
 
@@ -24,7 +25,7 @@ def _observation(packet):
     state = packet["state"]
     if (
         not isinstance(state, list)
-        or len(state) != 8
+        or len(state) != STATE_DIM
         or not all(
             type(x) in (int, float) and isfinite(x) and abs(x) <= 3.4e38 for x in state
         )

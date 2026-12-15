@@ -2,6 +2,8 @@
 
 from math import isfinite
 
+from src.vla_manipulation.domain.policy.observation import ACTION_DIM
+
 
 def bounded_action(values: list[float]) -> list[float]:
     """校验解归一化结果，将有限动作限制到 LIBERO 的控制范围。
@@ -12,7 +14,7 @@ def bounded_action(values: list[float]) -> list[float]:
     Raises:
         ValueError: 动作维数或数值非法。
     """
-    if len(values) != 7 or not all(map(isfinite, values)):
+    if len(values) != ACTION_DIM or not all(map(isfinite, values)):
         raise ValueError("action 必须包含 7 个有限值")
     return [min(1.0, max(-1.0, x)) for x in values]
 
