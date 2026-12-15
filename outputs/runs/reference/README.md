@@ -1,13 +1,21 @@
-# 可跨平台核对的预实验记录
+# 换机后离线核对实验
 
-仅收录小型匿名记录，供换机开发时比对配置和摘要。Colab T4 的开发回合不计入 AutoDL 正式分母。实际运行目录、原始示范、训练检查点与缓存不在本目录的 Git 白名单内。
+在仓库根目录运行以下命令。只需 Git 和 uv，无需显卡、模型、示范或账号。
 
-| 文件 | 来源与用途 |
+```bash
+uv sync --locked --inexact
+uv run --no-sync python main.py baseline verify smolvla_libero_spatial_s42_20261214T153544449552Z smolvla_libero_spatial_s42_20261214T153657015265Z
+uv run --no-sync python main.py audit outputs/runs/reference/benchmark_b6ca1929ef97b1f5 --progress
+```
+
+- 两次独立的 T4 开发回合使用初态 0，均在第 77 步成功。预期 `same_video` 为真，`first_different_step` 为空。两份 `result.json` 保留各自的运行编号和耗时。可直接观看[第一次](../smolvla_libero_spatial_s42_20261214T153544449552Z/episode.mp4)和[第二次](../smolvla_libero_spatial_s42_20261214T153657015265Z/episode.mp4)回放。
+- 4090 D 的[基准清单](benchmark_b6ca1929ef97b1f5/plan.json)含 1,200 个回合。仓库只附清单中首个回合的原始归档，供调试视频、动作和校验程序。预期 `verified` 为 1、`errors` 为 0。这个数字表示样本覆盖量，完整进度须在实验归档上查询。T4 记录独立保存。
+
+| 参考文件 | 用途 |
 | --- | --- |
-| `baseline-first.json`、`baseline-repeat.json` | 两次独立的基线单回合验证的结果文件，含命令、代码版本、环境和回放摘要。初态 0，两次均在第 77 步成功 |
-| `smolvla.json` | 固定快照的张量、处理器、分词和 SHA-256 记录 |
-| `dataset.json` | 四任务的示范划分清单。训练 131 条，验证 34 条。数据归属、变换与许可见 [SOURCES.md](../../../SOURCES.md) |
-| `language.json` | 训练原句检索的开发集检查，保留正负例和实际输入。对应 [SwanLab 开发记录](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/reoxyum8) |
-| `schedule.json` | 四个开发回合上的动作块触发回放，只用于核对调度逻辑 |
+| [smolvla.json](smolvla.json) | 核对模型版本、张量、处理器、分词和文件摘要 |
+| [dataset.json](dataset.json) | 核对训练 131 条和验证 34 条的示范划分，来源见 [SOURCES.md](../../../SOURCES.md) |
+| [language.json](language.json) | 查看指令检索的正负例和实际输入，可对照 [SwanLab 开发记录](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/reoxyum8) |
+| [schedule.json](schedule.json) | 查看四个开发回合的动作块触发记录 |
 
-在本目录执行 `shasum -a 256 -c SHA256SUMS`。Linux 也可用 `sha256sum -c SHA256SUMS`。核对通过只说明记录与提交时一致。验证完整回放仍需原始归档。准备训练应重新执行[环境和数据检查](../../../docs/deployment/local-gpu.md)，不要将此处的摘要复制到缓存目录冒充完整数据。
+在本目录运行 `shasum -a 256 -c SHA256SUMS`，或在 Linux 上用 `sha256sum -c SHA256SUMS`。在仓库根目录也可以运行 `uv run --no-sync pytest -q tests/test_reference.py`。完整训练状态和评测归档的迁移见[运行与复现](../../../docs/project/reproduction.md)。
