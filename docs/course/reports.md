@@ -55,6 +55,8 @@ search: false
 uv sync --locked --inexact --extra analysis
 ```
 
+本次单卡评测的基准与受控批次来自不同提交。在首次导入配置前，按[已登记归档](../project/usage/reproduction.md#paired-archive)选择 `VLA_EXPERIMENT=paired_archive`。复算自己新跑的同版本批次时沿用实际配置。制图前按[图表的读法与字体](../project/control/architecture.md#图表的读法与字体)核对中文字体。图内保留实际输入的英文指令，图注另写工况、样本量、单位和统计方法。
+
 确认 `paths.archive_dir` 指向含 `studies/` 和 `training/` 的归档根。若从云端复制，先按[迁移说明](../project/usage/reproduction.md)核对目录与清单签名。下例列出可选目录，在提示处输入本轮登记的完整 `controlled_…` 目录名。它应与[冻结记录](./plan/experiments.md#freeze)一致。
 
 ```python
