@@ -16,6 +16,7 @@ from src.vla_manipulation.domain.learning.training import indices
 from src.vla_manipulation.infrastructure.datasets.batches import Demonstrations
 from src.vla_manipulation.infrastructure.datasets.transforms import Transform
 from src.vla_manipulation.infrastructure.policies.act import make_act
+from src.vla_manipulation.infrastructure.reporting.training import training_log
 from src.vla_manipulation.infrastructure.storage.study_store import canonical, publish
 from src.vla_manipulation.infrastructure.training.act_steps import (
     evaluate_actions,
@@ -44,7 +45,7 @@ def fit(protocol: dict, cache: Path, folder: Path, resume: bool, stop: int) -> d
     plan = canonical(protocol)
     signature = sha256(plan).hexdigest()
     if not resume and (folder / "plan.json").exists():
-        raise ValueError("已存在同配置训练，请显式使用 --resume")
+        raise ValueError("已存在同配置训练，请使用 act resume")
     if resume:
         if (
             not (folder / "plan.json").exists()
@@ -111,7 +112,25 @@ def fit(protocol: dict, cache: Path, folder: Path, resume: bool, stop: int) -> d
             elapsed + perf_counter() - started,
         )
 
-    train_segment(cfg, start, stop, update=update, validate=validate, save=checkpoint)
+    with training_log(folder, signature, cfg, start) as log:
+
+        def report(step):
+            record = (
+                validation[-1]
+                if validation and validation[-1]["step"] == step
+                else None
+            )
+            log(history[-1], record)
+
+        train_segment(
+            cfg,
+            start,
+            stop,
+            update=update,
+            validate=validate,
+            save=checkpoint,
+            report=report,
+        )
     result = {
         "run": folder.name,
         "step": stop,

@@ -12,6 +12,7 @@ def train_segment(
     update: TrainingStep,
     validate: TrainingStep,
     save: TrainingStep,
+    report: TrainingStep | None = None,
 ) -> int:
     """仅在规定的恢复点结束，确保后续批次和验证时间不受分段影响。
 
@@ -22,6 +23,7 @@ def train_segment(
         update: 单批更新与日志。
         validate: 固定样本上的验证与权重导出。
         save: 持久化优化器、网络与随机数状态。
+        report: 在本步验证与保存完成后发送一次标量。
     """
     validate_budget(cfg)
     if (
@@ -36,6 +38,8 @@ def train_segment(
             validate(step)
         if step % cfg["save_every"] == 0:
             save(step)
+        if report is not None:
+            report(step)
     return stop
 
 
