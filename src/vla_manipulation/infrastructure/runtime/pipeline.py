@@ -20,6 +20,7 @@ from src.vla_manipulation.infrastructure.runtime.runner import (
     execute_cli,
 )
 from src.vla_manipulation.infrastructure.storage.checkpoints import checkpoint
+from src.vla_manipulation.infrastructure.storage.eval import EVAL_DIR
 from src.vla_manipulation.infrastructure.storage.study_store import (
     archive_root,
     canonical,
@@ -125,8 +126,16 @@ def run_pipeline(
     root.mkdir(parents=True, exist_ok=True)
     lock = paths.run_lock
 
+    def batch_dir(name):
+        # 只有显式检出冻结版 CLI 时，子进程才会用当时的归档格式。
+        if pinned:
+            legacy = root / "studies" / name
+            if legacy.is_dir():
+                return legacy
+        return root / EVAL_DIR / name
+
     def verify(name, version):
-        folder = root / "studies" / name
+        folder = batch_dir(name)
         result = audit(folder)
         if result["commit"] != version:
             raise ValueError("评测版本与登记不符")
@@ -142,7 +151,7 @@ def run_pipeline(
         folder = checkout(repo, version, paths.worktrees_dir) if pinned else repo
         if stage == "benchmark":
             expected = "benchmark_" + cfg["benchmark_signature"][:16]
-            path = root / "studies" / expected
+            path = batch_dir(expected)
             if len(list(path.glob("*.zip"))) < len(benchmark["cases"]):
                 if execute_cli(
                     folder,
@@ -150,6 +159,7 @@ def run_pipeline(
                     revision=version,
                 ) != [expected]:
                     raise ValueError("基准签名已变化")
+            path = batch_dir(expected)
             result = verify(expected, version)
             if (
                 sha256((path / "plan.json").read_bytes()).hexdigest()
@@ -189,7 +199,7 @@ def run_pipeline(
             raise ValueError("返回的配对清单数量或类型不符")
         results = []
         for name in names:
-            data = json.loads((root / "studies" / name / "plan.json").read_bytes())
+            data = json.loads((batch_dir(name) / "plan.json").read_bytes())
             if data.get("parallel") != benchmark.get("parallel"):
                 raise ValueError("评测阶段的并行设置与基准不一致")
             if data["act"]["run"] != run or (

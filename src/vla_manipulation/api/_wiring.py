@@ -57,8 +57,8 @@ from src.vla_manipulation.infrastructure.simulation.rollout import (
     create_rollout,
 )
 from src.vla_manipulation.infrastructure.storage.checkpoints import checkpoint
+from src.vla_manipulation.infrastructure.storage.eval import StudyArchive
 from src.vla_manipulation.infrastructure.storage.reader import DirectoryReader
-from src.vla_manipulation.infrastructure.storage.studies import StudyArchive
 from src.vla_manipulation.infrastructure.storage.study_store import (
     archive_root,
     canonical,

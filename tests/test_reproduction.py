@@ -222,11 +222,12 @@ def test_benchmark_launch_and_restart(pinned, tmp_path, monkeypatch):
     )
     name = "benchmark_" + signature[:16]
     steps = []
+    output = root / ("studies" if pinned else "eval")
 
     def execute(folder, *args, revision):
         assert revision == version
         steps.append(args)
-        path = root / "studies" / name
+        path = output / name
         path.mkdir(parents=True)
         (path / "plan.json").write_bytes(protocol)
         (path / "one.zip").touch()
@@ -245,7 +246,7 @@ def test_benchmark_launch_and_restart(pinned, tmp_path, monkeypatch):
 
     assert run() == run() == {"benchmark": {"study": name, "verified": 1, "errors": 0}}
     assert steps == [("study",) if pinned else ("baseline", "run")]
-    (root / "studies" / name / "plan.json").write_bytes(b"other")
+    (output / name / "plan.json").write_bytes(b"other")
     with pytest.raises(ValueError, match="基准摘要"):
         run()
 
@@ -265,7 +266,7 @@ def test_controlled_plan_rejects_worker_count_drift(tmp_path, monkeypatch):
     monkeypatch.setattr(
         pipeline, "sequence", lambda stage, perform: perform(stage, {"training": act})
     )
-    folder = tmp_path / "studies" / "controlled_fixture"
+    folder = tmp_path / "eval" / "controlled_fixture"
     folder.mkdir(parents=True)
     (folder / "plan.json").write_bytes(
         canonical({"act": act, "parallel": {"enabled": True, "workers": 3}})
