@@ -118,7 +118,22 @@ def install_training(
             raise RuntimeError("仿真依赖未就绪")
         return
     if dry_run or deps_only:
-        print("未执行 GPU 自检或下载训练资产。准备好后运行 python main.py prepare。")
+        print(
+            "未执行 GPU 自检或下载训练资产。准备好后运行 python main.py download --training。"
+        )
         return
     interpreter = target / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-    subprocess.run([str(interpreter), "main.py", "prepare"], cwd=root, check=True)
+    subprocess.run(
+        [str(interpreter), "-m", "src.vla_manipulation.launchers.bootstrap"],
+        cwd=root,
+        check=True,
+    )
+
+
+if __name__ == "__main__":
+    # download 的父进程可以没有任何依赖。资源自检必须在刚安装的解释器中运行。
+    import json
+
+    from src.vla_manipulation.api import prepare_training
+
+    print(json.dumps(prepare_training(), ensure_ascii=False, indent=2))

@@ -29,7 +29,6 @@ def main() -> None:
             describe_model,
             export_model,
             prepare_data,
-            prepare_training,
             reproduce,
             run,
             serve,
@@ -39,9 +38,7 @@ def main() -> None:
             verify,
         )
 
-        if args.command == "prepare":
-            result = prepare_training()
-        elif args.command == "reproduce":
+        if args.command == "reproduce":
             result = reproduce(args.through, args.plan)
         elif args.command == "verify-model":
             result = smoke(Path(args.directory), args.group)
