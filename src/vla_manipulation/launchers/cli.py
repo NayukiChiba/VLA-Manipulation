@@ -7,7 +7,7 @@ from pathlib import Path
 from src.vla_manipulation.launchers.args import parser
 
 
-def main() -> None:
+def main(configure_platform=None) -> None:
     """解析命令并显示运行摘要，错误时返回非零状态。"""
     cli = parser()
 
@@ -20,8 +20,16 @@ def main() -> None:
                 dry_run=args.dry_run,
                 deps_only=args.deps_only,
                 require_gpu=args.training,
+                configure_platform=configure_platform,
             )
             return
+        preview = getattr(args, "plan", False) or getattr(args, "step", None) in {
+            "plan",
+            "describe",
+            "verify",
+        }
+        if configure_platform and not preview:
+            configure_platform()
         from src.vla_manipulation.api import (
             ablate,
             check_act,

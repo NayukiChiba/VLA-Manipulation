@@ -94,7 +94,11 @@ def _sync(
 
 
 def install_training(
-    *, dry_run: bool = False, deps_only: bool = False, require_gpu: bool = False
+    *,
+    dry_run: bool = False,
+    deps_only: bool = False,
+    require_gpu: bool = False,
+    configure_platform=None,
 ) -> None:
     """先保证基础开发能力，再按安装结果和计算设备决定是否准备训练资产。
 
@@ -102,11 +106,16 @@ def install_training(
         dry_run: 仅求解安装计划，不创建环境、不运行模型。
         deps_only: 安装依赖后停止。
         require_gpu: 要求完成 GPU 资源检查，否则返回非零状态。
+        configure_platform: 完成依赖安装后绑定设备与归档。
     """
     if not shutil.which("uv"):
         raise RuntimeError("找不到 uv，请先安装 uv 并加入 PATH")
     paths = project_paths()
     root, target = paths.root, paths.venv_dir
+    print(
+        f"platform={paths.platform}\nvenv={target}\narchive={paths.archive_dir}",
+        flush=True,
+    )
     status = "计划可解析" if dry_run else "已安装"
     results = []
 
@@ -152,6 +161,8 @@ def install_training(
             "未执行 GPU 自检或下载训练资产。准备好后运行 python main.py download --training。"
         )
         return
+    if configure_platform:
+        configure_platform(initialize=True)
     interpreter = target / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     subprocess.run(
         [str(interpreter), "-m", "src.vla_manipulation.launchers.bootstrap"],

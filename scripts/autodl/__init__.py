@@ -50,3 +50,22 @@ def autodl_root(disk: Path, *, initialize: bool = False) -> Path:
     if not marker.is_file() or marker.read_bytes() != device:
         raise RuntimeError("归档未初始化或 GPU 已变化，拒绝混合设备记录")
     return root
+
+
+def configure(paths, *, initialize: bool) -> None:
+    """在独立的数据盘上准备归档，绑定设备和模型位置。"""
+    import os
+
+    disk, root = paths.autodl_disk, paths.autodl_archive
+    if (
+        not paths.root.is_relative_to(disk)
+        or paths.root.is_relative_to(root)
+        or root.is_relative_to(paths.root)
+        or not paths.archive_dir.is_relative_to(root)
+        or paths.archive_dir == root
+        or paths.archive_dir.resolve() != paths.archive_dir
+    ):
+        raise ValueError("请在数据盘上分开存放仓库与实验归档")
+    autodl_root(disk, initialize=initialize)
+    os.environ.setdefault("HF_HOME", str(paths.autodl_hf))
+    os.environ.setdefault("TORCH_HOME", str(paths.autodl_torch))
