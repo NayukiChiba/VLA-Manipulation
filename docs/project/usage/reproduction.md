@@ -83,7 +83,7 @@ archive_dir/
 | `studies/`、`audits/` | 单批回合工作区、完整流程的核验结果 | 执行相应评测或核验时生成。续跑优先核对 `archive_dir/studies/` 中的清单与 ZIP |
 | `diagnostics/`、`tracking/` | 开发诊断、复算记录、部分外置归档的 SwanLab SDK 日志 | 对应检查或记录流程按需写入。即使出现过 `tracking/preflight-…/`，也不要求每次运行都生成这类历史探测目录 |
 | `setup-probes/`、`baseline-evidence/` | 早期环境检查日志和单回合证据副本 | 当前主程序不会按这两个固定名称创建目录 |
-| `autodl-日期/` | 本机另行整理的服务器归档副本、日志和同步记录 | 只有另行备份或同步才会新增。先对照服务器原始归档确认是否完整，尤其检查大权重和恢复状态文件 |
+| `tracking/logs/`、`tracking/live/` | 手动同步的终端记录和上传进度 | 仅备份流程按需保留。批量归档按 [outputs 说明](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/outputs/README.md) 直接放到目标归档根的同名目录，保留批次与运行编号 |
 
 查看随仓库保留的文件，可在根目录运行 `git ls-files outputs/runs`。新开发机只需 Git 中的样本便可运行[离线测试](./quickstart.md#offline)。要接续正式任务，按[迁移清单](#move)核对原始归档，保留尚未备份的唯一记录。
 

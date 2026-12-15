@@ -34,17 +34,18 @@ uv run --locked --inexact pytest -q tests/test_reference.py tests/test_parallel_
 python -c "from configs import paths; print(paths.runs_dir, paths.archive_dir, sep='\n')"
 ```
 
-## 为什么本机还有一个 `autodl-日期/`
+## 不同平台怎样共用目录
 
-`runs/autodl-20261215/` 是一次手工整理的服务器备份。日期用来区分备份批次。AutoDL 和项目的训练命令都不会自动建立这个目录，换机时也无需照着创建。
+本地、AutoDL 和 Colab 使用相同的批次名称和目录层次。平台只决定存放位置。比如把服务器上的配对评测拷到普通电脑时，按相对路径把 `archive_dir/studies/controlled_<摘要>/` 放到 `outputs/runs/studies/controlled_<摘要>/`，无需再套一层平台、日期或 `archive/`。先检查同名批次的计划摘要，避免覆盖另一份实验。
 
-| 本机副本 | 从哪里来 |
+| 从运行机器带回的内容 | 本机默认位置 |
 | --- | --- |
-| `archive/` | 来自服务器数据盘的 `VLA-Manipulation-archive/outputs/`，含评测回合、训练状态、核验与测速记录 |
-| `runs/`、`snapshots/` | 服务器单回合记录及当次配置 |
-| `logs/`、`language/`、`live/` | 终端日志、语言检查、同步进度与跟踪记录 |
+| 批次、训练状态、测速记录 | `outputs/runs/studies/`、`outputs/runs/training/`、`outputs/runs/benchmarks/` |
+| 单回合、核验与指令检查 | `outputs/runs/<run_id>/`、`outputs/runs/audits/`、`outputs/runs/diagnostics/instructions/` |
+| 配置快照 | `configs/snapshots/<run_id>/` |
+| 手动备份的终端日志和指标同步进度 | `outputs/runs/tracking/logs/` 和 `outputs/runs/tracking/live/`。只有执行备份或同步时才有 |
 
-本机还可能有早期检查留下的 `setup-probes/`、`baseline-evidence/` 和私有交付目录。这些都由 Git 忽略。
+早期环境检查可能留下 `runs/setup-probes/` 和 `runs/baseline-evidence/`。这些历史副本及私有交付目录由 Git 忽略。
 
 ## 换机时要带走什么
 
