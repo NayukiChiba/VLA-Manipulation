@@ -67,7 +67,9 @@ for stamp in ("153544449552", "153657015265"):
     name = f"smolvla_libero_spatial_s42_20261214T{stamp}Z"
     folder = paths.root / "outputs/runs" / name
     result = json.loads((folder / "result.json").read_bytes())
-    rows = [json.loads(line) for line in (folder / "steps.jsonl").read_bytes().splitlines()]
+    rows = [
+        json.loads(line) for line in (folder / "steps.jsonl").read_bytes().splitlines()
+    ]
     video = (folder / "episode.mp4").read_bytes()
     assert sha256(video).hexdigest() == result["video_sha256"]
     assert [r["step"] for r in rows] == list(range(1, result["steps"] + 1))
@@ -78,7 +80,9 @@ for stamp in ("153544449552", "153657015265"):
     assert clipped == result["clipped_steps"]
     assert calls == result["chunks"] == len(result["inference_ms"])
     print(stamp, len(rows), calls, clipped, result["frames"], result["reason"])
-    print(round(result["loop_seconds"], 2), round(median(result["inference_ms"][1:]), 2))
+    print(
+        round(result["loop_seconds"], 2), round(median(result["inference_ms"][1:]), 2)
+    )
 ```
 
 预期先输出编号后缀、步数、推理次数、发生限幅的步数、帧数和终止原因。第二行是控制循环秒数和去掉首次调用后的推理中位数（毫秒）。
