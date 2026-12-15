@@ -55,6 +55,8 @@ python main.py act train
 
 默认训练 8,000 步，每 1,000 步保存一次状态，每 2,000 步在固定验证集上评估动作误差。中断后用 `python main.py act resume` 恢复。训练结束时记录输出中的 `run`，对应 `outputs/runs/training/act_*/` 下的训练记录和选中权重。
 
+训练和 SwanLab 共用 `.venv`。在不提交的 `.env` 中设置 `SWANLAB_API_KEY` 和 `WHU_SWANLAB_WORKSPACE` 后，训练自动记录每步损失、梯度范数和定期验证误差。缺少凭据时写入离线日志。续训和补传见 [SwanLab 记录](docs/deployment/tracking.md)。
+
 ## 比较改进方法
 
 将下面的 `ACT_RUN` 换成训练输出的完整编号。依次核对选中的权重、回放四个候选检查点、检查五组策略、执行正式对照。
