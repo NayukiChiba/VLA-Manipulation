@@ -101,7 +101,7 @@ python main.py reproduce
 | 只新增一个消融回合 | `python main.py ablate run ACT_RUN --limit 1` |
 | 查看各步骤参数 | `python main.py --help`、`python main.py act train --help` |
 
-示范缓存、运行记录和独立归档路径由 [configs/paths.yaml](configs/paths.yaml) 管理。默认使用项目相对路径。换机器后可以仅在本地创建 `configs/paths.local.yaml` 覆盖路径。详见[迁移与恢复](docs/project/reproduction.md)。
+训练示范、运行记录和独立归档路径由 [configs/paths.yaml](configs/paths.yaml) 管理。示范默认在 `data/libero/`，训练和评测记录在 `outputs/runs/`。换机器后可以仅在本地创建 `configs/paths.local.yaml` 覆盖路径。详见[迁移与恢复](docs/project/reproduction.md)。
 
 ## 本地测试
 

@@ -15,6 +15,7 @@ export default defineConfig({
       '/project/': [
         { text: '复现设计', items: [
           { text: '项目与选型', link: '/project/' },
+          { text: '运行、路径与恢复', link: '/project/reproduction' },
           { text: '工程架构与配置', link: '/project/architecture' },
           { text: '模型与动作接口', link: '/project/policy' }
         ] },
@@ -24,7 +25,6 @@ export default defineConfig({
           { text: '四任务示范', link: '/project/dataset' },
           { text: '无语言 ACT 对照', link: '/project/act' },
           { text: '实验协议', link: '/project/protocol' },
-          { text: '运行与复现', link: '/project/reproduction' },
           { text: '文献、权重与软件', link: '/project/references' }
         ] }
       ],

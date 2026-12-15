@@ -8,7 +8,7 @@ configs/                           # 模块 YAML、路径与实验覆盖
 src/vla_manipulation/
 ├── launchers/
 │   ├── cli.py                     # 分派命令，显示结果和错误
-│   ├── bootstrap.py               # 仅用标准库引导 uv 安装
+│   ├── bootstrap.py               # 由 uv 引导依赖安装与资源检查
 │   └── args/
 │       ├── runtime.py             # download、reproduce
 │       ├── evaluation/            # baseline、ablate
@@ -55,4 +55,4 @@ tests/                             # 单元测试、离线复核和设备检查
 
 领域层只处理数据与规则。应用层通过参数和 `ports` 接口使用外部能力。基础设施层实现接口。启动层只从公开 API 调用业务功能。离线统计、视频加工和外部服务只提供 Python 接口。新增训练命令时，在对应的 `launchers/args/` 子包注册参数，在 `cli.py` 转发，在应用层实现步骤。依赖方向与离线导入由 `tests/test_architecture.py` 检查。
 
-`configs/paths.yaml` 管理目录。单机默认将可重建的数据放在 `.cache/`，实验记录放在 `outputs/runs/`，图表和选出的回放放在 `outputs/figures/`。详见[换机与恢复](./reproduction.md)、[配置与部署](../deployment/index.md)及[实验协议](./protocol.md)。
+`configs/paths.yaml` 管理目录。训练数据默认放在 `data/libero/`，仿真器配置放在 `data/simulator/`，实验记录放在 `outputs/runs/`，图表和选出的回放放在 `outputs/figures/`。详见[换机与恢复](./reproduction.md)、[配置与部署](../deployment/index.md)及[实验协议](./protocol.md)。

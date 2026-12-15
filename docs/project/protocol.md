@@ -53,7 +53,7 @@ python main.py baseline run
 
 `configs/controlled.yaml` 按套件各列出五个改写。种子 42、43、44 分别取状态 31–35、36–40、41–45。每个种子内部按初态顺序选取改写，故每个改写对应三个初态。开发联调只取状态 46 和开发改写。ACT 与四组 VLA 共享场景，ACT 无语言输入，改写条件相当于一次重复性检查。换词和降光分别评测，不叠加。
 
-完成[训练](./act.md)后，将 `ACT_RUN` 换成 `act_…` 编号。保留示范清单供检索器校验，确保 MiniLM 和基座均已缓存。逐段核对工作区与清单。
+完成[训练](./act.md)后，将 `ACT_RUN` 换成 `act_…` 编号。保留示范清单供检索器校验，确保 MiniLM 和基座均已下载。逐段核对工作区与清单。
 
 ```bash
 python main.py ablate plan

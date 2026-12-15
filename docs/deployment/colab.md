@@ -11,12 +11,12 @@ Drive 挂载点为 `/content/drive`。本项目仅在 `/content/drive/MyDrive/VL
 | `outputs/runs/<run_id>/` | 逐步日志、回合摘要、首末帧和视频 |
 | `configs/snapshots/<run_id>/` | 与同一运行编号对应的脱敏参数快照 |
 
-保留仓库内的相对路径，按运行编号复制，遇到同名归档先核对摘要。源码、虚拟环境和模型缓存留在运行时本地。不要归档 `.env`、令牌、CLI 状态或包含本机路径的仿真器配置。创建目录不会自动同步评测产物。
+保留仓库内的相对路径，按运行编号复制，遇到同名归档先核对摘要。源码、虚拟环境和模型文件留在运行时本地。不要归档 `.env`、令牌、CLI 状态或包含本机路径的仿真器配置。创建目录不会自动同步评测产物。
 
 ## 启动与持久化
 
 1. 选择 GPU 运行时，在首次导入仿真包前为独立进程设置 `MUJOCO_GL=egl` 和 `MPLBACKEND=Agg`。检查 Python、驱动、PyTorch 和设备可见性。
-2. 将代码和解压后的缓存放在会话本地磁盘。挂载个人 Drive，建立独立实验目录，先写入并重新读取一个小文件。
+2. 将代码和解码后的示范放在会话本地磁盘。挂载个人 Drive，建立独立实验目录，先写入并重新读取一个小文件。
 3. 按[上游说明](https://huggingface.co/docs/lerobot/libero)准备 LeRobot、SmolVLA 与 LIBERO。锁定版本后重启内核，复核加载的包路径与 EGL 设置。
 4. 运行[单回合验收](./index.md#baseline)，将完成的配置、日志和回放复制到持久目录，比较文件大小和摘要。
 
@@ -33,7 +33,7 @@ python -m scripts.colab baseline setup
 python -m scripts.colab baseline eval
 ```
 
-使用 notebook 时将激活与运行放入同一个 `%%bash` 单元格。只有安装依赖时可直接使用[常规安装入口](./index.md)。虚拟环境和解码缓存可在下次会话重建。需要保存单回合时，在同一环境独立执行两次 `baseline eval`，记下各自编号。
+使用 notebook 时将激活与运行放入同一个 `%%bash` 单元格。只有安装依赖时可直接使用[常规安装入口](./index.md)。虚拟环境和示范数组可在下次会话重建。需要保存单回合时，在同一环境独立执行两次 `baseline eval`，记下各自编号。
 
 ### 确认实际渲染器
 
@@ -45,7 +45,7 @@ T4 预实验的系统 EGL 供应商目录只有 Mesa 配置。平台脚本使用
 - `tests/colab/test_gpu.ipynb` 在安装完锁定环境后检查 CUDA 张量与渲染设备。
 - `notebooks/colab/main.ipynb` 单独检出 PR #5 的原始提交 `0f304fc`。按顺序执行，默认只列出清单。确认没有运行中的写入进程，再选择开发或正式模式。详见[实验协议](../project/protocol.md)。
 
-使用以下命令双向同步两次独立评测。命令需在包含 `archive` 的主线工作区执行，冻结的基准提交不含该命令。只接受运行编号，每次检查 14 个文件。两边已有的文件必须相同。新目录恢复时先执行带 `--restore` 的命令。
+使用以下命令双向同步两次独立评测。同步脚本在主线工作区运行，冻结的基准提交不含该命令。只接受运行编号，每次检查 14 个文件。两边已有的文件必须相同。新目录恢复时先执行带 `--restore` 的命令。
 
 ```bash
 first=smolvla_libero_spatial_s42_20261214T153544449552Z
@@ -71,12 +71,12 @@ python -m scripts.colab.archive "$first" "$second" --restore
 
 | 阶段 | 提交 | 执行与复核 |
 | --- | --- | --- |
-| benchmark | `0f304fc` | 从同名归档恢复，用 [audit](../project/protocol.md) 检查完整 1,200 条与计划摘要 |
+| benchmark | `0f304fc` | 从同名归档恢复，按[核验规则](../project/protocol.md#独立复算)检查 1,200 条与计划摘要 |
 | training | `3ca7d5c` | 重用或重新准备 165 条示范，核对训练统计。首次在 1,000 步停止，从新进程恢复至 8,000 步。校验选中权重 |
 | curve | `548989d` | 验收每个验证权重的 4 个开发初态 |
 | pilot | `548989d` | 复核开发初态下的 60 个包及配对一致性 |
 | controlled | `548989d` | 恢复并复算正式 900 条，每个完整块包含 15 个包 |
 
-程序在当前仓库的 `outputs/runs/worktrees/<提交号>` 下用 Git worktree 建立三个独立检出。训练与配对共用本机 `.cache/dataset` 缓存，训练编号根据登记提交、配置与缓存摘要计算。本次缓存预期编号为 `act_016775eb06a99149`。重启后需恢复或重建本地示范缓存。不要在实验检出中放置 dotenv 文件或更改代码。确保未手动覆盖实验参数。
+程序在当前仓库的 `outputs/runs/worktrees/<提交号>` 下用 Git worktree 建立三个独立检出。训练与配对共用本机 `dataset_dir`，默认使用 `data/libero/`。训练编号根据登记提交、配置与示范摘要计算。该预实验的预期训练编号为 `act_016775eb06a99149`。重启后需恢复或重建本地示范数组。不要在实验检出中放置 dotenv 文件或更改代码。确保未手动覆盖实验参数。
 
-每个子进程退出后才进入下一项。程序检查项目挂载标志，复核归档时将统计写入本机 `outputs/runs/audits`。每份正式输出按回合或检查点持久化，完整目录在 Drive 的 `outputs/studies` 和 `outputs/training` 下。流程遇到损坏包、版本不一致或模型加载问题时立即停止，保留原始材料。运行时断开后再次调用同一命令。进程锁仅协调当前 Colab 上的 `reproduce`，无法拦截另一台机器或单独调用的 `study`、`train`、`ablate`。
+每个子进程退出后才进入下一项。程序检查项目挂载标志，复核归档时将统计写入本机 `outputs/runs/audits`。每份正式输出按回合或检查点持久化，完整目录在 Drive 的 `outputs/studies` 和 `outputs/training` 下。流程遇到损坏包、版本不一致或模型加载问题时立即停止，保留原始材料。运行时断开后再次调用同一命令。进程锁仅协调当前 Colab 上的 `reproduce`，无法拦截另一台机器或单独启动的基准、训练与消融进程。

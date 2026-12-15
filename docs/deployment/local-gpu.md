@@ -18,7 +18,7 @@ python main.py reproduce --plan
 
 ## 在 AutoDL 恢复冻结实验 {#reproduce}
 
-普通运行只需在 `configs/paths.local.yaml` 指定数据盘路径。以下脚本额外绑定设备，供恢复原实验版本。它要求一张可见的 NVIDIA GPU，归档保留在 `/root/autodl-tmp/VLA-Manipulation-archive/outputs`，模型缓存默认在数据盘的 `.cache/vla`。首次初始化必须用空的专用目录，后续核对设备标记。不要修改标记或拼接其他设备的回合。
+普通运行只需在 `configs/paths.local.yaml` 指定数据盘路径。以下脚本额外绑定设备，供恢复原实验版本。它要求一张可见的 NVIDIA GPU，归档保留在 `/root/autodl-tmp/VLA-Manipulation-archive/outputs`，模型文件默认在数据盘的 `.cache/vla`。首次初始化必须用空的专用目录，后续核对设备标记。不要修改标记或拼接其他设备的回合。
 
 ```bash
 cd /root/autodl-tmp
