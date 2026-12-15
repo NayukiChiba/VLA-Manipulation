@@ -1,5 +1,4 @@
-# 在 paths.local.yaml 中选择 local、autodl 或 colab，无需修改启动命令。
-platform: local
+# 由 platform.yaml 选择路径默认值。
 platforms:
   local: {}
   autodl:

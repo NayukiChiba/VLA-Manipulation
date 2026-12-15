@@ -1,0 +1,2 @@
+# local 本地或普通服务器，autodl 单卡实例，colab 挂载 Google Drive 的运行时。
+platform: local
