@@ -17,6 +17,7 @@ class Paths(NamedTuple):
     """公开绝对路径。root 固定为当前检出，其他字段与 paths.yaml 一一对应。"""
 
     root: Path
+    platform: str
     config_dir: Path
     env_file: Path
     entry_file: Path
@@ -64,7 +65,13 @@ def load_paths(root: Path = ROOT) -> Paths:
     defaults = _read(directory / "paths.yaml")
     local = directory / "paths.local.yaml"
     overrides = _read(local) if local.exists() else {}
-    keys = set(Paths._fields) - {"root"}
+    profiles = defaults.pop("platforms")
+    selected = overrides.pop("platform", defaults.pop("platform"))
+    platform = os.environ.get("VLA_PLATFORM", selected)
+    if not isinstance(platform, str) or platform not in ("local", "autodl", "colab"):
+        raise ValueError("platform 只支持 local、autodl、colab")
+    defaults.update(profiles[platform])
+    keys = set(Paths._fields) - {"root", "platform"}
     unknown = (defaults.keys() | overrides.keys()) - keys
     if unknown:
         raise ValueError(f"未知路径字段 {sorted(unknown)}")
@@ -97,7 +104,7 @@ def load_paths(root: Path = ROOT) -> Paths:
 
     for key in keys:
         resolve(key)
-    return Paths(**values)
+    return Paths(platform=platform, **values)
 
 
 def load_config(module: str, paths: Paths) -> MappingProxyType:
@@ -141,4 +148,8 @@ def load_config(module: str, paths: Paths) -> MappingProxyType:
         if type(value) is not type(default):
             raise ValueError(f"{name} 类型与默认值不一致")
         data[key] = value
+    if module == "swanlab" and data["platform"] == "auto":
+        data["platform"] = {"local": "Local", "autodl": "AutoDL", "colab": "Colab"}[
+            paths.platform
+        ]
     return MappingProxyType(data)
