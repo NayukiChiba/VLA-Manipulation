@@ -94,3 +94,35 @@ assert not any(k in os.environ for k in ('VLA_EXPERIMENT','VLA_TRAINING_SEED','S
 """
     (tmp_path / "main.py").write_text(script)
     assert runner.execute_cli(tmp_path, "study") == []
+
+
+def test_portable_plan_matches_checkout(monkeypatch):
+    from configs import paths
+    from src.vla_manipulation.api import reproduce
+    from src.vla_manipulation.infrastructure.runtime.runner import current_revision
+
+    monkeypatch.delenv("VLA_STORAGE_BACKEND", raising=False)
+    version = current_revision(paths.config_dir.parent)
+    plan = reproduce(plan=True)["versions"]
+    assert all(plan[k] == version for k in ("training", "benchmark", "controlled"))
+    assert (
+        plan["benchmark_signature"]
+        == sha256(canonical({**study(plan=True), "commit": version})).hexdigest()
+    )
+    monkeypatch.setenv("VLA_STORAGE_BACKEND", "fixture")
+    assert reproduce(plan=True)["versions"] == dict(reproduction_config)
+
+
+def test_native_process_uses_checkout_not_folder_name(tmp_path, monkeypatch):
+    from src.vla_manipulation.infrastructure.runtime.runner import execute_cli
+
+    monkeypatch.delenv("VLA_STORAGE_BACKEND", raising=False)
+    monkeypatch.setenv("VLA_ARCHIVE_DIR", str(tmp_path / "saved"))
+    monkeypatch.setenv("SWANLAB_API_KEY", "fixture")
+    version = "c" * 40
+    (tmp_path / "main.py").write_text("""import os
+assert os.environ["VLA_ARCHIVE_DIR"].endswith("saved")
+assert "SWANLAB_API_KEY" not in os.environ
+print("study=sample commit=" + "c"*40)
+""")
+    assert execute_cli(tmp_path, "study", revision=version) == ["sample"]

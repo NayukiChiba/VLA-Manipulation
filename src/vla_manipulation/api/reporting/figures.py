@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 
 from configs import paths, reproduction_config, training_config
 from src.vla_manipulation.api.evaluation.audit import read_study
+from src.vla_manipulation.api.evaluation.study import study as baseline_plan
 from src.vla_manipulation.application.use_cases.training.optimization import (
     choose_checkpoint,
 )
@@ -80,14 +81,18 @@ def figures(root: Path, study: str) -> dict:
     controlled = source / study
     paired, rows = read_study(controlled)
     protocol = json.loads((controlled / "plan.json").read_bytes())
-    signature = reproduction_config["benchmark_signature"]
+    version = paired["commit"]
+    if version == reproduction_config["controlled"]:
+        signature = reproduction_config["benchmark_signature"]
+        training_version = reproduction_config["training"]
+    else:
+        signature = sha256(
+            canonical({**baseline_plan(plan=True), "commit": version})
+        ).hexdigest()
+        training_version = version
     base, original = read_study(source / ("benchmark_" + signature[:16]))
-    if (
-        base["signature"] != signature
-        or paired["commit"] != reproduction_config["controlled"]
-        or protocol["act"]["commit"] != reproduction_config["training"]
-    ):
-        raise ValueError("报告需使用固定实验版本")
+    if base["signature"] != signature or protocol["act"]["commit"] != training_version:
+        raise ValueError("报告输入的训练与评测版本不匹配")
     if not protocol["act"]["run"].isidentifier():
         raise ValueError("无效的 ACT 训练编号")
     record = _load_training(root / "training" / protocol["act"]["run"], protocol)
