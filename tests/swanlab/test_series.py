@@ -76,7 +76,7 @@ def test_track_once(tmp_path, monkeypatch):
     monkeypatch.setattr(
         tracking,
         "paths",
-        SimpleNamespace(tracking_dir=tmp_path / "tracking", env_file=tmp_path / ".env"),
+        SimpleNamespace(swanlab_dir=tmp_path / "swanlab", env_file=tmp_path / ".env"),
     )
     monkeypatch.setattr(tracking, "series", lambda *args: ("a" * 64, [(1, {"a": 1})]))
     monkeypatch.setattr(

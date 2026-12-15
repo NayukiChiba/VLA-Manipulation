@@ -24,8 +24,9 @@ archive_dir: "{runs_dir}"
 run_lock: "{archive_dir}/.reproduce.lock"
 audits_dir: "{runs_dir}/audits"
 worktrees_dir: "{runs_dir}/worktrees"
-tracking_dir: "{runs_dir}/tracking"
-sdk_dir: outputs/runs/tracking
+swanlab_dir: "{runs_dir}/swanlab"
+# SDK 打印日志位置时仅使用工程内相对路径，外置归档也沿用本地目录。
+sdk_dir: outputs/runs/swanlab
 instructions_dir: "{runs_dir}/diagnostics/instructions"
 chunks_dir: "{runs_dir}/diagnostics/action_chunks"
 figures_dir: "{output_dir}/figures"
