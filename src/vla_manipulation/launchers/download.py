@@ -170,16 +170,16 @@ def install_training(
         )
         return
     configure_platform(paths, initialize=True)
-    _run_in_environment(paths, "-m", "src.vla_manipulation.launchers.download")
-
-
-def _run_in_environment(paths, *args: str) -> None:
-    executable = "Scripts/python.exe" if os.name == "nt" else "bin/python"
     subprocess.run(
-        [str(paths.venv_dir / executable), *args],
+        [_interpreter(paths), "-m", "src.vla_manipulation.launchers.download"],
         cwd=paths.root,
         check=True,
     )
+
+
+def _interpreter(paths) -> str:
+    executable = "Scripts/python.exe" if os.name == "nt" else "bin/python"
+    return str(paths.venv_dir / executable)
 
 
 def setup_and_reproduce(through: str) -> None:
@@ -190,8 +190,10 @@ def setup_and_reproduce(through: str) -> None:
     """
     install_training(require_gpu=True)
     paths = project_paths()
-    # 子进程只接收复现终点，避免再次触发安装。
-    _run_in_environment(paths, str(paths.entry_file), "reproduce", "--through", through)
+    # 交给复现进程直接管理运行锁，避免安装器收到中断时强制终止仍在归档的任务。
+    python = _interpreter(paths)
+    os.chdir(paths.root)
+    os.execv(python, [python, str(paths.entry_file), "reproduce", "--through", through])
 
 
 if __name__ == "__main__":
