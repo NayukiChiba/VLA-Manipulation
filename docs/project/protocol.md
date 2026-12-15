@@ -11,9 +11,9 @@
 
 ## 完整基准的复跑入口
 
-版本 `0f304fc` 实现完整基准。每个任务的状态 0 留给 M1，1–10、11–20、21–30 分配给种子 42、43、44，31–45 留给受控比较，46–49 留给开发。在锁定版本的初始状态文件中，Spatial、Long 各任务有 100 条，Object、Goal 各有 50 条。每回合重新构建环境并硬重置，稳定 10 步，按 20 Hz 相对控制执行。Spatial、Object、Goal、Long 的上限依次为 280、280、300、520 步。
+正式实验按 [AutoDL 单卡清单](../deployment/local-gpu.md#reproduce) 从 `db4129c` 执行。Colab `0f304fc` 是早期预实验，结果分开保存。每个任务的状态 0 留给 M1，1–10、11–20、21–30 分配给种子 42、43、44，31–45 留给受控比较，46–49 留给开发。在锁定版本的初始状态文件中，Spatial、Long 各任务有 100 条，Object、Goal 各有 50 条。每回合重新构建环境并硬重置，稳定 10 步，按 20 Hz 相对控制执行。Spatial、Object、Goal、Long 的上限依次为 280、280、300、520 步。
 
-在仓库根目录运行 `uv run --no-sync python main.py study --plan` 可离线核对清单。实测只在挂载项目 Drive 的 [Colab](../deployment/colab.md) 中进行。确认仓库干净、NVIDIA EGL 探针通过、锁定资产与权重已缓存后执行。切换代码版本会生成新清单，务必用原始提交续跑。
+在仓库根目录运行 `uv run --no-sync python main.py study --plan` 可离线核对清单。以下直接调用 `study` 的示例用于[历史试跑](../deployment/colab.md)，正式复跑使用上面的单卡命令。确认仓库干净、NVIDIA EGL 探针通过、锁定资产与权重已缓存后执行。切换代码版本会生成新清单，务必用原始提交续跑。
 
 ```bash
 export HF_HUB_OFFLINE=1
@@ -83,12 +83,12 @@ python main.py ablate --act-run "$ACT_RUN"
 使用包含 `audit` 的主线目录读取已下载的回合包，或在 Colab 上另建一个只读工作区。保持目录名称与 `plan.json` 一致。该命令无需加载模型或启动仿真。举例使用本次实验清单。
 
 ```bash
-study=/content/drive/MyDrive/VLA-Manipulation/outputs/studies/benchmark_df9d250036fed68d
+study=/root/autodl-tmp/VLA-Manipulation-archive/outputs/studies/benchmark_b6ca1929ef97b1f5
 python main.py audit "$study" --progress
 python main.py audit "$study"
 ```
 
-第一条检查每个归档的文件摘要、视频摘要、步号、终止标志、实际配置和计时，输出已核对样本数、异常尝试数和下一编号。它不重复解码视频，解码在归档之前完成。第二条仅在 1,200 条均验收通过后输出完整 JSON。摘要 `df9d250036fed68df7d60a3800518b9ae8041628d25754827a78f385b0155efa` 对应执行提交 `0f304fc52946c35390a5de0e03b0b5bd210891f9`。
+第一条检查每个归档的文件摘要、视频摘要、步号、终止标志、实际配置和计时，输出已核对样本数、异常尝试数和下一编号。它不重复解码视频，解码在归档之前完成。第二条仅在 1,200 条均验收通过后输出完整 JSON。正式摘要 `b6ca1929ef97b1f5ef9ace9bbdb838061c1ba6ba72ed969e68c6126004e4d992` 对应执行提交 `db4129c0707a7384407049fe6640235c7a4dad71`。
 
 每个种子内合并所有动作块计算延迟中位数和 P95，P95 取升序第 ⌈0.95n⌉ 项。实际频率为总控制步数除以总循环时间。报告各个种子的原始数值和等权均值，样本方差分母为 2。若某个种子无成功样本，其成功步数及对应三种子聚合值为 `null`。回合数和成功数保留原值。
 

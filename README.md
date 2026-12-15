@@ -20,14 +20,17 @@ export VLA_EXPERIMENT=autodl
 uv run --no-project --python 3.12 main.py download --training
 ```
 
+安装检查通过且缓存完整后，在同一终端执行 `HF_HUB_OFFLINE=1 .venv/bin/python main.py reproduce`。命令会按 [单卡复跑清单](docs/deployment/local-gpu.md#reproduce) 顺序执行，支持原设备恢复。
+
 普通 `download` 用于下载已发布的匿名复核包，见[复核说明](docs/project/reproduction.md)。正式结果尚待实验验收。
 
-## 在 Colab 复跑
+## 在 Colab 回读历史试跑
 
 在 GPU 运行时的临时磁盘上完整克隆本仓库，进入仓库根目录。先按 [Colab 部署指南](docs/deployment/colab.md) 挂载 Drive，确认项目目录标志、剩余容量、CUDA 和 NVIDIA EGL。使用新的项目归档目录时首次运行需要联网。下列命令从完整历史取回原始基准提交并按锁文件安装依赖。
 
 ```bash
 git fetch origin refs/pull/5/head
+export VLA_EXPERIMENT=colab
 export UV_PROJECT_ENVIRONMENT=/content/py-env/VLA-Manipulation
 export MUJOCO_GL=egl MPLBACKEND=Agg TOKENIZERS_PARALLELISM=false
 export __EGL_VENDOR_LIBRARY_FILENAMES=/content/vla-nvidia-egl.json

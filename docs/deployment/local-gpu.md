@@ -31,6 +31,26 @@ uv run --no-project --python 3.12 main.py download --training
 
 新终端进入相同仓库并再次导出 `VLA_EXPERIMENT=autodl`。默认 Hugging Face 与 Torch 缓存在数据盘的 `.cache/vla/`，已设置的 `HF_HOME` 和 `TORCH_HOME` 优先。运行训练命令时使用 `.venv/bin/python`，普通 `uv sync` 会移除可选训练组。
 
+## 正式复跑 {#reproduce}
+
+主线配置将三个阶段统一锁定到 `db4129c0707a7384407049fe6640235c7a4dad71`，正式基准签名为 `b6ca1929ef97b1f5ef9ace9bbdb838061c1ba6ba72ed969e68c6126004e4d992`。使用包含完整历史的主线仓库。确认环境自检、全部资产和缓存核验通过后，在同一终端运行。离线模式仅适用于资产已齐备的情况。
+
+```bash
+export VLA_EXPERIMENT=autodl
+export HF_HUB_OFFLINE=1
+.venv/bin/python main.py reproduce --plan
+.venv/bin/python main.py reproduce
+```
+
+复跑入口依次执行 1,200 条基准、8,000 步 ACT、16 条开发曲线、60 条开发联调及 900 条正式配对。基准完成后复核全部归档，训练第 1,000 步退出后从新进程恢复。按原示范摘要计算的训练编号应为 `act_3a017db91e580430`。同一提交共用一个受管检出。重启后重新设置环境变量并调用同一命令，禁止并发启动单独的训练或评测进程。
+
+```bash
+root=/root/autodl-tmp/VLA-Manipulation-archive/outputs
+.venv/bin/python main.py audit "$root/studies/benchmark_b6ca1929ef97b1f5" --progress
+```
+
+进度复核只给出已核验计数、异常数和下一项。只有完整清单才能导出总体成绩。所有报告和发布附件按这一版正式清单复算。旧的 `VLA_EXPERIMENT=colab` 仅用于[历史试跑](./colab.md#reproduce)。
+
 ## 预检
 
 以下为主机诊断命令，在已安装 PyTorch 的目标环境运行。完整安装记录由 M1 实测后补充。
