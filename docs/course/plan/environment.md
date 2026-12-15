@@ -1,4 +1,8 @@
-# M1　环境与首个回合
+---
+search: false
+---
+
+# 环境与首个回合
 
 **2026 年 12 月 19 日前**提交一页进展说明。目标是用公开权重完成课程所称的零样本评测流程，注明权重已在 LIBERO 上训练。Colab T4 已完成两次独立评测。[跟踪 Issue #1](https://github.com/NayukiChiba/VLA-Manipulation/issues/1)
 
@@ -58,4 +62,6 @@ uv run --locked --extra simulation python main.py eval
 | `terminal.png`、`episode.mp4` | 末帧和双视角回放，解码帧数应为步数加一 |
 | `result.json` 或 `error.json` | 完成摘要或出错阶段。中断后仅有首帧也不能算完成 |
 
-默认值见 `configs/model.yaml` 和 `configs/evaluation.yaml`。Spatial 任务 0、初始状态 0、种子 42、上限 280 步。使用 `VLA_EXPERIMENT` 选择 `configs/experiments/<名称>.yaml`，顶层为 `model`、`evaluation`。同名字段再依次由 `.env`、进程环境（如 `VLA_EVALUATION_SEED`）和 CLI 的 `--device` 覆盖。每个动作块计时包含预处理、前向和后处理，保留首次冷启动，视频编码不计入控制循环。M1 数字不并入正式评测。
+默认值见 `configs/model.yaml` 和 `configs/evaluation.yaml`。Spatial 任务 0、初始状态 0、种子 42、上限 280 步。使用 `VLA_EXPERIMENT` 选择 `configs/experiments/<名称>.yaml`，顶层为 `model`、`evaluation`。同名字段再依次由 `.env`、进程环境（如 `VLA_EVALUATION_SEED`）和 CLI 的 `--device` 覆盖。每个动作块计时包含预处理、前向和后处理，保留首次冷启动，视频编码不计入控制循环。单回合结果不并入正式评测。
+
+[返回课程目录](../index.md)
