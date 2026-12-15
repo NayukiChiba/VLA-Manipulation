@@ -19,6 +19,19 @@ search: false
 
 以下是本项目的实施顺序。课程原件的九章及实际页码见[原件导航](./requirements/index.md)。
 
+## 按评分项找到证据 {#evidence}
+
+本表把[六项评分](./requirements/schedule.md#grading)对应到可复核的文件。分值是各项上限。进度和未完成项见[阶段路线图](./plan/index.md)和[自查清单](./checklist.md)。
+
+| 评分项 | 复核动作 | 写入报告前还要检查 |
+| --- | --- | --- |
+| 环境与基线复现 15 分 | 从[环境验证](./plan/environment.md)找 T4 的两次独立重放，再看[单任务实测](../project/results.md)与[完整基准表](./plan/baseline.md#table) | 单任务 28/30 只能说明 Spatial 任务 0，整套结果需核对四套件 1,200 项。T4 开发记录不并入正式结果 |
+| 改进方法 25 分 | 从[论文索引](./requirements/references.md)定位依据，按[控制原理](../project/control.md)和[指令、动作两个组件](../project/improvement.md)逐项核对源码及参数 | 为何设置约束、何时拒绝改写、何时缩短前缀。说明权重是否更新，并核对[只改推理的条款](./requirements/faq.md#finetune) |
+| 实验验证 25 分 | [检查点选择](../project/act.md#选择规则) → [五组配对](../project/protocol.md#五组对照) → [消融与冻结](./plan/experiments.md#pairs) | 保存各个种子的分母、正向与反向变化、均值和样本方差。校验 60 个完整配对块 |
+| 演示材料 10 分 | 从[原始回合](../project/evidence.md)找到首末帧和夹爪时刻，再按[素材索引](./reports.md#verify)核验选取的图表与短片 | [网页并排回放](../project/results.md#compare)使用两个不同初态，不能作为同初态改进证据。原始回放也没有交付用的字幕和时间戳 |
+| 代码与可复现性 15 分 | 从[批量命令](../project/batch-commands.md)查启动依赖，再按[权重导出和重载](./plan/submission.md#model)复测 | 记录每个阶段的执行提交。用独立目录核对模型接口、依赖与清单摘要 |
+| 报告质量 10 分 | 依照[报告结构](./requirements/submission.md#report)和[论文与素材索引](./reports.md)定位每个数字、图号、原文和附件 | 逐项核对失败分析、引用、AI 使用声明、个人信息和组队分工，最后按[原件八项自查](./checklist.md#self-check)验收 |
+
 ## 1　先确定什么算成功
 
 先读[三条赛道](./requirements/tracks.md)，再看[项目选型](../project/index.md)。固定一个仿真任务和初始状态，只替换保持原意的语言描述。成功以仿真环境给出的任务判定为准。查看视频可以定位失败原因，不能替代计分。
