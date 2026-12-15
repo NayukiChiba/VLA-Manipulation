@@ -2,14 +2,10 @@
 
 import torch
 
-from src.vla_manipulation.domain.learning.training import sample_batch
 
-
-def optimize(policy, optimizer, demos, train, cfg, step):
-    """按全局步号采样并执行一次带梯度裁剪的 ACT 更新。"""
-    seed, size = cfg["seed"], cfg["batch_size"]
+def optimize_batch(policy, optimizer, batch, cfg, step):
+    """对已按绝对步号采样的一个批次执行带梯度裁剪的 ACT 更新。"""
     policy.train()
-    batch = demos.batch(sample_batch(train, seed, step, size))
     optimizer.zero_grad(set_to_none=True)
     loss, metrics = policy(batch)
     if not torch.isfinite(loss):

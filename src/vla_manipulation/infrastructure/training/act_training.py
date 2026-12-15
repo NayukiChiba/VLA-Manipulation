@@ -14,13 +14,14 @@ from src.vla_manipulation.application.use_cases.training.optimization import (
 )
 from src.vla_manipulation.domain.learning.training import indices
 from src.vla_manipulation.infrastructure.datasets.batches import Demonstrations
+from src.vla_manipulation.infrastructure.datasets.prefetch import training_batches
 from src.vla_manipulation.infrastructure.datasets.transforms import Transform
 from src.vla_manipulation.infrastructure.policies.act import make_act
 from src.vla_manipulation.infrastructure.reporting.training import training_log
 from src.vla_manipulation.infrastructure.storage.study_store import canonical, publish
 from src.vla_manipulation.infrastructure.training.act_steps import (
     evaluate_actions,
-    optimize,
+    optimize_batch,
 )
 from src.vla_manipulation.infrastructure.training.checkpoints import (
     restore,
@@ -30,7 +31,13 @@ from src.vla_manipulation.infrastructure.training.checkpoints import (
 
 
 def fit(
-    protocol: dict, dataset_dir: Path, folder: Path, resume: bool, stop: int
+    protocol: dict,
+    dataset_dir: Path,
+    folder: Path,
+    resume: bool,
+    stop: int,
+    *,
+    workers: int = 0,
 ) -> dict:
     """按验证集 L1 选择最优策略，不以测试成绩选参。
 
@@ -40,6 +47,7 @@ def fit(
         folder: 项目内训练归档。
         resume: 恢复到最后一个已提交更新。
         stop: 本进程目标更新步。
+        workers: 额外的 CPU 加载进程数，0 表示主进程同步读取。
     """
     if not torch.cuda.is_available():
         raise RuntimeError("ACT 训练需要 CUDA")
@@ -87,12 +95,13 @@ def fit(
             state["seconds"],
         )
         del state
+    publish(folder / "loader.json", canonical({"workers": workers}))
     publish(folder / "plan.json", plan)
     started = perf_counter()
 
     def update(step):
 
-        history.append(optimize(policy, optimizer, demos, train, cfg, step))
+        history.append(optimize_batch(policy, optimizer, next(batches), cfg, step))
 
     @torch.inference_mode()
     def validate(step):
@@ -112,8 +121,22 @@ def fit(
             elapsed + perf_counter() - started,
         )
 
-    with training_log(folder, signature, cfg, start, commit=protocol["commit"]) as log:
-        print(folder.name, "start", start, "stop", stop, flush=True)
+    with (
+        training_batches(demos, train, cfg, start, stop, workers) as batches,
+        training_log(
+            folder, signature, cfg, start, commit=protocol["commit"], workers=workers
+        ) as log,
+    ):
+        print(
+            folder.name,
+            "start",
+            start,
+            "stop",
+            stop,
+            "loader_workers",
+            workers,
+            flush=True,
+        )
 
         def report(step):
             record = (
