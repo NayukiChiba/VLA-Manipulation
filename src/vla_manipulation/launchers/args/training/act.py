@@ -9,6 +9,7 @@ def register(subs) -> None:
         dest="step", required=True
     )
     data.register(act)
+    act.add_parser("benchmark", help="比较 ACT 数据加载进程数，独立计时，不保存权重")
     for name, label in (("train", "开始训练"), ("resume", "从最近检查点恢复")):
         item = act.add_parser(name, help=label)
         item.add_argument("--until", type=int, help="绝对更新步，必须对齐保存周期")

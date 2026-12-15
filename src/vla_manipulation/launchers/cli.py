@@ -55,6 +55,7 @@ def main() -> None:
             configure_runtime()
         from src.vla_manipulation.api import (
             ablate,
+            benchmark_act,
             check_act,
             describe_model,
             export_model,
@@ -81,6 +82,8 @@ def main() -> None:
         elif args.command == "act":
             if args.step == "data":
                 result = prepare_data(check=args.data_step == "check")
+            elif args.step == "benchmark":
+                result = benchmark_act()
             elif args.step in {"train", "resume"}:
                 result = train(resume=args.step == "resume", until=args.until)
             elif args.step == "check":

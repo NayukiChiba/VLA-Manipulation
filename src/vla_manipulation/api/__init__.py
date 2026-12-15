@@ -3,6 +3,7 @@
 from src.vla_manipulation.api._wiring import (
     ablate,
     audit,
+    benchmark_act,
     figures,
     media,
     prepare_training,
@@ -22,6 +23,7 @@ from src.vla_manipulation.infrastructure.storage.bundle import export_model
 from src.vla_manipulation.infrastructure.storage.checkpoints import check_act
 
 __all__ = [
+    "benchmark_act",
     "check_act",
     "prepare_training",
     "figures",
