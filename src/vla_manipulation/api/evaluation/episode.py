@@ -33,7 +33,7 @@ def run(command: str, device: str | None = None) -> dict:
         raise ValueError("请显式选择 cuda 或 cpu，禁止自动切换设备")
     settings = dict(evaluation_config)
     if settings["suite"] != "libero_spatial" or not 0 <= settings["task_id"] < 10:
-        raise ValueError("M1 仅支持 Spatial 任务 0–9")
+        raise ValueError("单回合检查仅支持 Spatial 任务 0–9")
     if settings["max_steps"] <= 0 or settings["control_hz"] <= 0:
         raise ValueError("max_steps 和 control_hz 必须为正")
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")

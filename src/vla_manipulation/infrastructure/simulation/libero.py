@@ -1,4 +1,4 @@
-"""将 LeRobot 0.7.1 的单环境接口适配到一次 M1 运行。"""
+"""将 LeRobot 0.7.1 的单环境接口适配到一次单回合评测。"""
 
 import os
 import platform

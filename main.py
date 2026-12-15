@@ -3,7 +3,7 @@
 import subprocess
 import sys
 
-from src.vla_manipulation.launchers.args.m1 import parser
+from src.vla_manipulation.launchers.args import parser
 from src.vla_manipulation.launchers.cli import main
 
 if __name__ == "__main__":

@@ -53,7 +53,7 @@ def test_locked_environment(monkeypatch, tmp_path):
 def test_download_flags_and_lightweight_help():
     import sys
 
-    from src.vla_manipulation.launchers.args.m1 import parser
+    from src.vla_manipulation.launchers.args import parser
 
     assert not parser().parse_args(["download"]).training
     with pytest.raises(SystemExit):
