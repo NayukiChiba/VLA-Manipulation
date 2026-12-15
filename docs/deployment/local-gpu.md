@@ -1,6 +1,8 @@
 # Linux GPU 与 AutoDL 部署
 
-这两种主机都运行 `main.py download --training`。普通 Linux 机默认把批量结果放在仓库内，AutoDL 把结果保存在独立数据盘并绑定单张 GPU。**第一次部署**按第 1 节检查主机，再按第 2 或第 3 节安装。**接续已有训练**先核对[版本与归档](#resume)，避免新建一批同名任务。
+从新检出直接跑完整实验，使用[一键复现](../project/quickstart.md#gpu)。以下步骤适合只准备机器或排查故障。
+
+只安装和自检时，两种主机都运行 `python main.py download --training`。普通 Linux 机默认把批量结果放在仓库内，AutoDL 把结果保存在独立数据盘并绑定单张 GPU。**第一次部署**按第 1 节检查主机，再按第 2 或第 3 节安装。**接续已有训练**先核对[版本与归档](#resume)，避免新建一批同名任务。
 
 ## 1　检查主机和磁盘 {#preflight}
 
