@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import { courseSidebar } from '../course/sidebar'
 
 export default defineConfig({
   title: 'VLA Manipulation',
@@ -13,6 +14,7 @@ export default defineConfig({
       { text: '实验协议', link: '/project/protocol' }
     ],
     sidebar: {
+      ...courseSidebar,
       '/project/': [
         { text: '开始复现', items: [
           { text: '路线与选型', link: '/project/' },
