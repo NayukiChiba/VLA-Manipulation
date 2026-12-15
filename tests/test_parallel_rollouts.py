@@ -38,7 +38,7 @@ def _sample_factory(protocol, archive, *_):
             commit=protocol["commit"],
             case=asdict(case),
             evaluation=effective,
-            parallel=protocol["parallel"],
+            **({"parallel": protocol["parallel"]} if "parallel" in protocol else {}),
         )
         (folder / "result.json").write_bytes(canonical(row))
         (folder / "config.json").write_bytes(canonical(row["config"]))
@@ -128,3 +128,60 @@ def test_audit_rejects_mixed_workers(tmp_path):
 
     with pytest.raises(ValueError, match="归档条件不符"):
         _wiring.inspect_study(_wiring._settings, MixedReader(folder), progress=True)
+
+
+@pytest.mark.parametrize("platform", ["local", "autodl", "colab"])
+@pytest.mark.parametrize("workers", [None, 2])
+def test_eval_layout_across_platforms(tmp_path, monkeypatch, platform, workers):
+    """让三套路径配置实际写入和复用回合，隔离设备与真实云盘。"""
+    from shutil import copyfile
+
+    from configs._loader import load_paths
+    from src.vla_manipulation.infrastructure.storage import study_store
+
+    config = tmp_path / "configs"
+    config.mkdir()
+    for name in ("paths.yaml", "platform.yaml"):
+        copyfile(paths.root / "configs" / name, config / name)
+    monkeypatch.setenv("VLA_PLATFORM", platform)
+    monkeypatch.setenv("VLA_AUTODL_DISK", str(tmp_path / "disk"))
+    monkeypatch.setenv("VLA_COLAB_MOUNT", str(tmp_path / "drive"))
+    for field in (
+        "OUTPUT_DIR",
+        "RUNS_DIR",
+        "ARCHIVE_DIR",
+        "AUTODL_ARCHIVE",
+        "COLAB_ARCHIVE",
+        "SWANLAB_DIR",
+        "SDK_DIR",
+    ):
+        monkeypatch.delenv("VLA_" + field, raising=False)
+    layout = load_paths(tmp_path)
+    local = tmp_path / "outputs/runs"
+    remote = {
+        "local": local,
+        "autodl": tmp_path / "disk/VLA-Manipulation-archive/outputs",
+        "colab": tmp_path / "drive/MyDrive/VLA-Manipulation/outputs",
+    }[platform]
+    assert layout.runs_dir == local and layout.archive_dir == remote
+    assert layout.swanlab_dir == layout.sdk_dir == local / "swanlab"
+    monkeypatch.setattr(study_store, "paths", layout)
+    monkeypatch.setattr(_wiring, "paths", layout)
+    monkeypatch.setattr(_wiring, "clean_revision", lambda _: "f" * 40)
+    monkeypatch.setattr(_wiring, "create_rollout", _sample_factory)
+    _configure(monkeypatch, workers)
+
+    result = study(limit=1)
+    batch = result["study"]
+    source = remote / "eval" / batch
+    assert (source / "plan.json").read_bytes() == (
+        local / "eval" / batch / "plan.json"
+    ).read_bytes()
+    (first,) = source.glob("*.zip")
+    original = first.read_bytes()
+    resumed = study(limit=1)
+    assert resumed["resumed"] == 1 and resumed["completed"] == 1
+    assert first.read_bytes() == original
+    assert audit(source, progress=True)["verified"] == 2
+    assert set(local.iterdir()) == {local / "eval"}
+    assert set(remote.iterdir()) == {remote / "eval"}
