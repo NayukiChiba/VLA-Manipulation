@@ -24,4 +24,8 @@ def register_reproduce(subs) -> None:
         choices=["benchmark", "training", "curve", "pilot", "controlled"],
         default="controlled",
     )
-    flow.add_argument("--plan", action="store_true", help="只核对版本和实验预算")
+    mode = flow.add_mutually_exclusive_group()
+    mode.add_argument("--plan", action="store_true", help="只核对版本和实验预算")
+    mode.add_argument(
+        "--setup", action="store_true", help="安装依赖并通过 GPU 资源自检后开始复现"
+    )

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.vla_manipulation.launchers import download
+from src.vla_manipulation.launchers import cli, download
 
 
 @pytest.fixture
@@ -161,7 +161,15 @@ def test_prepare_training(monkeypatch, existing):
         preflight.prepare_training()
 
 
-def test_download_without_yaml(monkeypatch):
+@pytest.mark.parametrize(
+    ("command", "missing_package"),
+    [
+        ("download --dry-run", "yaml"),
+        ("reproduce --setup", "yaml"),
+        ("reproduce --through training --setup", "dotenv"),
+    ],
+)
+def test_setup_without_config_dependencies(monkeypatch, command, missing_package):
     import builtins
     import sys
 
@@ -169,7 +177,7 @@ def test_download_without_yaml(monkeypatch):
 
     def missing(name, *args, **kwargs):
         if name == "configs":
-            raise ModuleNotFoundError(name="yaml")
+            raise ModuleNotFoundError(name=missing_package)
         return original_import(name, *args, **kwargs)
 
     calls = []
@@ -179,13 +187,68 @@ def test_download_without_yaml(monkeypatch):
         raise SystemExit
 
     monkeypatch.setattr(builtins, "__import__", missing)
-    monkeypatch.setattr(sys, "argv", ["main.py", "download", "--dry-run"])
+    argv = ["main.py", *command.split()]
+    monkeypatch.setattr(sys, "argv", argv)
     monkeypatch.setattr(download.shutil, "which", lambda name: name)
     monkeypatch.setattr(download.os, "execvp", capture)
     with pytest.raises(SystemExit):
-        download.project_paths()
+        cli.main()
     actual = calls[0][1]
-    assert actual[actual.index("python") + 1 :] == ["main.py", "download", "--dry-run"]
+    assert actual[actual.index("python") + 1 :] == argv
+
+
+@pytest.mark.parametrize(
+    ("options", "through"),
+    [([], "controlled"), (["--through", "training"], "training")],
+)
+def test_setup_then_reproduce(installs, monkeypatch, options, through):
+    monkeypatch.setattr(download, "check_host", lambda: None)
+    monkeypatch.setattr("sys.argv", ["main.py", "reproduce", "--setup", *options])
+    cli.main()
+    paths = download.project_paths()
+    check, run = installs[-2:]
+    assert check[0][1:] == ["-m", "src.vla_manipulation.launchers.download"]
+    assert Path(check[0][0]).is_relative_to(paths.venv_dir)
+    assert run[0] == [
+        check[0][0],
+        str(paths.entry_file),
+        "reproduce",
+        "--through",
+        through,
+    ]
+    assert run[1]["cwd"] == paths.root
+    assert run[1]["check"]
+
+
+def test_setup_rejects_plan_and_stops_without_gpu(installs, monkeypatch):
+    argv = ["main.py", "reproduce", "--setup"]
+    monkeypatch.setattr("sys.argv", [*argv, "--plan"])
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 2 and not installs
+    monkeypatch.setattr("sys.argv", argv)
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 1
+    assert all(cmd[:2] == ["uv", "sync"] for cmd, _ in installs)
+
+
+def test_setup_stops_on_failed_probe(installs, monkeypatch):
+    monkeypatch.setattr(download, "check_host", lambda: None)
+    monkeypatch.setattr("sys.argv", ["main.py", "reproduce", "--setup"])
+    calls = []
+
+    def fail(cmd, **kwargs):
+        calls.append(cmd)
+        if kwargs["check"]:
+            raise subprocess.CalledProcessError(1, cmd)
+
+    monkeypatch.setattr(download, "_sync", lambda *a, **kw: None)
+    monkeypatch.setattr(subprocess, "run", fail)
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 1 and len(calls) == 1
+    assert calls[0][1:] == ["-m", "src.vla_manipulation.launchers.download"]
 
 
 def test_only_gpu_setup_initializes_platform(installs, monkeypatch):
