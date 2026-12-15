@@ -41,11 +41,16 @@ def _dataset(folder: Path):
 
 
 def _training(folder: Path, root: Path, version: str) -> dict:
+    pinned = folder != paths.config_dir.parent
     _dataset(folder)
     try:
         info = prepare_data(check=True)
     except FileNotFoundError:
-        execute_cli(folder, "prepare-data", revision=version)
+        execute_cli(
+            folder,
+            *(["prepare-data"] if pinned else ["data", "prepare"]),
+            revision=version,
+        )
         info = prepare_data(check=True)
     if info["sha256"] != training_config["dataset_sha256"]:
         raise ValueError("缓存数据摘要不符")
@@ -57,7 +62,7 @@ def _training(folder: Path, root: Path, version: str) -> dict:
     if not (path / "plan.json").exists():
         execute_cli(
             folder,
-            "train",
+            *(["train"] if pinned else ["act", "train"]),
             "--until",
             str(training_config["save_every"]),
             revision=version,
@@ -65,7 +70,11 @@ def _training(folder: Path, root: Path, version: str) -> dict:
     if (path / "plan.json").read_bytes() != plan:
         raise ValueError("训练记录与执行协议不匹配")
     if not (path / "result.json").exists():
-        execute_cli(folder, "train", "--resume", revision=version)
+        execute_cli(
+            folder,
+            *(["train", "--resume"] if pinned else ["act", "resume"]),
+            revision=version,
+        )
     ref, stats = checkpoint(run)
     if sha256((path / ref["file"]).read_bytes()).hexdigest() != ref["sha256"]:
         raise ValueError("选定训练权重损坏")
@@ -136,7 +145,9 @@ def run_pipeline(
             expected = "benchmark_" + cfg["benchmark_signature"][:16]
             path = root / "studies" / expected
             if len(list(path.glob("*.zip"))) < len(benchmark["cases"]):
-                if execute_cli(folder, "study", revision=version) != [expected]:
+                if execute_cli(
+                    folder, "study" if pinned else "baseline", revision=version
+                ) != [expected]:
                     raise ValueError("基准签名已变化")
             result = verify(expected, version)
             if (
@@ -154,9 +165,16 @@ def run_pipeline(
             "pilot": ["--development"],
             "controlled": [],
         }
-        names = execute_cli(
-            folder, "ablate", "--act-run", run, *extra[stage], revision=version
+        command = (
+            ["ablate", "--act-run", run, *extra[stage]]
+            if pinned
+            else {
+                "curve": ["act", "curve", run],
+                "pilot": ["ablate", "pilot", run],
+                "controlled": ["ablate", "run", run],
+            }[stage]
         )
+        names = execute_cli(folder, *command, revision=version)
         n = (
             training_config["steps"] // training_config["validate_every"]
             if stage == "curve"

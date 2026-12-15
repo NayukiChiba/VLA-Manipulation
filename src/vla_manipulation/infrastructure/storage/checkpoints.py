@@ -47,3 +47,15 @@ def checkpoint(run: str, step: int | None = None) -> tuple[dict, dict]:
         "signature": signature,
         **chosen,
     }, summary["stats"]
+
+
+def check_act(run: str) -> dict:
+    """核对训练完成条件、验证选模和已选权重的内容摘要。"""
+    ref, _ = checkpoint(run)
+    path = archive_root() / "training" / run / ref["file"]
+    with path.open("rb") as stream:
+        from hashlib import file_digest
+
+        if file_digest(stream, "sha256").hexdigest() != ref["sha256"]:
+            raise ValueError("选定训练权重损坏")
+    return ref

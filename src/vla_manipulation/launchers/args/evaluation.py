@@ -1,22 +1,27 @@
-"""基准评测、进度核对和消融参数。"""
+"""基线、进度核对与受控比较。"""
 
 
 def register(subs) -> None:
-    """注册基准评测、进度核对和消融命令。"""
-    batch = subs.add_parser("study", help="按冻结清单评测，按样本校验续跑")
-    batch.add_argument("--development", action="store_true", help="仅执行开发样本")
-    batch.add_argument("--limit", type=int, help="本次新增回合上限")
-    batch.add_argument("--plan", action="store_true", help="只打印清单")
-    audit = subs.add_parser("audit", help="按冻结基准清单独立复核结果")
-    audit.add_argument("directory", help="包含 plan.json 的基准目录")
+    """正式与开发样本分别注册，禁止将无编号的预览当作正式运行。"""
+    baseline = subs.add_parser("baseline", help="评测 SmolVLA 基线，默认运行完整基准")
+    baseline.add_argument(
+        "step",
+        choices=["plan", "dev", "run"],
+        nargs="?",
+        default="run",
+        help="列出计划、评测开发样本或执行完整基准",
+    )
+    baseline.add_argument("--limit", type=int, help="本次新增回合上限")
+    audit = subs.add_parser("audit", help="独立核查基准或受控评测目录")
+    audit.add_argument("directory", help="含 plan.json 的目录")
     audit.add_argument(
-        "--progress", action="store_true", help="只核对完成情况，允许部分样本"
+        "--progress", action="store_true", help="仅检查进度，允许缺少样本"
     )
-    ablate = subs.add_parser("ablate", help="按登记条件执行五组配对比较")
-    ablate.add_argument("--act-run", help="已完成的共享策略训练编号")
-    ablate.add_argument("--development", action="store_true", help="仅使用独立开发初态")
-    ablate.add_argument("--plan", action="store_true", help="仅显示清单")
-    ablate.add_argument("--limit", type=int, help="本次新增回合上限")
-    ablate.add_argument(
-        "--curve", action="store_true", help="生成检查点开发成功率曲线的数据"
+    groups = subs.add_parser("ablate", help="比较五组策略").add_subparsers(
+        dest="step", required=True
     )
+    groups.add_parser("plan", help="离线打印五组配对清单")
+    for name, label in (("pilot", "独立开发初态联调"), ("run", "执行正式配对评测")):
+        item = groups.add_parser(name, help=label)
+        item.add_argument("act_run", help="训练返回的 act_… 编号")
+        item.add_argument("--limit", type=int, help="本次新增回合上限")

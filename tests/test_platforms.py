@@ -61,11 +61,11 @@ def test_platform_launch_parameters(monkeypatch, tmp_path):
     from scripts.launch import launch
 
     monkeypatch.setattr(os, "environ", {})
-    monkeypatch.setattr(sys, "argv", ["launcher", "study", "--plan"])
+    monkeypatch.setattr(sys, "argv", ["launcher", "baseline", "plan"])
     calls = []
     monkeypatch.setattr(os, "execv", lambda exe, args: calls.append(args))
     launch(tmp_path, tmp_path / ".lock", "fixture")
-    assert calls[0][1:] == ["main.py", "study", "--plan"]
+    assert calls[0][1:] == ["main.py", "baseline", "plan"]
     assert os.environ["VLA_ARCHIVE_DIR"] == str(tmp_path / "outputs")
     assert os.environ["VLA_STORAGE_BACKEND"] == "fixture"
 

@@ -1,0 +1,55 @@
+"""这些命令只绑定测试替身，不能访问真实模型或训练目录。"""
+
+import sys
+
+import pytest
+
+from src.vla_manipulation import api
+from src.vla_manipulation.launchers.cli import main
+
+
+@pytest.mark.parametrize(
+    ("command", "operation", "expected"),
+    [
+        ("baseline", "study", {"development": False, "limit": None, "plan": False}),
+        (
+            "baseline dev --limit 2",
+            "study",
+            {"development": True, "limit": 2, "plan": False},
+        ),
+        ("baseline plan", "study", {"development": False, "limit": None, "plan": True}),
+        ("act train", "train", {"resume": False, "until": None}),
+        ("act resume --until 2000", "train", {"resume": True, "until": 2000}),
+        ("act curve act_test", "ablate", {"development": True, "curve": True}),
+        ("ablate pilot act_test", "ablate", {"development": True, "limit": None}),
+        ("ablate run act_test", "ablate", {"development": False, "limit": None}),
+        ("ablate plan", "ablate", {"plan": True}),
+        ("data prepare", "prepare_data", {"check": False}),
+        ("data check", "prepare_data", {"check": True}),
+    ],
+)
+def test_steps(command, operation, expected, monkeypatch):
+    seen = []
+    monkeypatch.setattr(api, operation, lambda *a, **kw: seen.append((a, kw)))
+    monkeypatch.setattr(sys, "argv", ["main.py", *command.split()])
+    main()
+    args = ("act_test",) if "act_test" in command else ()
+    assert seen == [(args, expected)]
+
+
+def test_verify_selected_weight(monkeypatch, tmp_path):
+    from hashlib import sha256
+
+    from src.vla_manipulation.infrastructure.storage import checkpoints
+
+    run = "act_test"
+    path = tmp_path / "training" / run / "model.safetensors"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"data")
+    chosen = {"file": path.name, "sha256": sha256(path.read_bytes()).hexdigest()}
+    monkeypatch.setattr(checkpoints, "checkpoint", lambda name: (chosen, {}))
+    monkeypatch.setattr(checkpoints, "archive_root", lambda: tmp_path)
+    assert api.check_act(run) == chosen
+    path.write_bytes(b"modified")
+    with pytest.raises(ValueError, match="损坏"):
+        api.check_act(run)

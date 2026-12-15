@@ -19,8 +19,10 @@ from src.vla_manipulation.infrastructure.simulation.baseline import run, verify
 from src.vla_manipulation.infrastructure.simulation.schedule import check_schedule
 from src.vla_manipulation.infrastructure.simulation.smoke import smoke
 from src.vla_manipulation.infrastructure.storage.bundle import export_model
+from src.vla_manipulation.infrastructure.storage.checkpoints import check_act
 
 __all__ = [
+    "check_act",
     "prepare_training",
     "figures",
     "media",
