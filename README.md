@@ -4,7 +4,9 @@
 
 例如，把 “open the middle drawer of the cabinet” 换成 “Slide open the middle drawer of the cabinet”，保持场景和机器人初态不变，机械臂还能打开中间的抽屉吗？每个回合保存指令、动作、终止原因和视频，可以定位机械臂从哪一步开始偏离目标。
 
-[第一次运行与双视角回放](https://nayukichiba.github.io/VLA-Manipulation/project/quickstart.html) · [命令速查](docs/project/commands.md) · [复现路线](docs/project/index.md) · [源码导读](docs/project/architecture.md) · [SwanLab 曲线](docs/deployment/tracking.md)
+[完整手册](https://nayukichiba.github.io/VLA-Manipulation/project/) · [第一次运行](docs/project/quickstart.md) · [命令速查](docs/project/commands.md) · [批量实验](docs/project/batch-commands.md) · [源码导读](docs/project/architecture.md) · [SwanLab 曲线](docs/deployment/tracking.md)
+
+在 Spatial 任务 0 的 30 个初态中，冻结的 SmolVLA 按原句成功 28 次，另 2 次超时。可以[同步查看成功和超时回放](https://nayukichiba.github.io/VLA-Manipulation/project/results.html#compare)，或从[回合包逐帧复算](docs/project/evidence.md)。这组数字只描述该任务。
 
 ## 安装
 

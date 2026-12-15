@@ -1,13 +1,52 @@
-# 复现路线与选型
+# 桌面操作复现与实验指南
 
-在 LIBERO Spatial 的第一个任务中，桌上有几只黑碗。目标是**把盘子与小瓷碗之间的那只黑碗放到盘子上**。先看[双视角回放](./quickstart.md#offline)，再读原句和 [`controlled.yaml`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/configs/controlled.yaml) 中的第一条改写。
+在 LIBERO Spatial 任务 0 的桌面上有两只黑碗。要按指令**把盘子与小瓷碗之间的那只黑碗放到盘子上**，机械臂需要先根据位置选对物体，再完成接近、夹取、移动和放置。这里用公开 SmolVLA 做基线，用不接收语言的 ACT 做对照。
+
+![初态 1 的双视角观测，左侧为外部相机，右侧为腕部相机](./figures/initial.png)
+
+*初态 1，种子 42，原始双视角首帧。这一次在第 83 步成功。相同原句和种子换到初态 2，机械臂在第 280 步超时。[并排播放两段原始记录](./results.md#compare)。*
+
+## 从一个任务开始看 {#example}
+
+**已有观测。** 在这个任务的 30 个不同初态上，SmolVLA 用原句成功 28 次。两条超时轨迹里夹爪控制量分别切换了 15 次和 14 次。可以从[分种子底表](./results.md#sample)复算，再跟着[第 42 步闭合的例子](./evidence.md#gripper)定位到模型做决定的观测帧。
+
+**要检验的问题。** 只换说法，机械臂还能否选对碗？对照原句和 [`controlled.yaml`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/configs/controlled.yaml) 中的第一条改写。
 
 | 条件 | 送给原始 SmolVLA 的文本 |
 | --- | --- |
 | 原句 | pick up the black bowl between the plate and the ramekin and place it on the plate |
 | 改写 | Set the black bowl between the dish and the ramekin on the plate. |
 
-固定同一初态，换个说法后是否还抓同一个碗？如果找对了碗，夹爪却在靠近时错过目标，更快重新观察是否有用？[指令处理与动作调度](./improvement.md)分别检验这两个假设。仓库里的两次示例使用相同原句，用于检查重复性。要判断改写效果，需要读[成对的正式回合](./protocol.md#三类条件)。
+如果找对了碗，夹爪却在靠近时错过目标，更快重新观察是否有用？[指令处理与动作调度](./improvement.md)分别检验这两个假设。上面的两段回放改变了初态。要判断改写或调度效果，必须在[相同初态的配对回合](./protocol.md#三类条件)中只改变需要检验的因素。
+
+## 最小验证，从仓库里的记录重算 {#local}
+
+在已有 Git 和 uv 的电脑上执行。首次安装依赖需联网，核对样本用 CPU 即可。已有检出从第三行开始。
+
+```bash
+git clone https://github.com/NayukiChiba/VLA-Manipulation.git
+cd VLA-Manipulation
+uv sync --locked --inexact
+uv run --no-sync pytest -q tests/test_reference.py
+uv run --no-sync python main.py reproduce --plan
+```
+
+第一项检查覆盖文件摘要、两次独立重放、一个完整基准包和 30 条任务摘要。第二项打印计划，默认正式规模为 1,200 和 900，训练预算为 8,000 步。想自己算出 28/30，继续执行[结果页里的 Python 示例](./results.md#recompute)。
+
+## 按问题查阅文档 {#guide}
+
+| 你想弄清什么 | 对应页面 | 阅读后可以做什么 |
+| --- | --- | --- |
+| 刚拿到项目，先跑哪一步 | [第一次运行](./quickstart.md) · [安装与验收](../deployment/index.md) | 根据有没有 GPU 选择样本复核或新实验 |
+| 一个操作和一批实验怎么启动 | [命令速查](./commands.md) · [批量实验](./batch-commands.md) | 查 19 个具体入口、参数含义、前置条件和预算 |
+| 已经跑过的能否继续用 | [配置与路径](./configuration.md) · [恢复与迁移](./reproduction.md) | 确认实际生效的路径、执行版本、计划签名与续跑位置 |
+| 环境如何决定抓取成功 | [控制原理](./control.md) · [策略接口](./policy.md) | 看懂目标关系、两种训练目标、传感器与动作尺度 |
+| 从一条指令到一次真实运行 | [SmolVLA 基线](./baseline.md) · [逐帧核对](./evidence.md) | 查相机、模型、限幅、夹爪命令、视频和终止标记 |
+| 训练用哪些示范，如何选模型 | [数据划分](./dataset.md) · [ACT 训练](./act.md) | 核对数据，重建采样，恢复训练，加载入选权重 |
+| 两项改进各自有什么作用 | [干预实现](./improvement.md) · [五组协议](./protocol.md) | 区分措辞、光照和动作前缀，核对同初态对照 |
+| 已有记录能支持哪些结论 | [实测结果](./results.md) · [SwanLab 指标](../deployment/tracking.md) | 读懂分母，区分训练损失、累计进度与最终评测 |
+| 我准备改代码 | [架构和 API](./architecture.md) · [配置生效顺序](./configuration.md#overrides) | 从用户命令定位函数，找到对应配置与测试 |
+| 方法和数据从哪里来 | [论文对照](./reading.md) · [研究依据与版本](./references.md) | 区分上游方法与项目实现，查模型、仿真和数据修订 |
 
 ## 选择起点
 
