@@ -12,8 +12,6 @@ from configs import (
     schedule_config,
     training_config,
 )
-from src.vla_manipulation.api.policies.model import describe_model
-from src.vla_manipulation.api.training.bundle import verify_bundle
 from src.vla_manipulation.application.use_cases.policy.control import adapt
 from src.vla_manipulation.application.use_cases.policy.service import stream
 from src.vla_manipulation.domain.policy.observation import CAMERAS, RGB_SHAPE
@@ -21,6 +19,8 @@ from src.vla_manipulation.infrastructure.policies.retrieval import (
     retriever,
     training_texts,
 )
+from src.vla_manipulation.infrastructure.policies.snapshot import describe_model
+from src.vla_manipulation.infrastructure.storage.bundle import verify_bundle
 
 
 def load_agent(folder: Path, group: str):

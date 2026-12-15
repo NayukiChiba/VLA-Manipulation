@@ -12,9 +12,9 @@ from configs import (
     study_config,
     training_config,
 )
-from src.vla_manipulation.api.policies.language import make_retriever
 from src.vla_manipulation.application.use_cases.evaluation.study import execute
 from src.vla_manipulation.domain.evaluation.study import benchmark
+from src.vla_manipulation.infrastructure.policies.language import make_retriever
 from src.vla_manipulation.infrastructure.runtime.runner import clean_revision
 from src.vla_manipulation.infrastructure.simulation.rollout import create_rollout
 from src.vla_manipulation.infrastructure.storage.studies import StudyArchive

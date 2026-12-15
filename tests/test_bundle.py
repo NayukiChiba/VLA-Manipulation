@@ -4,7 +4,7 @@ from hashlib import sha256
 
 import pytest
 
-from src.vla_manipulation.api.training import bundle
+from src.vla_manipulation.infrastructure.storage import bundle
 from src.vla_manipulation.infrastructure.storage.study_store import canonical
 
 

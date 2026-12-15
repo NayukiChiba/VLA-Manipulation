@@ -5,11 +5,11 @@ from configs import (
     model_config,
     training_config,
 )
-from src.vla_manipulation.api.evaluation.episode import run
-from src.vla_manipulation.api.policies.language import check_language
-from src.vla_manipulation.api.policies.model import describe_model
-from src.vla_manipulation.api.training.data import prepare_data
+from src.vla_manipulation.infrastructure.datasets.cache import prepare_data
+from src.vla_manipulation.infrastructure.policies.language import check_language
+from src.vla_manipulation.infrastructure.policies.snapshot import describe_model
 from src.vla_manipulation.infrastructure.runtime.preflight import cache_backbone, probe
+from src.vla_manipulation.infrastructure.simulation.baseline import run
 
 
 def prepare_training() -> dict:

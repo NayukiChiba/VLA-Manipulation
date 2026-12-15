@@ -3,8 +3,8 @@
 from hashlib import sha256
 
 from configs import paths, training_config
-from src.vla_manipulation.api.training.data import prepare_data
 from src.vla_manipulation.application.use_cases.training.session import train_session
+from src.vla_manipulation.infrastructure.datasets.cache import prepare_data
 from src.vla_manipulation.infrastructure.runtime.runner import clean_revision
 from src.vla_manipulation.infrastructure.storage.study_store import (
     archive_root,

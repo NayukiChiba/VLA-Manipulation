@@ -6,9 +6,9 @@ from pathlib import Path
 from uuid import uuid4
 
 from configs import evaluation_config, paths
-from src.vla_manipulation.api.policies.service import load_agent
 from src.vla_manipulation.application.use_cases.evaluation.episode import run_episode
 from src.vla_manipulation.domain.evaluation.metrics import seed_metrics
+from src.vla_manipulation.infrastructure.policies.inference import load_agent
 
 
 def smoke(folder: Path, group: str) -> dict:
