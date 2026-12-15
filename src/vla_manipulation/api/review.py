@@ -11,13 +11,14 @@ from configs import (
     study_config,
     training_config,
 )
-
-from ..application.training import choose_checkpoint
-from ..domain.report import evaluation
-from ..domain.review import recalculate
-from ..domain.series import training_points
-from ..domain.study import benchmark
-from ..infrastructure.release import (
+from src.vla_manipulation.api.bundle import verify_bundle
+from src.vla_manipulation.api.controlled import design
+from src.vla_manipulation.application.training import choose_checkpoint
+from src.vla_manipulation.domain.report import evaluation
+from src.vla_manipulation.domain.review import recalculate
+from src.vla_manipulation.domain.series import training_points
+from src.vla_manipulation.domain.study import benchmark
+from src.vla_manipulation.infrastructure.release import (
     CHARTS,
     MOVIES,
     PAIRS,
@@ -26,9 +27,7 @@ from ..infrastructure.release import (
     package,
     verify_files,
 )
-from ..infrastructure.study_store import canonical
-from .bundle import verify_bundle
-from .controlled import design
+from src.vla_manipulation.infrastructure.study_store import canonical
 
 
 def _root():

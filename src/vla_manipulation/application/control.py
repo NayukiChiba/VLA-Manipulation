@@ -3,7 +3,7 @@
 from collections import deque
 from collections.abc import Callable
 
-from ..domain.schedule import schedule
+from src.vla_manipulation.domain.schedule import schedule
 
 
 def adapt(infer: Callable, cfg: dict, records: list | deque) -> Callable:

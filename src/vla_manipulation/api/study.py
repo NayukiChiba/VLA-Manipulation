@@ -17,13 +17,18 @@ from configs import (
     study_config,
     training_config,
 )
-
-from ..application.control import adapt
-from ..application.episode import run_episode
-from ..application.study import execute
-from ..domain.controlled import instruction
-from ..domain.study import benchmark
-from ..infrastructure.study_store import canonical, drive_root, pack, publish, unpack
+from src.vla_manipulation.application.control import adapt
+from src.vla_manipulation.application.episode import run_episode
+from src.vla_manipulation.application.study import execute
+from src.vla_manipulation.domain.controlled import instruction
+from src.vla_manipulation.domain.study import benchmark
+from src.vla_manipulation.infrastructure.study_store import (
+    canonical,
+    drive_root,
+    pack,
+    publish,
+    unpack,
+)
 
 
 def study(
@@ -95,15 +100,24 @@ def run_matrix(cases: list, protocol: dict, prefix: str, limit: int | None) -> d
         nonlocal actor, runtime, details, act, retrieve
         import torch
 
-        from ..infrastructure.evidence import encode, frame, save_initial, write_json
-        from ..infrastructure.libero import environment, prepare, reseed
-        from ..infrastructure.smolvla import load_policy
+        from src.vla_manipulation.infrastructure.evidence import (
+            encode,
+            frame,
+            save_initial,
+            write_json,
+        )
+        from src.vla_manipulation.infrastructure.libero import (
+            environment,
+            prepare,
+            reseed,
+        )
+        from src.vla_manipulation.infrastructure.smolvla import load_policy
 
         if runtime is None:
             runtime = prepare("cuda", case.seed, paths.output_dir / "libero")
         is_act = case.group == "act"
         if is_act and act is None:
-            from ..infrastructure.act import load_act
+            from src.vla_manipulation.infrastructure.act import load_act
 
             ref = protocol["act"]
             weights = drive_root() / "outputs/training" / ref["run"] / ref["file"]
@@ -113,7 +127,7 @@ def run_matrix(cases: list, protocol: dict, prefix: str, limit: int | None) -> d
         if not is_act and actor is None:
             actor, details = load_policy(model_config, "cuda")
         if case.group in {"language", "combined"} and retrieve is None:
-            from .language import make_retriever
+            from src.vla_manipulation.api.language import make_retriever
 
             retrieve = make_retriever()
         settings = dict(evaluation_config)

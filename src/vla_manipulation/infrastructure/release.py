@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from .study_store import canonical, publish
+from src.vla_manipulation.infrastructure.study_store import canonical, publish
 
 NAME = "vla-reproduction-v1.zip"
 URL = f"https://github.com/NayukiChiba/VLA-Manipulation/releases/download/reproduction-v1/{NAME}"

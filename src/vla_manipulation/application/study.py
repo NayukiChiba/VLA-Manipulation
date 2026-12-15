@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 
-from ..domain.study import Case
+from src.vla_manipulation.domain.study import Case
 
 
 def execute(

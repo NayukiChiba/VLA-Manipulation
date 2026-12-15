@@ -1,6 +1,6 @@
 """受控比较只改变指令、光照和登记的策略因素。"""
 
-from .study import Case, benchmark
+from src.vla_manipulation.domain.study import Case, benchmark
 
 GROUPS = ("act", "smolvla", "language", "adaptive", "combined")
 CONDITIONS = ("standard", "paraphrase", "lighting")

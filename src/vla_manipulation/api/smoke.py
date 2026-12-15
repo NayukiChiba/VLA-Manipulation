@@ -6,10 +6,9 @@ from pathlib import Path
 from uuid import uuid4
 
 from configs import evaluation_config, paths
-
-from ..application.episode import run_episode
-from ..domain.metrics import seed_metrics
-from .service import load_agent
+from src.vla_manipulation.api.service import load_agent
+from src.vla_manipulation.application.episode import run_episode
+from src.vla_manipulation.domain.metrics import seed_metrics
 
 
 def smoke(folder: Path, group: str) -> dict:
@@ -19,8 +18,13 @@ def smoke(folder: Path, group: str) -> dict:
         folder: export-model 生成的目录。
         group: act、smolvla 或 combined，每次只运行一组。
     """
-    from ..infrastructure.evidence import encode, frame, save_initial, write_json
-    from ..infrastructure.libero import environment, prepare
+    from src.vla_manipulation.infrastructure.evidence import (
+        encode,
+        frame,
+        save_initial,
+        write_json,
+    )
+    from src.vla_manipulation.infrastructure.libero import environment, prepare
 
     settings = dict(evaluation_config, initial_state=47)
     runtime = prepare("cuda", settings["seed"], paths.output_dir / "libero")

@@ -10,10 +10,10 @@ from time import perf_counter
 import torch
 from safetensors.torch import save
 
-from ..application.training import choose_checkpoint, train_segment
-from ..domain.training import indices, sample_batch
-from .act import Demonstrations, Transform, make_act
-from .study_store import canonical, publish
+from src.vla_manipulation.application.training import choose_checkpoint, train_segment
+from src.vla_manipulation.domain.training import indices, sample_batch
+from src.vla_manipulation.infrastructure.act import Demonstrations, Transform, make_act
+from src.vla_manipulation.infrastructure.study_store import canonical, publish
 
 
 def _digest(data: bytes) -> str:

@@ -15,10 +15,9 @@ from configs import (
     study_config,
     training_config,
 )
-
-from ..application.training import choose_checkpoint
-from ..domain.controlled import controlled
-from ..infrastructure.study_store import drive_root
+from src.vla_manipulation.application.training import choose_checkpoint
+from src.vla_manipulation.domain.controlled import controlled
+from src.vla_manipulation.infrastructure.study_store import drive_root
 
 
 def design(development: bool = False):
@@ -97,7 +96,7 @@ def ablate(
         plan: 只打印不依赖训练结果的预登记清单。
         curve: 执行四个 ACT 验证权重的开发控制测试。
     """
-    from .study import run_matrix
+    from src.vla_manipulation.api.study import run_matrix
 
     if curve and (not development or limit is not None):
         raise ValueError("检查点曲线仅支持完整开发评测")

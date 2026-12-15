@@ -9,8 +9,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from ..domain.controlled import CONDITIONS, GROUPS
-from ..domain.report import LABELS
+from src.vla_manipulation.domain.controlled import CONDITIONS, GROUPS
+from src.vla_manipulation.domain.report import LABELS
 
 INK = "#132F43"
 GRAY = "#476075"

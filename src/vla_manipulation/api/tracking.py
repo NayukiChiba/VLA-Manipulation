@@ -11,11 +11,14 @@ from configs import (
     swanlab_config,
     training_config,
 )
-
-from ..domain.series import evaluation_points, numeric, training_points
-from ..infrastructure.study_store import canonical, publish
-from ..infrastructure.tracking import sync_series
-from .audit import audit
+from src.vla_manipulation.api.audit import audit
+from src.vla_manipulation.domain.series import (
+    evaluation_points,
+    numeric,
+    training_points,
+)
+from src.vla_manipulation.infrastructure.study_store import canonical, publish
+from src.vla_manipulation.infrastructure.tracking import sync_series
 
 
 def series(kind: str, source: Path) -> tuple[str, list]:

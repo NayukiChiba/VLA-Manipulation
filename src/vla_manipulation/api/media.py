@@ -6,12 +6,15 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from configs import paths, study_config
-
-from ..domain.media import select_examples, shortlist, wording_comparison
-from ..domain.pairs import pair_rows
-from ..domain.study import benchmark
-from ..infrastructure.study_store import canonical, publish, unpack
-from .audit import read_study
+from src.vla_manipulation.api.audit import read_study
+from src.vla_manipulation.domain.media import (
+    select_examples,
+    shortlist,
+    wording_comparison,
+)
+from src.vla_manipulation.domain.pairs import pair_rows
+from src.vla_manipulation.domain.study import benchmark
+from src.vla_manipulation.infrastructure.study_store import canonical, publish, unpack
 
 
 def _development(source: Path):
@@ -61,7 +64,7 @@ def media(source: Path, development: bool = False) -> dict:
             a, b = selected["improvement"]
             videos.update(baseline_failure=by_key[a], improved_success=by_key[b])
 
-    from ..infrastructure.rollout_media import movie, stills
+    from src.vla_manipulation.infrastructure.rollout_media import movie, stills
 
     index = {
         "study": source.name,

@@ -5,8 +5,8 @@ from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
 
-from ..domain.dataset import check_partition
-from ..domain.language import select_instruction
+from src.vla_manipulation.domain.dataset import check_partition
+from src.vla_manipulation.domain.language import select_instruction
 
 
 def training_texts(file: Path, digest: str) -> list[str]:

@@ -3,8 +3,8 @@
 from collections import defaultdict
 from statistics import mean, variance
 
-from .controlled import CONDITIONS, GROUPS
-from .metrics import summarize
+from src.vla_manipulation.domain.controlled import CONDITIONS, GROUPS
+from src.vla_manipulation.domain.metrics import summarize
 
 
 def pair_rows(rows: list[dict]) -> dict:

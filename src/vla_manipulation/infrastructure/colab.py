@@ -3,8 +3,8 @@
 import json
 from pathlib import Path
 
-from .compare import compare
-from .study_store import publish
+from src.vla_manipulation.infrastructure.compare import compare
+from src.vla_manipulation.infrastructure.study_store import publish
 
 
 def mirror(first: str, second: str, source: Path, target: Path) -> dict:
