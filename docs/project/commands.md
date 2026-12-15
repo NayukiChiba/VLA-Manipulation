@@ -1,6 +1,17 @@
 # 命令速查
 
-所有命令从仓库根目录执行。第一次安装用 `uv run --no-project --python 3.12 main.py download`。下文默认已激活安装器打印的环境。阅读顺序可以是[第一次运行](./quickstart.md)、本页查参数、[复跑与恢复](./reproduction.md)查进度。
+所有命令从仓库根目录执行。第一次安装用 `uv run --no-project --python 3.12 main.py download`。下文默认已激活安装器打印的环境。第一次使用先读[最小验证](./quickstart.md)。本页列全 19 个可执行入口。要了解命令之间的依赖、怎样限制开销和如何确认已经完成多少项，见[批量实验命令](./batch-commands.md)。
+
+## 按手头的任务跳转 {#map}
+
+| 手头有什么 | 从哪一组开始 | 确认点 |
+| --- | --- | --- |
+| 刚克隆的仓库 | [安装环境](#download) | 看 `venv` 和 `archive`，确认所用平台 |
+| 一张能渲染的 GPU | [SmolVLA 单回合](#baseline) | 看首帧、成功标志、独立回合编号 |
+| 两段独立运行的记录 | [定位首个动作分歧](./baseline.md#verify) | 用 `verify` 读取已有轨迹 |
+| 四任务示范或未完成训练 | [ACT 数据、训练与恢复](#act) | 区分数据完整性、更新步和权重摘要 |
+| 一次已完成的 ACT 训练 | [五组对照](#ablate) | 区分候选回放、联调和正式样本 |
+| 若干已有批次 | [按阶段补齐](#reproduce) · [核对进度](./batch-commands.md#audit) | 检查批次签名和剩余回合 |
 
 ## 先分清输入的编号 {#ids}
 

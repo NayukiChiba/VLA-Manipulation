@@ -4,7 +4,7 @@
 
 ## 从头执行 {#start}
 
-从训练机仓库根目录执行。先激活 `download` 打印的解释器，确认 Git 没有其他修改。默认允许 `configs/platform.yaml` 是唯一的未暂存改动。把当次实际配置、命令、终端日志与版本号一起保留。
+从训练机仓库根目录执行。先激活 `download` 打印的解释器，确认 Git 没有其他修改。默认允许 `configs/platform.yaml` 是唯一的未暂存改动。把当次实际配置、命令、终端日志与版本号一起保留。要分步执行，请按[批量实验命令](./batch-commands.md#manual)操作。本页重点说明同一批次如何保存、恢复和迁移。
 
 ```bash
 git rev-parse HEAD
