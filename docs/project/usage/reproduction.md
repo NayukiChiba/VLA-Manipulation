@@ -4,7 +4,7 @@
 
 ## 从头执行 {#start}
 
-以下是手动分段操作。若已使用一键复现，无需重复执行。先激活 `download` 打印的解释器，确认 Git 工作区干净。`configs/platform.yaml` 和 `configs/parallel.yaml` 可单独或同时保留未暂存的修改。把当次实际配置、命令、终端日志与版本号一起保留。要分步执行，请按[批量实验命令](./batch-commands.md#manual)操作。本页重点说明同一批次如何保存、恢复和迁移。
+以下是手动分段操作。若已使用一键复现，无需重复执行。先激活 `download` 打印的解释器，确认 Git 工作区干净。`configs/platform.yaml`、`configs/parallel.yaml` 和 `configs/act_loader.yaml` 可单独或同时保留未暂存的修改。把当次实际配置、命令、终端日志与版本号一起保留。要分步执行，请按[批量实验命令](./batch-commands.md#manual)操作。本页重点说明同一批次如何保存、恢复和迁移。
 
 ```bash
 git rev-parse HEAD
@@ -41,6 +41,8 @@ python main.py reproduce --plan
 python -c "from configs import paths; print(paths.runs_dir, paths.archive_dir, paths.audits_dir, sep='\n')"
 ```
 
+以 AutoDL 数据盘的默认布局为例，若检出放在 `/root/autodl-tmp/VLA-Manipulation`，单回合视频和批量评测的散文件写在检出内的 `outputs/runs/`，可续跑的批量 ZIP 和 ACT 状态则在同级项目归档 `/root/autodl-tmp/VLA-Manipulation-archive/outputs/`。更换检出后应检查上面的实际输出。另存到本机的副本由备份流程产生，AutoDL 训练命令不会自动把文件同步到另一台电脑。
+
 ```text
 runs_dir/
 ├── smolvla_…/                        单回合结果和回放
@@ -52,12 +54,14 @@ runs_dir/
 └── tracking/                         指标复算和部分外置归档的 SDK 日志
 
 archive_dir/
+├── benchmarks/act_<编号>/            ACT 数据加载测速和各组 GPU 采样
 ├── studies/<批次>/
 │   ├── plan.json                     归档计划原始字节
 │   ├── <回合键>.zip                  一个完整回合
 │   └── errors/<回合键>_<会话>.json    发生异常时才有
 └── training/act_<摘要>/
     ├── plan.json                     提交、训练参数和数据清单信息
+    ├── loader.json                   ACT 数据加载进程数
     ├── step_01000.json               第一个已发布的状态索引
     ├── state_01000_<摘要>.pt          模型、优化器和随机数等训练状态
     ├── act_02000_<摘要>.safetensors   第一个验证候选
@@ -66,6 +70,22 @@ archive_dir/
 ```
 
 上图省略后续检查点。单回合的 `config.json` 在 `snapshots_dir/<run_id>/`，示范在 `dataset_dir`，分析图在 `figures_dir`。在本机只看到 `plan.json` 时，先查 `archive_dir` 下的同名目录。只拿到平台上的训练曲线无法还原检查点。
+
+### 哪些目录会继续产生 {#generated}
+
+下表以默认的 `outputs/runs/` 为起点。大多数运行文件由 Git 忽略。区分它们时先看生成方式和用途，不能只看名字或时间。
+
+| 目录 | 来源和用途 | 后续行为 |
+| --- | --- | --- |
+| `smolvla_libero_spatial_s42_…Z/` | `baseline setup` 或 `baseline eval` 的一次独立运行。`s42` 为种子，末尾是 UTC 时间戳。看 `result.json` 的 `command` 区分首帧检查和完整回放，失败时查 `error.json` | 每次执行新建目录。`download` 在 GPU 上完成完整资源自检时也会运行一次 `eval`，所以 `reproduce --setup` 也可能新增。批量评测的每个回合写入 `studies/` |
+| `…T153544449552Z/` 和 `…T153657015265Z/` 这两份单回合 | Git 保留两次 T4 的 `result.json`、`steps.jsonl` 和 `episode.mp4`，供[轨迹对比](../control/baseline.md#verify)与离线测试使用 | 克隆即有。`baseline verify` 只读，不会再生成同名目录 |
+| `reference/` | Git 保留模型、示范、语言和调度样本，以及一份基准清单和一个完整回合包 | 手工筛选的[复核样本](#inspect)。正常运行不向这里追加数据 |
+| `studies/`、`audits/` | 单批回合工作区、完整流程的核验结果 | 执行相应评测或核验时生成。续跑优先核对 `archive_dir/studies/` 中的清单与 ZIP |
+| `diagnostics/`、`tracking/` | 开发诊断、复算记录、部分外置归档的 SwanLab SDK 日志 | 对应检查或记录流程按需写入。即使出现过 `tracking/preflight-…/`，也不要求每次运行都生成这类历史探测目录 |
+| `setup-probes/`、`baseline-evidence/` | 早期环境检查日志和单回合证据副本 | 当前主程序不会按这两个固定名称创建目录 |
+| `autodl-日期/` | 本机另行整理的服务器归档副本、日志和同步记录 | 只有另行备份或同步才会新增。先对照服务器原始归档确认是否完整，尤其检查大权重和恢复状态文件 |
+
+查看随仓库保留的文件，可在根目录运行 `git ls-files outputs/runs`。新开发机只需 Git 中的样本便可运行[离线测试](./quickstart.md#offline)。要接续正式任务，按[迁移清单](#move)核对原始归档，保留尚未备份的唯一记录。
 
 ## 只读核对一份归档 {#inspect}
 
@@ -116,6 +136,7 @@ print("benchmark_" + digest[:16])
 
 - 修改提交，即使只改了文档，也会改变新运行的基准编号。接续旧版时不要在运行目录直接拉取新代码。
 - [并行评测](../control/configuration.md#parallel)的开关和启用中的工作进程数影响评测签名。接续时保持原设置，ACT 训练编号不受影响。
+- [ACT 数据预取](../control/act.md#benchmark)使用独立的 `act_loader.yaml`。进程数在训练目录的 `loader.json` 中记录，恢复时保持一致。`act benchmark` 只产生测速记录，不能把它当作训练断点。
 - `--limit` 控制扫描中允许新增的回合数，`--until` 控制本段训练停止的步号，均不进入计划签名。
 - 训练另用 `commit`、`training` 和 `dataset` 组成计划。五组受控清单还要绑定已选 ACT、统计量、实际指令和调度设置。不能只凭任务、种子相同就合并实验。
 
