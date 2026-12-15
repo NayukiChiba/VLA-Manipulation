@@ -1,4 +1,4 @@
-"""将未舍入的逐种子数据与实际训练轨迹排版为课程插图。"""
+"""将未舍入的逐种子数据与实际训练轨迹绘制为实验图表。"""
 
 from pathlib import Path
 from statistics import mean

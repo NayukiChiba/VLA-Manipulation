@@ -139,7 +139,7 @@ def stills(root: Path, rows: list[dict], path: Path) -> dict:
 
 
 def movie(root: Path, row: dict, path: Path) -> dict:
-    """全帧重编码双视角 H.264，回读并检查课程时长要求。
+    """全帧重编码双视角 H.264，解码并检查视频时长。
 
     Args:
         root: 来源目录。
