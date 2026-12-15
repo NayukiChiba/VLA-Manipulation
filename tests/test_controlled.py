@@ -73,7 +73,7 @@ def test_curve_cannot_use_formal_cases():
 
     with pytest.raises(ValueError):
         ablate(curve=True)
-    with pytest.raises(ValueError, match="act-run"):
+    with pytest.raises(ValueError, match="ACT 训练编号"):
         ablate()
     plan = ablate(development=True, plan=True, curve=True)
     assert len(plan["cases"]) == 4

@@ -126,3 +126,63 @@ assert "SWANLAB_API_KEY" not in os.environ
 print("study=sample commit=" + "c"*40)
 """)
     assert execute_cli(tmp_path, "study", revision=version) == ["sample"]
+
+
+@pytest.mark.parametrize("pinned", [True, False])
+def test_benchmark_launch_and_restart(pinned, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from src.vla_manipulation.infrastructure.runtime import pipeline
+
+    version = reproduction_config["benchmark"] if pinned else "c" * 40
+    if pinned:
+        monkeypatch.setenv("VLA_STORAGE_BACKEND", "fixture")
+    else:
+        monkeypatch.delenv("VLA_STORAGE_BACKEND", raising=False)
+    monkeypatch.delenv("VLA_RUN_LOCK", raising=False)
+    root = tmp_path / "archive"
+    monkeypatch.setattr(
+        pipeline,
+        "paths",
+        SimpleNamespace(
+            config_dir=tmp_path / "configs", output_dir=tmp_path / "outputs"
+        ),
+    )
+    monkeypatch.setattr(pipeline, "archive_root", lambda: root)
+    monkeypatch.setattr(pipeline, "clean_revision", lambda path: version)
+    monkeypatch.setattr(pipeline, "checkout", lambda *args: tmp_path / "pinned")
+    protocol = canonical({"cases": [1], "commit": version})
+    signature = sha256(protocol).hexdigest()
+    monkeypatch.setattr(
+        pipeline,
+        "reproduction_config",
+        dict(reproduction_config, benchmark_signature=signature),
+    )
+    name = "benchmark_" + signature[:16]
+    steps = []
+
+    def execute(folder, *args, revision):
+        assert revision == version
+        steps.append(args)
+        path = root / "studies" / name
+        path.mkdir(parents=True)
+        (path / "plan.json").write_bytes(protocol)
+        (path / "one.zip").touch()
+        return [name]
+
+    monkeypatch.setattr(pipeline, "execute_cli", execute)
+
+    def run():
+        return pipeline.run_pipeline(
+            "benchmark",
+            False,
+            study=lambda plan: {"cases": [1]},
+            design=None,
+            audit=lambda path: {"commit": version, "verified": 1, "errors": 0},
+        )
+
+    assert run() == run() == {"benchmark": {"study": name, "verified": 1, "errors": 0}}
+    assert steps == [("study",) if pinned else ("baseline", "run")]
+    (root / "studies" / name / "plan.json").write_bytes(b"other")
+    with pytest.raises(ValueError, match="基准摘要"):
+        run()

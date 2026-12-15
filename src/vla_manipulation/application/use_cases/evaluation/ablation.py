@@ -41,7 +41,7 @@ def evaluate_groups(
     if plan:
         return protocol
     if not run:
-        raise ValueError("运行前必须指定 --act-run")
+        raise ValueError("运行前必须指定 ACT 训练编号")
     if curve:
         results = []
         period = settings.training["validate_every"]
