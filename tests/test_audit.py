@@ -5,7 +5,7 @@ from hashlib import sha256
 import pytest
 
 from src.vla_manipulation.api import audit, study
-from src.vla_manipulation.infrastructure.study_store import canonical
+from src.vla_manipulation.infrastructure.storage.study_store import canonical
 
 
 def test_missing_packages(tmp_path):

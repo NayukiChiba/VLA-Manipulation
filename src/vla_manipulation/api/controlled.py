@@ -17,7 +17,7 @@ from configs import (
 )
 from src.vla_manipulation.application.training import choose_checkpoint
 from src.vla_manipulation.domain.controlled import controlled
-from src.vla_manipulation.infrastructure.study_store import drive_root
+from src.vla_manipulation.infrastructure.storage.study_store import drive_root
 
 
 def design(development: bool = False):

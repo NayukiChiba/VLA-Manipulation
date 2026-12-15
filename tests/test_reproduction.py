@@ -7,7 +7,7 @@ import pytest
 from configs import reproduction_config
 from src.vla_manipulation.api import study
 from src.vla_manipulation.application.reproduction import sequence
-from src.vla_manipulation.infrastructure.study_store import canonical
+from src.vla_manipulation.infrastructure.storage.study_store import canonical
 
 
 def test_stop_and_reject():
@@ -36,7 +36,7 @@ def test_signature():
 
 
 def test_exclusive(tmp_path):
-    from src.vla_manipulation.infrastructure.runner import exclusive
+    from src.vla_manipulation.infrastructure.runtime.runner import exclusive
 
     path = tmp_path / "lock"
     with exclusive(path):
@@ -47,7 +47,7 @@ def test_exclusive(tmp_path):
 
 
 def test_reject_path(tmp_path):
-    from src.vla_manipulation.infrastructure.runner import checkout
+    from src.vla_manipulation.infrastructure.runtime.runner import checkout
 
     with pytest.raises(ValueError):
         checkout(tmp_path, "main", tmp_path / "outputs")
@@ -56,7 +56,7 @@ def test_reject_path(tmp_path):
 
 
 def test_command_observes_version(tmp_path):
-    from src.vla_manipulation.infrastructure.runner import execute_cli
+    from src.vla_manipulation.infrastructure.runtime.runner import execute_cli
 
     folder = tmp_path / ("a" * 40)
     folder.mkdir()
@@ -82,7 +82,7 @@ def test_print_plan(monkeypatch, capsys):
 
 
 def test_pass_only_autodl_storage(tmp_path, monkeypatch):
-    from src.vla_manipulation.infrastructure import runner
+    from src.vla_manipulation.infrastructure.runtime import runner
 
     monkeypatch.setattr(runner, "storage_config", {"backend": "autodl"})
     monkeypatch.setenv("VLA_EXPERIMENT", "autodl")

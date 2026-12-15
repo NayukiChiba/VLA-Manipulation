@@ -5,7 +5,7 @@ from functools import partial
 import torch
 from huggingface_hub import snapshot_download
 
-from src.vla_manipulation.infrastructure.libero import CAMERAS
+from src.vla_manipulation.infrastructure.simulation.libero import CAMERAS
 
 
 def load_predictor(settings: dict, device: str, task: str):

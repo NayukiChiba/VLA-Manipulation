@@ -9,7 +9,7 @@ import imageio_ffmpeg as ffmpeg
 import numpy as np
 from PIL import Image
 
-from src.vla_manipulation.infrastructure.libero import CAMERAS
+from src.vla_manipulation.infrastructure.simulation.libero import CAMERAS
 
 
 def write_json(path: Path, data: dict):

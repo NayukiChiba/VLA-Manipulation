@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from src.vla_manipulation.infrastructure.study_store import (
+from src.vla_manipulation.infrastructure.storage.study_store import (
     FILES,
     canonical,
     drive_root,
@@ -61,7 +61,7 @@ def test_roundtrip_and_damage(tmp_path):
 
 
 def test_autodl_bind_and_reject_change(tmp_path, monkeypatch):
-    from src.vla_manipulation.infrastructure import study_store as store
+    from src.vla_manipulation.infrastructure.storage import study_store as store
 
     monkeypatch.setattr(store, "_device_digest", lambda: b"first")
     with pytest.raises(RuntimeError, match="初始化"):
@@ -75,7 +75,7 @@ def test_autodl_bind_and_reject_change(tmp_path, monkeypatch):
 
 
 def test_autodl_preserves_unmarked_directory(tmp_path, monkeypatch):
-    from src.vla_manipulation.infrastructure import study_store as store
+    from src.vla_manipulation.infrastructure.storage import study_store as store
 
     monkeypatch.setattr(store, "_device_digest", lambda: b"gpu")
     root = tmp_path / "VLA-Manipulation-archive"
@@ -92,7 +92,7 @@ def test_autodl_preserves_unmarked_directory(tmp_path, monkeypatch):
 def test_autodl_rejects_multiple_devices(monkeypatch):
     from types import SimpleNamespace
 
-    from src.vla_manipulation.infrastructure import study_store as store
+    from src.vla_manipulation.infrastructure.storage import study_store as store
 
     monkeypatch.setattr(
         store.subprocess,

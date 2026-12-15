@@ -9,7 +9,7 @@ def check_canvas():
     from PIL import Image
 
     from src.vla_manipulation.domain.controlled import CONDITIONS, GROUPS
-    from src.vla_manipulation.infrastructure import charts
+    from src.vla_manipulation.infrastructure.reporting import charts
 
     def table():
         return {

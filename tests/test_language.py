@@ -45,7 +45,7 @@ def test_only_locked_manifest(tmp_path):
     import json
     from hashlib import sha256
 
-    from src.vla_manipulation.infrastructure.retrieval import training_texts
+    from src.vla_manipulation.infrastructure.policies.retrieval import training_texts
 
     path = tmp_path / "manifest.json"
     data = {

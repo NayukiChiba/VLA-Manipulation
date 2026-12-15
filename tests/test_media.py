@@ -130,7 +130,7 @@ def test_wording_diagnostics_isolated(tmp_path, monkeypatch, failed):
 
     monkeypatch.setitem(
         sys.modules,
-        "src.vla_manipulation.infrastructure.rollout_media",
+        "src.vla_manipulation.infrastructure.reporting.rollout_media",
         SimpleNamespace(
             stills=render, movie=lambda root, row, path: render(root, [row], path)
         ),
