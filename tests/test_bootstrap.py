@@ -194,3 +194,19 @@ def test_download_without_yaml(monkeypatch, module):
     entry = ["-m", module] if module else ["main.py"]
     actual = calls[0][1]
     assert actual[actual.index("python") + 1 :] == [*entry, "download", "--dry-run"]
+
+
+def test_only_gpu_setup_initializes_platform(installs, monkeypatch):
+    monkeypatch.setattr(bootstrap, "check_host", lambda: None)
+    events = []
+
+    def configure(*, initialize):
+        events.append((initialize, len(installs)))
+
+    for mode in ["dry_run", "deps_only"]:
+        bootstrap.install_training(**{mode: True}, configure_platform=configure)
+        assert not events
+        installs.clear()
+    bootstrap.install_training(configure_platform=configure)
+    assert events == [(True, 3)]
+    assert len(installs) == 4

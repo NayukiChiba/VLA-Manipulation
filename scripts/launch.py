@@ -1,22 +1,25 @@
-"""两个平台共用的进程环境与根入口转发。"""
+"""按平台配置绑定运行环境，保留旧实验的冻结版本入口。"""
 
 import os
 import sys
-from pathlib import Path
 
 from src.vla_manipulation.launchers.bootstrap import project_paths
 
 
-def launch(archive: Path, lock: Path, backend: str) -> None:
-    """仅设置当前进程和子进程的环境，交由统一入口解析命令。"""
+def configure_platform(*, initialize: bool = False) -> None:
+    """只在准备训练资源或运行实验前校验设备与归档，计划和帮助无需设备。"""
     paths = project_paths()
+    if paths.platform == "local":
+        return
+    if paths.platform == "autodl":
+        from scripts.autodl import configure
+
+        configure(paths, initialize=initialize)
+    elif paths.platform == "colab":
+        from scripts.colab import configure
+
+        configure(paths)
     os.environ.update(
-        VLA_ARCHIVE_DIR=str(archive / "outputs"),
-        VLA_RUN_LOCK=str(lock),
-        VLA_STORAGE_BACKEND=backend,
-        VLA_SWANLAB_PLATFORM={"autodl": "AutoDL", "colab": "Colab"}.get(
-            backend, backend
-        ),
         MUJOCO_GL="egl",
         MPLBACKEND="Agg",
         TOKENIZERS_PARALLELISM="false",
@@ -24,6 +27,17 @@ def launch(archive: Path, lock: Path, backend: str) -> None:
         OMP_NUM_THREADS="1",
         OPENBLAS_NUM_THREADS="1",
     )
+
+
+def launch(backend: str) -> None:
+    """仅旧版复跑显式绑定历史提交，正常启动沿用当前检出。"""
+    os.environ["VLA_PLATFORM"] = backend
+    os.environ["VLA_STORAGE_BACKEND"] = backend
+    if backend == "colab":
+        os.environ["VLA_EXPERIMENT"] = "preliminary"
+    else:
+        os.environ.pop("VLA_EXPERIMENT", None)
+    paths = project_paths()
     os.chdir(paths.root)
     os.execv(
         sys.executable,

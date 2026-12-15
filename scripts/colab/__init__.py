@@ -21,3 +21,18 @@ def drive_root() -> Path:
     ):
         raise RuntimeError("请先挂载 Drive 并核对 VLA-Manipulation 目录")
     return root
+
+
+def configure(paths) -> None:
+    """仅在临时磁盘运行代码，确认项目归档位于已挂载的专属目录。"""
+    if not paths.root.is_relative_to(paths.colab_disk) or paths.root.is_relative_to(
+        paths.colab_mount
+    ):
+        raise ValueError("请从 Colab 临时磁盘上的仓库运行")
+    root = drive_root()
+    if (
+        not paths.archive_dir.is_relative_to(root)
+        or paths.archive_dir == root
+        or paths.archive_dir.resolve() != paths.archive_dir
+    ):
+        raise ValueError("归档必须位于 Drive 项目目录内")
