@@ -60,3 +60,20 @@ def test_command_index(page):
         commands.add(tuple(command))
 
     assert commands == set(_leaves(cli))
+
+
+def test_project_index_covers_each_section():
+    """首页分类、项目目录与磁盘上的专题页面应一一对应。"""
+    root = paths.root / "docs/project"
+    index = (root / "index.md").read_text()
+    home = (root.parent / "index.md").read_text()
+    for folder in root.iterdir():
+        if not folder.is_dir():
+            continue
+        files = {path.name for path in folder.glob("*.md")}
+        if not files:
+            continue
+        assert f"link: /project/#{folder.name}" in home
+        section = index.split("{#" + folder.name + "}", 1)[1].split("\n## ", 1)[0]
+        links = re.findall(r"\]\(\./" + folder.name + r"/([\w-]+\.md)\)", section)
+        assert set(links) == files
