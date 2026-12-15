@@ -2,7 +2,8 @@
 
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
+from functools import cached_property
 from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
@@ -11,8 +12,24 @@ from src.vla_manipulation.application.ports.evaluation import Rollout
 from src.vla_manipulation.application.use_cases.evaluation.episode import run_episode
 from src.vla_manipulation.application.use_cases.policy.control import adapt
 from src.vla_manipulation.application.use_cases.policy.instruction import policy_input
+from src.vla_manipulation.domain.evaluation.study import Case
 from src.vla_manipulation.infrastructure.storage.studies import StudyArchive
 from src.vla_manipulation.infrastructure.storage.study_store import archive_root
+
+
+@dataclass
+class RolloutSession:
+    """传递可序列化的工厂，每个进程第一次接到回合时才建立策略会话。"""
+
+    build: Callable[[], Rollout]
+
+    @cached_property
+    def evaluate(self) -> Rollout:
+        """在本进程后续回合中复用策略和预热状态。"""
+        return self.build()
+
+    def __call__(self, case: Case) -> None:
+        self.evaluate(case)
 
 
 def create_rollout(
@@ -101,6 +118,9 @@ def create_rollout(
             runtime["renderer"] = renderer.decode()
             config = {
                 "commit": protocol["commit"],
+                **(
+                    {"parallel": protocol["parallel"]} if "parallel" in protocol else {}
+                ),
                 "runtime": runtime,
                 "model": protocol["act"] if is_act else dict(model_config),
                 "lighting_scale": scale,
