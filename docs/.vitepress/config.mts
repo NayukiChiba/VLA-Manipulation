@@ -41,7 +41,7 @@ export default defineConfig({
           collapsed: false,
           items: [
             { text: 'SmolVLA 单回合与基准', link: '/project/baseline' },
-            { text: 'ACT 示范下载与划分', link: '/project/dataset' },
+            { text: 'ACT 示范下载与数据划分', link: '/project/dataset' },
             { text: 'ACT 训练、恢复与选模', link: '/project/act' },
             { text: '指令处理与动作调度', link: '/project/improvement' }
           ]
@@ -101,6 +101,19 @@ export default defineConfig({
     search: {
       provider: 'local',
       options: {
+        miniSearch: {
+          options: {
+            // 连续汉字按相邻两字建索引，保留 SmolVLA 等完整英文词。
+            tokenize: (text: string) => {
+              const terms = text.match(/\p{Script=Han}+|[a-z0-9]+/giu) || []
+              return terms.flatMap(term => {
+                if (term.length < 3 || !/\p{Script=Han}/u.test(term)) return [term]
+                return Array.from({ length: term.length - 1 }, (_, i) => term.slice(i, i + 2))
+              })
+            }
+          },
+          searchOptions: { combineWith: 'AND' }
+        },
         translations: {
           button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
           modal: {
