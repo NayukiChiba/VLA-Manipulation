@@ -101,12 +101,15 @@ def execute_cli(folder: Path, *args: str, revision: str | None = None) -> list[s
 
 
 def clean_revision(repo: Path) -> str:
-    """核验工作区无修改后，返回当前提交的完整编号。"""
+    """允许仅切换执行平台，其他工作区改动仍须先提交。"""
 
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
 
-    if git("status", "--porcelain"):
+    # 仅允许未暂存的平台选择。路径和训练超参数各自由独立文件管理。
+    status = subprocess.check_output(["git", "status", "--porcelain", "-z"], cwd=repo)
+    platform_file = paths.platform_file.relative_to(paths.root).as_posix()
+    if status not in (b"", f" M {platform_file}\0".encode()):
         raise ValueError("运行前请先提交代码或使用干净检出")
     return git("rev-parse", "HEAD")
 

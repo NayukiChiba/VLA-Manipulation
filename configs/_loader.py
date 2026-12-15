@@ -18,6 +18,7 @@ class Paths(NamedTuple):
 
     root: Path
     platform: str
+    platform_file: Path
     config_dir: Path
     env_file: Path
     entry_file: Path
@@ -66,12 +67,15 @@ def load_paths(root: Path = ROOT) -> Paths:
     local = directory / "paths.local.yaml"
     overrides = _read(local) if local.exists() else {}
     profiles = defaults.pop("platforms")
-    selected = overrides.pop("platform", defaults.pop("platform"))
-    platform = os.environ.get("VLA_PLATFORM", selected)
+    platform_file = directory / "platform.yaml"
+    selection = _read(platform_file)
+    if selection.keys() != {"platform"}:
+        raise ValueError("platform.yaml 只接受 platform 字段")
+    platform = os.environ.get("VLA_PLATFORM", selection["platform"])
     if not isinstance(platform, str) or platform not in ("local", "autodl", "colab"):
         raise ValueError("platform 只支持 local、autodl、colab")
     defaults.update(profiles[platform])
-    keys = set(Paths._fields) - {"root", "platform"}
+    keys = set(Paths._fields) - {"root", "platform", "platform_file"}
     unknown = (defaults.keys() | overrides.keys()) - keys
     if unknown:
         raise ValueError(f"未知路径字段 {sorted(unknown)}")
@@ -104,7 +108,7 @@ def load_paths(root: Path = ROOT) -> Paths:
 
     for key in keys:
         resolve(key)
-    return Paths(platform=platform, **values)
+    return Paths(platform=platform, platform_file=platform_file, **values)
 
 
 def load_config(module: str, paths: Paths) -> MappingProxyType:

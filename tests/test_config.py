@@ -61,7 +61,8 @@ def test_paths_follow_workspace_and_local_override(tmp_path, monkeypatch):
     directory.mkdir(parents=True)
     for key in Paths._fields:
         monkeypatch.delenv("VLA_" + key.upper(), raising=False)
-    shutil.copy(project_paths.root / "configs/paths.yaml", directory)
+    for name in ("paths.yaml", "platform.yaml"):
+        shutil.copy(project_paths.root / "configs" / name, directory)
     local = directory / "paths.local.yaml"
     local.write_text("output_dir: output here\ndataset_dir: nearby/dataset\n")
     assert load_paths(root).archive_dir == root / "output here/runs"
@@ -102,11 +103,14 @@ def test_platform_defaults_and_priority(tmp_path, monkeypatch):
     monkeypatch.delenv("UV_PROJECT_ENVIRONMENT", raising=False)
     directory = tmp_path / "configs"
     directory.mkdir()
-    for name in ("paths.yaml", "swanlab.yaml"):
+    for name in ("paths.yaml", "platform.yaml", "swanlab.yaml"):
         shutil.copy(project_paths.root / "configs" / name, directory)
+    platform_file = directory / "platform.yaml"
+    platform_file.write_text("platform: local")
     assert load_paths(tmp_path).platform == "local"
     local = directory / "paths.local.yaml"
-    local.write_text("platform: autodl\nautodl_disk: machine disk\n")
+    platform_file.write_text("platform: autodl")
+    local.write_text("autodl_disk: machine disk")
     machine = load_paths(tmp_path)
     assert (
         machine.archive_dir
@@ -114,7 +118,10 @@ def test_platform_defaults_and_priority(tmp_path, monkeypatch):
     )
     assert machine.run_lock.parent == machine.autodl_archive
     assert load_config("swanlab", machine)["platform"] == "AutoDL"
-    monkeypatch.setenv("VLA_PLATFORM", "colab")
+    platform_file.write_text("platform: colab")
+    monkeypatch.setenv("VLA_PLATFORM", "local")
+    assert load_paths(tmp_path).platform == "local"
+    monkeypatch.delenv("VLA_PLATFORM")
     session = load_paths(tmp_path)
     assert session.archive_dir == session.colab_archive / "outputs"
     assert session.venv_dir == session.colab_venv

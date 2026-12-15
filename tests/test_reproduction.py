@@ -189,3 +189,40 @@ def test_benchmark_launch_and_restart(pinned, tmp_path, monkeypatch):
     (root / "studies" / name / "plan.json").write_bytes(b"other")
     with pytest.raises(ValueError, match="基准摘要"):
         run()
+
+
+def test_only_unstaged_platform_choice_is_allowed(tmp_path):
+    import subprocess
+
+    from src.vla_manipulation.infrastructure.runtime.runner import clean_revision
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True)
+
+    git("init", "-q")
+    folder = tmp_path / "configs"
+    folder.mkdir()
+    platform = folder / "platform.yaml"
+    platform.write_text("platform: local")
+    git("add", ".")
+    git(
+        "-c",
+        "user.name=test",
+        "-c",
+        "user.email=test@example.org",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "-qm",
+        "test",
+    )
+    head = clean_revision(tmp_path)
+    platform.write_text("platform: colab")
+    assert clean_revision(tmp_path) == head
+    (folder / "training.yaml").touch()
+    with pytest.raises(ValueError, match="干净检出"):
+        clean_revision(tmp_path)
+    (folder / "training.yaml").unlink()
+    git("add", ".")
+    with pytest.raises(ValueError, match="干净检出"):
+        clean_revision(tmp_path)
