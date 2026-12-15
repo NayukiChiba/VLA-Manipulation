@@ -69,7 +69,7 @@ print([(c["condition"], c["group"]) for c in cases[:15]])
 
 ## 完整基准的复跑入口
 
-准备好 [GPU 环境](../../deployment/local-gpu.md) 并跑通[基线](../control/baseline.md)后，在同一提交、同一设备和同一配置下执行。保持 Git 工作区干净，允许仅有 `configs/platform.yaml` 的未暂存修改。这组命令面向新实验。接续已有 `db4129c` 实验用 [AutoDL 冻结版本说明](../../deployment/local-gpu.md#reproduce)。Colab `0f304fc` 只保留为预实验。
+准备好 [GPU 环境](../../deployment/local-gpu.md) 并跑通[基线](../control/baseline.md)后，在同一提交、同一设备和同一配置下执行。保持 Git 工作区干净，允许 `configs/platform.yaml` 和 `configs/parallel.yaml` 有未暂存的修改。这组命令面向新实验。接续已有 `db4129c` 实验用 [AutoDL 冻结版本说明](../../deployment/local-gpu.md#reproduce)。Colab `0f304fc` 只保留为预实验。
 
 ```bash
 python main.py baseline dev
@@ -80,7 +80,7 @@ python main.py baseline run
 
 1. 第一次 `dev` 在四个套件各跑一个开发回合，得到 `dev_…`。第二次重新检查同一批包，四个均完整时应看到 `completed=0`、`resumed=4`、`total=4`。
 2. `--limit 10` 最多新增十个回合。若从空目录启动，只会跑 Spatial 任务 0 的十个初态，不能把这个结果当作四套件成绩。
-3. 去掉 `--limit` 接续同一份 `benchmark_…` 计划。完整基准开始后，不要并行向同一归档写入。
+3. 去掉 `--limit` 接续同一份 `benchmark_…` 计划。每个批次只启动一条命令。[并行评测](../control/configuration.md#parallel)时固定工作进程数，单独比较同一并发设置下的时延。
 4. `completed` 是本进程新增数，`resumed` 是本次扫描时经过核对并跳过的包数，`total` 是计划总数。达到限额可以提前停止扫描，查全局进度用[独立复算](#独立复算)。
 
 ### 归档与异常

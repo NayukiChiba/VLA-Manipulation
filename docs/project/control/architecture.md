@@ -73,13 +73,17 @@ tests/                             # 单元测试、离线复核和设备检查
 | 1 | `main.py` → `launchers/args/__init__.py:parser` → `args/evaluation/baseline.py:register` | 得到 `command="baseline"`、`step="run"`、`limit=1`，参数类型是整数 |
 | 2 | `launchers/cli.py:main` → `api/_wiring.py:study` | CLI 先做运行时检查，再调用 `study(development=False, limit=1)`。若是 `plan` 则跳过设备，返回清单 |
 | 3 | `application/use_cases/evaluation/plans.py:baseline` → `domain/evaluation/study.py:benchmark` | 产生按套件、任务、种子和初态排序的 `Case`，默认清单仍有 1,200 项 |
-| 4 | `evaluation/study.py:assess` → `api/_wiring.py:_bind_rollout` → `infrastructure/storage/studies.py:StudyArchive.open` | 验证 CUDA、20 Hz、正预算及干净提交。清单加入提交号，计算摘要，绑定已完成查询、执行、错误记录三个回调 |
-| 5 | `application/use_cases/evaluation/study.py:execute` | 按清单依次调用 `existing(case)`。已有 ZIP 通过校验后计入 `resumed`。遇到缺失项且新增量未达上限时调用 `evaluate(case)` |
+| 4 | `evaluation/study.py:assess` → `api/_wiring.py:_bind_rollout` → `infrastructure/storage/studies.py:StudyArchive.open` | 验证 CUDA、20 Hz、正预算及[工作区状态](../usage/batch-commands.md#automatic)。清单加入提交号，计算摘要，绑定已完成查询、执行、错误记录三个回调 |
+| 5 | `application/use_cases/evaluation/study.py:execute` | 按清单依次调用 `existing(case)`。已有 ZIP 通过校验后计入 `resumed`。未达新增上限时，缺失项交给调度器执行 `evaluate(case)` |
 | 6 | `infrastructure/simulation/rollout.py:create_rollout` 返回的 `evaluate` | 按需加载模型，创建回合环境，核对渲染器，准备本次策略、相机和文本，执行前预热 |
 | 7 | `application/use_cases/evaluation/episode.py:run_episode` | 依次预测动作块、逐步限幅、推进环境与写记录。见[控制循环原文](./baseline.md#eval) |
 | 8 | `StudyArchive.save` → `infrastructure/storage/study_store.py` | 编码回读视频，打包并在发布前核验，写入 `archive_dir`。成功才把 `completed` 加一。执行异常会记录类型并重新抛出 |
 
 第 5 步先验证历史再检查是否达到本次预算。若第一项已有合格 ZIP，第二项缺失，程序把这次额度用在第二项。若第一项损坏，校验会抛错，不能把损坏当成“还没跑”。
+
+默认由 `study.py:serial` 逐项执行。开启[单卡并行评测](./configuration.md#parallel)时，`api/_wiring.py:run_matrix` 改用 `infrastructure/runtime/parallel.py:parallel`。主进程按清单顺序校验和分配回合，派发时扣减总额度。`RolloutSession` 在各工作进程内首次接到回合时创建策略会话，后续复用模型并按回合重新设种子。完成和写入 ZIP 的顺序可能与清单不同。
+
+`reproduce --setup` 自检成功后，`launchers/download.py` 用目标环境解释器接管当前进程。复现进程持有运行锁并逐阶段启动命令。并行评测时按一次 Ctrl+C，调度器停止补发并等待在途回合，复现进程继续读取输出，待阶段进程退出后释放锁。
 
 ::: details 查看定义这些回调的接口
 

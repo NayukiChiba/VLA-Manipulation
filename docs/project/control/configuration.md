@@ -11,6 +11,7 @@ from configs import (
     paths,
     evaluation_config,
     model_config,
+    parallel_config,
     study_config,
     training_config,
     swanlab_config,
@@ -31,16 +32,18 @@ for name in (
 print("model", model_config["repo"], model_config["revision"][:8])
 print("single", evaluation_config["suite"], evaluation_config["seed"])
 print("batch", study_config["seeds"])
+print("parallel", parallel_config["enabled"], parallel_config["workers"])
 print("training", training_config["steps"], training_config["save_every"])
 print("logging", swanlab_config["platform"], swanlab_config["training_mode"])
 ```
 
-默认最后五行如下。若 `platform.yaml` 选择其他平台，日志平台会跟着变化。三个种子的分配是评测协议的一部分。
+默认最后六行如下。若 `platform.yaml` 选择其他平台，日志平台会跟着变化。三个种子的分配是评测协议的一部分。
 
 ```text
 model lerobot/smolvla_libero 1611e7bf
 single libero_spatial 42
 batch [42, 43, 44]
+parallel False 2
 training 8000 1000
 logging Local auto
 ```
@@ -105,6 +108,7 @@ done
 | 基座、视觉语言骨干、设备 | `model.yaml` 的 `repo`、`revision`、`vlm_revision`、`device` | [模型快照](./baseline.md#eval)与单回合 `result.json` 的 `model` |
 | 单回合起点和控制 | `evaluation.yaml` 的 `suite`、`task_id`、`initial_state`、`seed`、`max_steps`、`control_hz`、`control_mode`、`assets_revision` | `initial.json` 与配置快照。单回合只支持 Spatial，相对控制 |
 | 四套件预算 | `study.yaml` 的 `limits`、`tasks`、`seeds`、`per_seed`、`first_state`、`development_state` | `baseline plan` 的 `cases`。批量逐项覆盖同名的单回合设置 |
+| 单卡同时评测几个回合 | `parallel.yaml` 的 `enabled`、`workers` | [并行试跑](#parallel)与评测批次的 `plan.json` |
 | 示范来源与划分 | `dataset.yaml` 的 `repo`、`revision`、`split_seed`、`validation_fraction`、`instructions` | [数据清单](./dataset.md#check)的 `settings`、`groups` 和训练统计 |
 | 更新与选模 | `training.yaml` 的 `seed`、`steps`、`batch_size`、`lr`、`backbone_lr`、`save_every`、`validate_every` 等 | [ACT 训练计划与索引](./act.md#run-id) |
 | 候选检索和拒绝条件 | `language.yaml` 的模型、`min_score`、`min_margin`、`max_tokens`，`language_dev.yaml` 的 `positive`、`negative` | [指令验证](../experiments/improvement.md)与回合的 `language` |
@@ -112,6 +116,31 @@ done
 | 改写与光照 | `controlled.yaml` 的 `paraphrases`、`lighting_scale` | [配对评测](../experiments/protocol.md)清单与回合条件 |
 | 实验平台与记录模式 | `swanlab.yaml` 的 `platform`、`training_mode`、`mode`、`public`、`project` | [SwanLab](../../deployment/tracking.md)的实验名、模式和回执 |
 | 旧实验的执行版本 | `reproduction.yaml`、`experiments/preliminary.yaml` | 仅在[恢复冻结批次](../usage/reproduction.md)时选择，日常 `reproduce` 使用当前提交 |
+
+### 单卡并行评测 {#parallel}
+
+默认串行。要试用两个工作进程，先在[已完成自检的 GPU 主机](../../deployment/local-gpu.md#preflight)上激活环境，在启动前把 `configs/parallel.yaml` 的 `enabled` 改成 `true`。
+
+```yaml
+enabled: true
+workers: 2
+```
+
+```bash
+python main.py baseline dev
+```
+
+**怎样判断是否值得开启**　同一张卡、同一提交下，分别用串行和双进程跑这 4 个开发回合。两次都从空的开发批次开始，比较终端的 `episodes_per_min`。它等于 `60 × completed / batch_seconds`。计时从评测入口开始，涵盖模型加载、仿真、编码和归档。复用的 `resumed` 不计入新增量，全是复用回合时不输出速度。
+
+每个进程独立加载模型并创建渲染上下文。另开终端用 `nvidia-smi -l 1` 观察整卡显存和利用率，同时留意 CPU 和内存。回合里的 `peak_allocated_bytes` 仅表示该进程的 PyTorch 分配峰值。若双进程确实更快且资源有余量，再尝试增加进程数。若更慢或显存不足，降低进程数或将 `enabled` 改回 `false`。
+
+**哪些步骤可以并行**　`baseline dev`、`baseline run`、`ablate pilot`、`ablate run` 以及当前版 `reproduce` 的评测阶段都按独立回合分配工作。`act curve` 在每个候选内部并行。单回合内的动作、ACT 训练更新、候选顺序和阶段顺序保持不变。
+
+**如何分配回合**　主进程用 `spawn` 启动最多 `workers` 个工作进程，共用一张 GPU。一个回合结束就补发下一项。支持 `--limit` 的命令按全部进程合计限制新增量，例如 `--limit 3` 最多新增 3 个回合。评测中按一次 Ctrl+C 会停止派发，已经开始的回合仍可写完。等待命令退出后再重试，同一批次只启动一条命令。
+
+**如何接续**　运行 `python main.py reproduce --plan` 可离线查看当前配置和基准签名。串行清单保持原格式。开启后清单增加 `parallel: {enabled: true, workers: 2}`，切换开关或更改启用时的进程数会改变签名，生成独立评测批次。恢复原设置和[其余运行条件](../usage/reproduction.md#resume)即可接续原批次。此开关不影响 ACT 训练编号。通过 `VLA_STORAGE_BACKEND` 恢复冻结版 `reproduce` 时必须关闭并行。
+
+`enabled` 必须是布尔值，`workers` 即使在串行模式下也必须是至少为 2 的整数。两项支持下节的实验覆盖、`.env` 和进程变量 `VLA_PARALLEL_ENABLED`、`VLA_PARALLEL_WORKERS`。修改后重启命令，按[配置检查步骤](#inspect)确认生效值。
 
 ## 4　只改一次实验的参数 {#overrides}
 
