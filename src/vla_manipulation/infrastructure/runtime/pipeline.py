@@ -48,7 +48,7 @@ def _training(folder: Path, root: Path, version: str) -> dict:
     except FileNotFoundError:
         execute_cli(
             folder,
-            *(["prepare-data"] if pinned else ["data", "prepare"]),
+            *(["prepare-data"] if pinned else ["act", "data", "prepare"]),
             revision=version,
         )
         info = prepare_data(check=True)
