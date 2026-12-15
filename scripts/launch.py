@@ -13,6 +13,9 @@ def launch(archive: Path, lock: Path, backend: str) -> None:
         VLA_ARCHIVE_DIR=str(archive / "outputs"),
         VLA_RUN_LOCK=str(lock),
         VLA_STORAGE_BACKEND=backend,
+        VLA_SWANLAB_PLATFORM={"autodl": "AutoDL", "colab": "Colab"}.get(
+            backend, backend
+        ),
         MUJOCO_GL="egl",
         MPLBACKEND="Agg",
         TOKENIZERS_PARALLELISM="false",

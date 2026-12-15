@@ -31,7 +31,12 @@ def sdk(monkeypatch, tmp_path):
     monkeypatch.setattr(
         training,
         "swanlab_config",
-        {"training_mode": "auto", "project": "VLA-Manipulation", "public": True},
+        {
+            "training_mode": "auto",
+            "project": "VLA-Manipulation",
+            "public": True,
+            "platform": "AutoDL",
+        },
     )
     for name in ("SWANLAB_API_KEY", "WHU_SWANLAB_WORKSPACE"):
         monkeypatch.delenv(name, raising=False)
@@ -64,6 +69,8 @@ def test_online_resume(sdk, tmp_path, capsys):
         assert "SWANLAB_API_KEY" not in os.environ
     assert [s for s, _ in sdk] == ["init", 1, 2, "finish", "init", 3, 4, "finish"]
     first, second = sdk[0][1], sdk[4][1]
+    assert first["name"] == second["name"] == "AutoDL · ACT · 训练 · aaaaaaaa"
+    assert first["config"]["platform"] == "AutoDL"
     assert first["mode"] == "online" and first["resume"] == "never"
     assert second["id"] == "test-id" and second["resume"] == "must"
     assert "fixture-key" not in str(first["config"])
@@ -119,10 +126,16 @@ def test_imported_metrics_keep_original_device(sdk, tmp_path):
         "training",
         "a" * 64,
         [(1, {"train/loss": 0.5})],
-        {"project": "VLA-Manipulation", "mode": "offline", "public": True},
+        {
+            "project": "VLA-Manipulation",
+            "mode": "offline",
+            "public": True,
+            "platform": "Colab",
+        },
         tmp_path / ".env",
         tmp_path,
     )
+    assert sdk[0][1]["name"] == "Colab · ACT · 训练复算 · aaaaaaaa"
     settings = sdk[0][1]["settings"]
     assert not any(
         (
