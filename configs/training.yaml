@@ -1,16 +1,23 @@
-seed: 42
-batch_size: 16
-steps: 8000
-save_every: 1000
-validate_every: 2000
-validation_samples: 512
+# 只控制无语言 ACT 的训练与推理。steps 计优化器更新次数，评测回合数另见 study.yaml。
+seed: 42          # 用于模型初始化、按绝对步号采样训练批次、固定验证帧
+batch_size: 16    # 一次更新采样的示范窗口数，增大会增加显存需求
+steps: 8000       # 总更新步数，须为 validate_every 的整数倍
+save_every: 1000  # 恢复点间隔，act train --until 的目标步号需与此对齐
+validate_every: 2000  # 验证并导出候选权重，须为 save_every 的整数倍
+validation_samples: 512  # 验证使用固定起始帧，数量须为 batch_size 的整数倍
+
+# AdamW 的两个学习率分别控制主网络和预训练视觉骨干。
 lr: 0.0001
 backbone_lr: 0.00001
 weight_decay: 0.0001
-clip_norm: 1.0
-kl_weight: 10.0
+clip_norm: 1.0  # 每次更新前的梯度范数上限
+kl_weight: 10.0  # 训练损失中 KL 散度项的权重
+
+# 每次预测 chunk_size 个动作，执行前 n_action_steps 个动作后重新观察。
 chunk_size: 50
 n_action_steps: 10
+
+# 训练前校验示范清单摘要。双相机像素先除以 255，再按 RGB 顺序归一化。
 dataset_sha256: aea898da314617bd4eb1551bfc54809db00eb8a3480499d02b589ef29b5fa212
 vision_weights: ResNet18_Weights.IMAGENET1K_V1
 image_mean: [0.485, 0.456, 0.406]
