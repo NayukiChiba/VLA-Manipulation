@@ -88,7 +88,9 @@ def parser() -> ArgumentParser:
         default="controlled",
     )
     flow.add_argument("--plan", action="store_true", help="只核对版本和实验预算")
-    render = subs.add_parser("media", help="从已核实的归档生成图片和带时间戳的回放")
+    render = subs.add_parser(
+        "media", help="生成图片和带时间戳的回放，正式清单另存基座原句与改写对照"
+    )
     render.add_argument("directory")
     render.add_argument("--development", action="store_true", help="只检查开发回放")
     charts = subs.add_parser("figures", help="复核完整实验，生成图表和逐种子清单")

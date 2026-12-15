@@ -1,4 +1,9 @@
-"""不跨条件寻找改进，零收益时不虚构素材。"""
+"""按初态分别核对策略差异和文本差异。"""
+
+import importlib
+import json
+import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -104,3 +109,40 @@ def test_wording_missing_or_successful():
         wording_comparison(pairs)
     with pytest.raises(ValueError):
         wording_comparison({})
+
+
+@pytest.mark.parametrize("failed", [True, False])
+def test_wording_diagnostics_isolated(tmp_path, monkeypatch, failed):
+    api = importlib.import_module("src.vla_manipulation.api.media")
+    block = rows()
+    for row in block.values():
+        row.update(steps=42, reason="timeout", video_sha256="sha")
+    for cell, sample in wording_block(31, True, not failed).items():
+        block[cell].update(sample)
+    samples = list(block.values())
+    monkeypatch.setattr(api, "read_study", lambda _: ({"signature": "sig"}, samples))
+    monkeypatch.setattr(api, "pair_rows", lambda _: {("libero_10", 0, 42, 31): block})
+    monkeypatch.setattr(api, "paths", SimpleNamespace(output_dir=tmp_path))
+
+    def render(root, items, path):
+        path.write_bytes(b"fixture")
+        return {"file": path.name, "sources": [r["key"] for r in items]}
+
+    monkeypatch.setitem(
+        sys.modules,
+        "src.vla_manipulation.infrastructure.rollout_media",
+        SimpleNamespace(
+            stills=render, movie=lambda root, row, path: render(root, [row], path)
+        ),
+    )
+    api.media(tmp_path / "controlled_fixture")
+    folder = tmp_path / "media/controlled_fixture"
+    diagnostic = folder / "diagnostics"
+    report = json.loads((diagnostic / "wording.json").read_bytes())
+    assert report["signature"] == "sig"
+    assert [r["sources"] for r in report["figures"]] == (
+        [["standard_31"], ["paraphrase_31"]] if failed else []
+    )
+    assert len(list(diagnostic.glob("*.png"))) == (2 if failed else 0)
+    assert not (folder / "figures/standard.png").exists()
+    assert "diagnostics" not in (folder / "media.json").read_text()

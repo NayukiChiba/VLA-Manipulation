@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 from configs import paths, study_config
 
-from ..domain.media import select_examples, shortlist
+from ..domain.media import select_examples, shortlist, wording_comparison
 from ..domain.pairs import pair_rows
 from ..domain.study import benchmark
 from ..infrastructure.study_store import canonical, publish, unpack
@@ -45,7 +45,9 @@ def media(source: Path, development: bool = False) -> dict:
             raise ValueError("正式素材仅接受受控比较目录")
         audit, rows = read_study(source)
         signature = audit["signature"]
-        options = shortlist(pair_rows(rows))
+        pairs = pair_rows(rows)
+        options = shortlist(pairs)
+        wording = wording_comparison(pairs)
         selected = select_examples(options, rows)
         by_key = {r["key"]: r for r in rows}
         figures = {
@@ -82,6 +84,21 @@ def media(source: Path, development: bool = False) -> dict:
                 entry = render(source, samples, file)
                 publish(folder / category / file.name, file.read_bytes())
                 index[category].append(entry)
+        if not development:
+            # 两张图对应不同输入，单独保存，避免混入同指令的干预证据。
+            diagnostics = folder / "diagnostics"
+            plots = []
+            if wording["example"]:
+                for label, key in zip(
+                    ("standard", "paraphrase"), wording["example"], strict=True
+                ):
+                    file = Path(tmp) / f"{label}.png"
+                    plots.append(stills(source, [by_key[key]], file))
+                    publish(diagnostics / file.name, file.read_bytes())
+            publish(
+                diagnostics / "wording.json",
+                canonical({"signature": signature, **wording, "figures": plots}),
+            )
     publish(folder / "media.json", canonical(index))
     return {
         "study": source.name,
