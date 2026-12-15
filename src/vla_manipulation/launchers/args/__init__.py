@@ -6,7 +6,6 @@ from src.vla_manipulation.launchers.args import (
     evaluation,
     policy,
     reporting,
-    review,
     runtime,
     training,
 )
@@ -21,5 +20,4 @@ def parser() -> ArgumentParser:
     training.register(subs)
     policy.register(subs)
     reporting.register(subs)
-    review.register(subs)
     return cli
