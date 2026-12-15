@@ -5,7 +5,6 @@ from argparse import ArgumentParser
 from src.vla_manipulation.launchers.args import (
     evaluation,
     policy,
-    reporting,
     runtime,
     training,
 )
@@ -19,5 +18,4 @@ def parser() -> ArgumentParser:
     evaluation.register(subs)
     training.register(subs)
     policy.register(subs)
-    reporting.register(subs)
     return cli

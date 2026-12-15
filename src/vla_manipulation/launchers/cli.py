@@ -25,14 +25,9 @@ def main() -> None:
             return
         from src.vla_manipulation.api import (
             ablate,
-            audit,
             check_act,
-            check_language,
-            check_schedule,
             describe_model,
             export_model,
-            figures,
-            media,
             prepare_data,
             prepare_training,
             reproduce,
@@ -40,21 +35,14 @@ def main() -> None:
             serve,
             smoke,
             study,
-            track,
             train,
             verify,
         )
 
         if args.command == "prepare":
             result = prepare_training()
-        elif args.command == "figures":
-            result = figures(Path(args.root), args.study)
-        elif args.command == "media":
-            result = media(Path(args.directory), args.development)
         elif args.command == "reproduce":
             result = reproduce(args.through, args.plan)
-        elif args.command == "track":
-            result = track(args.kind, Path(args.source), args.online)
         elif args.command == "verify-model":
             result = smoke(Path(args.directory), args.group)
         elif args.command == "serve":
@@ -71,10 +59,6 @@ def main() -> None:
                 result = ablate(
                     args.act_run, development=args.step == "pilot", limit=args.limit
                 )
-        elif args.command == "check-language":
-            result = check_language()
-        elif args.command == "check-schedule":
-            result = check_schedule(Path(args.directory))
         elif args.command == "act":
             if args.step in {"train", "resume"}:
                 result = train(resume=args.step == "resume", until=args.until)
@@ -97,8 +81,6 @@ def main() -> None:
                 result = study(plan=True)
             else:
                 result = study(development=args.step == "dev", limit=args.limit)
-        elif args.command == "audit":
-            result = audit(Path(args.directory), args.progress)
         else:
             cli.error("未知命令")
         print(json.dumps(result, ensure_ascii=False, indent=2))
