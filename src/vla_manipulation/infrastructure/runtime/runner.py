@@ -90,3 +90,14 @@ def execute_cli(folder: Path, *args: str) -> list[str]:
         if p.wait():
             raise RuntimeError(f"{args[0]} 运行失败，核对日志后用原版本恢复")
     return names
+
+
+def clean_revision(repo: Path) -> str:
+    """核验工作区无修改后，返回当前提交的完整编号。"""
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
+
+    if git("status", "--porcelain"):
+        raise ValueError("运行前请先提交代码或使用干净检出")
+    return git("rev-parse", "HEAD")

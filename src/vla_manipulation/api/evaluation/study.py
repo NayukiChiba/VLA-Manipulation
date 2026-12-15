@@ -1,7 +1,6 @@
 """组装冻结的 Colab 基准、GPU 模型与逐回合归档。"""
 
 import json
-import subprocess
 from dataclasses import asdict
 from hashlib import sha256
 from time import perf_counter
@@ -22,6 +21,7 @@ from src.vla_manipulation.application.evaluation.study import execute
 from src.vla_manipulation.application.policy.control import adapt
 from src.vla_manipulation.domain.evaluation.controlled import instruction
 from src.vla_manipulation.domain.evaluation.study import benchmark
+from src.vla_manipulation.infrastructure.runtime.runner import clean_revision
 from src.vla_manipulation.infrastructure.storage.study_store import (
     canonical,
     drive_root,
@@ -58,12 +58,7 @@ def run_matrix(cases: list, protocol: dict, prefix: str, limit: int | None) -> d
         raise ValueError("正式方案仅支持 CUDA 和 20 Hz 控制")
     repo = paths.config_dir.parent
 
-    def git(*args):
-        return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
-
-    if git("status", "--porcelain"):
-        raise ValueError("运行前请先提交代码或使用干净检出")
-    protocol["commit"] = git("rev-parse", "HEAD")
+    protocol["commit"] = clean_revision(repo)
     data = canonical(protocol)
     signature = sha256(data).hexdigest()
     name = prefix + "_" + signature[:16]

@@ -77,3 +77,26 @@ def test_invalid_stop_before_io():
     for step in (0, 10, 8001):
         with pytest.raises(ValueError):
             train(until=step)
+
+
+def test_training_session_preserves_dataset_and_resume():
+    from configs import training_config
+    from src.vla_manipulation.application.training.session import train_session
+
+    cfg = dict(training_config)
+    info = {"sha256": cfg["dataset_sha256"]}
+
+    def run():
+        return train_session(
+            cfg,
+            True,
+            1000,
+            dataset=lambda: info,
+            revision=lambda: "sha",
+            fit=lambda *args: args,
+        )
+
+    assert run() == ({"training": cfg, "dataset": info, "commit": "sha"}, True, 1000)
+    info["sha256"] = "different"
+    with pytest.raises(ValueError, match="摘要"):
+        run()

@@ -1,11 +1,11 @@
 """从已锁定的示范缓存启动共享 ACT 训练。"""
 
-import subprocess
 from hashlib import sha256
 
 from configs import paths, training_config
 from src.vla_manipulation.api.training.data import prepare_data
-from src.vla_manipulation.domain.learning.training import validate_budget
+from src.vla_manipulation.application.training.session import train_session
+from src.vla_manipulation.infrastructure.runtime.runner import clean_revision
 from src.vla_manipulation.infrastructure.storage.study_store import (
     canonical,
     drive_root,
@@ -19,31 +19,24 @@ def train(resume: bool = False, until: int | None = None) -> dict:
         resume: 恢复最后一个完成的检查点。
         until: 本段末尾的绝对步号，默认使用完整预算。
     """
-    cfg = dict(training_config)
-    validate_budget(cfg)
-    stop = cfg["steps"] if until is None else until
-    if not 0 < stop <= cfg["steps"] or stop % cfg["save_every"]:
-        raise ValueError("训练终点应为预算内保存周期的整数倍")
-    root = drive_root()
-    info = prepare_data(check=True)
-    if cfg["dataset_sha256"] != info["sha256"]:
-        raise ValueError("训练数据清单摘要不匹配")
 
-    def git(*args):
-        return subprocess.check_output(
-            ["git", *args], cwd=paths.config_dir.parent, text=True
-        ).strip()
+    def execute(protocol, restore, stop):
+        from src.vla_manipulation.infrastructure.training.act_training import fit
 
-    if git("status", "--porcelain"):
-        raise ValueError("请使用干净检出进行训练")
-    from src.vla_manipulation.infrastructure.training.act_training import fit
+        key = "act_" + sha256(canonical(protocol)).hexdigest()[:16]
+        return fit(
+            protocol,
+            paths.output_dir / "dataset" / protocol["dataset"]["cache"],
+            drive_root() / "outputs" / "training" / key,
+            restore,
+            stop,
+        )
 
-    protocol = {"commit": git("rev-parse", "HEAD"), "training": cfg, "dataset": info}
-    key = "act_" + sha256(canonical(protocol)).hexdigest()[:16]
-    return fit(
-        protocol,
-        paths.output_dir / "dataset" / info["cache"],
-        root / "outputs" / "training" / key,
+    return train_session(
+        dict(training_config),
         resume,
-        stop,
+        until,
+        dataset=lambda: prepare_data(check=True),
+        revision=lambda: clean_revision(paths.config_dir.parent),
+        fit=execute,
     )
