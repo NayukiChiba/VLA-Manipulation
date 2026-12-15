@@ -23,7 +23,7 @@ def prepare(device: str, seed: int, config_dir: Path) -> dict:
     Args:
         device: 默认要求 CUDA，CPU 须显式指定。
         seed: NumPy、Python、Torch 与环境共享的种子。
-        config_dir: 当前工作区的 LIBERO 配置缓存。
+        config_dir: 当前工作区的 LIBERO 配置目录。
     """
     if device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("未检测到 CUDA，请检查驱动和 PyTorch")

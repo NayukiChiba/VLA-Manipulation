@@ -31,7 +31,7 @@ from src.vla_manipulation.application.use_cases.execution.preflight import (
     validate_resources,
 )
 from src.vla_manipulation.application.use_cases.training.session import train_session
-from src.vla_manipulation.infrastructure.datasets.cache import prepare_data
+from src.vla_manipulation.infrastructure.datasets.prepare import prepare_data
 from src.vla_manipulation.infrastructure.policies.language import (
     check_language,
     make_retriever,
@@ -41,7 +41,10 @@ from src.vla_manipulation.infrastructure.reporting.figures import render_figures
 from src.vla_manipulation.infrastructure.reporting.media import render_media
 from src.vla_manipulation.infrastructure.reporting.series import record_series
 from src.vla_manipulation.infrastructure.runtime.pipeline import run_pipeline
-from src.vla_manipulation.infrastructure.runtime.preflight import cache_backbone, probe
+from src.vla_manipulation.infrastructure.runtime.preflight import (
+    prepare_backbone,
+    probe,
+)
 from src.vla_manipulation.infrastructure.runtime.runner import clean_revision
 from src.vla_manipulation.infrastructure.simulation.baseline import run
 from src.vla_manipulation.infrastructure.simulation.rollout import create_rollout
@@ -181,7 +184,7 @@ def train(resume: bool = False, until: int | None = None) -> dict:
 
 
 def prepare_training() -> dict:
-    """核对设备、开发回合、数据、语言与视觉骨干缓存。
+    """核对设备、开发回合、数据、语言与视觉骨干权重。
 
     Returns:
         可用于实机验收的运行编号、版本、资源摘要和开发文本测试结果。
@@ -196,7 +199,7 @@ def prepare_training() -> dict:
         describe_model=describe_model,
         prepare_data=prepare_data,
         check_language=check_language,
-        cache_backbone=cache_backbone,
+        prepare_backbone=prepare_backbone,
     )
 
 

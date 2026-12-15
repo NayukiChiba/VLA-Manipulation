@@ -29,12 +29,14 @@ from src.vla_manipulation.infrastructure.training.checkpoints import (
 )
 
 
-def fit(protocol: dict, cache: Path, folder: Path, resume: bool, stop: int) -> dict:
+def fit(
+    protocol: dict, dataset_dir: Path, folder: Path, resume: bool, stop: int
+) -> dict:
     """按验证集 L1 选择最优策略，不以测试成绩选参。
 
     Args:
         protocol: 代码、配置及数据清单摘要。
-        cache: 本地只读示范。
+        dataset_dir: 本地只读示范。
         folder: 项目内训练归档。
         resume: 恢复到最后一个已提交更新。
         stop: 本进程目标更新步。
@@ -53,7 +55,7 @@ def fit(protocol: dict, cache: Path, folder: Path, resume: bool, stop: int) -> d
         ):
             raise ValueError("没有完全匹配的恢复计划")
         resume = any(folder.glob("step_*.json"))
-    manifest = json.loads((cache / "manifest.json").read_bytes())
+    manifest = json.loads((dataset_dir / "manifest.json").read_bytes())
     seed = cfg["seed"]
     torch.manual_seed(seed)
     size = cfg["batch_size"]
@@ -61,7 +63,9 @@ def fit(protocol: dict, cache: Path, folder: Path, resume: bool, stop: int) -> d
     val = Random(seed).sample(
         indices(manifest, "validation"), cfg["validation_samples"]
     )
-    demos = Demonstrations(cache, Transform(cfg, manifest["stats"]), cfg["chunk_size"])
+    demos = Demonstrations(
+        dataset_dir, Transform(cfg, manifest["stats"]), cfg["chunk_size"]
+    )
     policy = make_act(cfg, pretrained=not resume)
     optimizer = torch.optim.AdamW(
         policy.get_optim_params(), lr=cfg["lr"], weight_decay=cfg["weight_decay"]

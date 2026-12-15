@@ -148,7 +148,7 @@ def test_prepare_training(monkeypatch, existing):
         "check_language",
         lambda: {"correct": 12, "positives": 12, "false_replacements": 0},
     )
-    monkeypatch.setattr(preflight, "cache_backbone", lambda weights: "digest")
+    monkeypatch.setattr(preflight, "prepare_backbone", lambda weights: "digest")
     result = preflight.prepare_training()
     assert calls == ([True] if existing else [True, False, True])
     assert result["reason"] == "timeout"

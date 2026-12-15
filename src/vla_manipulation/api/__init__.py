@@ -11,7 +11,7 @@ from src.vla_manipulation.api._wiring import (
     track,
     train,
 )
-from src.vla_manipulation.infrastructure.datasets.cache import prepare_data
+from src.vla_manipulation.infrastructure.datasets.prepare import prepare_data
 from src.vla_manipulation.infrastructure.policies.inference import serve
 from src.vla_manipulation.infrastructure.policies.language import check_language
 from src.vla_manipulation.infrastructure.policies.snapshot import describe_model

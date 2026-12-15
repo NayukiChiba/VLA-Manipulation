@@ -80,6 +80,6 @@ def test_default_archive_and_override(monkeypatch, tmp_path):
     monkeypatch.delenv("VLA_ARCHIVE_DIR", raising=False)
     paths = load_paths()
     assert paths.archive_dir == paths.output_dir / "runs"
-    assert paths.cache_dir.parent == paths.output_dir.parent
+    assert paths.dataset_dir == paths.root / "data/libero"
     monkeypatch.setenv("VLA_ARCHIVE_DIR", str(tmp_path))
     assert load_paths().archive_dir == tmp_path.resolve()

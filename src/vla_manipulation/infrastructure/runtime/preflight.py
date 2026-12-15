@@ -34,7 +34,7 @@ def probe() -> dict:
         ctx.free()
 
 
-def cache_backbone(weights: str) -> str:
+def prepare_backbone(weights: str) -> str:
     """预取 ACT 的 ResNet18 初始权重，核对官方文件名中的摘要前缀。
 
     Args:

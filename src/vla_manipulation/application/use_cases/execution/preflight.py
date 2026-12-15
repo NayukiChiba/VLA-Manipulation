@@ -13,7 +13,7 @@ def validate_resources(
     describe_model: Callable,
     prepare_data: Callable,
     check_language: Callable,
-    cache_backbone: Callable,
+    prepare_backbone: Callable,
 ) -> dict:
     """依次核验设备、策略、示范、检索器及视觉编码器。"""
     if evaluation_config["initial_state"] != 0 or model_config["device"] != "cuda":
@@ -33,7 +33,7 @@ def validate_resources(
         raise ValueError("示范清单与训练协议不符")
     language = check_language()
     if language["correct"] != language["positives"] or language["false_replacements"]:
-        raise ValueError("开发指令验证失败，请复查 MiniLM 缓存与配置")
+        raise ValueError("开发指令验证失败，请复查 MiniLM 权重与配置")
     return {
         "device": device,
         "run": check["run_id"],
@@ -41,5 +41,5 @@ def validate_resources(
         "smolvla": model["sha256"],
         "dataset": dataset,
         "language": language,
-        "backbone": cache_backbone(training_config["vision_weights"]),
+        "backbone": prepare_backbone(training_config["vision_weights"]),
     }

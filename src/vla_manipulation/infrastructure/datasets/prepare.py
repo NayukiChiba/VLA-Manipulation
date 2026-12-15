@@ -1,4 +1,4 @@
-"""组装公开示范的本地缓存。"""
+"""准备与校验 ACT 的训练示范。"""
 
 from configs import dataset_config, paths
 
@@ -11,10 +11,10 @@ def prepare_data(check: bool = False) -> dict:
     """
     from src.vla_manipulation.infrastructure.datasets.demonstrations import (
         prepare,
-        verify_cache,
+        verify_dataset,
     )
 
     if check:
-        return verify_cache(dict(dataset_config), paths.dataset_dir)
+        return verify_dataset(dict(dataset_config), paths.dataset_dir)
 
     return prepare(dict(dataset_config), paths.dataset_dir)

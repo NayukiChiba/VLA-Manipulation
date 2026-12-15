@@ -20,10 +20,9 @@ chunks_dir: "{runs_dir}/diagnostics/action_chunks"
 figures_dir: "{output_dir}/figures"
 media_dir: "{figures_dir}/media"
 
-# 可重建缓存。场景资产默认与上游仿真器共用。
-cache_dir: .cache
-dataset_dir: "{cache_dir}/dataset"
-libero_dir: "{cache_dir}/libero"
+# 训练示范和仿真器配置。场景资产默认与上游仿真器共用。
+dataset_dir: data/libero
+libero_dir: data/simulator
 assets_dir: ~/.cache/libero/assets
 
 # 平台脚本专用。保留原实验目录与挂载隔离。
