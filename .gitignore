@@ -216,8 +216,20 @@ plans/
 # 数据集
 datasets/
 
-# 输出
+# 默认忽略原始证据、私人交付和缓存，仅放行已核对的匿名小文件。
 outputs/
+!/outputs/
+/outputs/*
+!/outputs/records/
+/outputs/records/*
+!/outputs/records/README.md
+!/outputs/records/SHA256SUMS
+!/outputs/records/m1-first.json
+!/outputs/records/m1-repeat.json
+!/outputs/records/smolvla.json
+!/outputs/records/dataset.json
+!/outputs/records/language.json
+!/outputs/records/schedule.json
 
 # 日志
 logs/
