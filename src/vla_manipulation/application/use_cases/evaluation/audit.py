@@ -3,18 +3,12 @@
 import json
 from dataclasses import asdict
 from hashlib import sha256
-from pathlib import Path
 
-from configs import (
-    controlled_config,
-    dataset_config,
-    evaluation_config,
-    language_dev_config,
-    model_config,
-    study_config,
-    training_config,
+from src.vla_manipulation.application.ports.evaluation import StudyReader
+from src.vla_manipulation.application.use_cases.evaluation.plans import (
+    ExperimentSettings,
+    design,
 )
-from src.vla_manipulation.api.evaluation.controlled import design
 from src.vla_manipulation.domain.evaluation.controlled import (
     CONDITIONS,
     GROUPS,
@@ -23,14 +17,17 @@ from src.vla_manipulation.domain.evaluation.controlled import (
 from src.vla_manipulation.domain.evaluation.metrics import seed_metrics, summarize
 from src.vla_manipulation.domain.evaluation.pairs import compare, pair_rows
 from src.vla_manipulation.domain.evaluation.study import benchmark
-from src.vla_manipulation.infrastructure.storage.study_store import unpack
 
 
-def _check_case(row: dict, case) -> None:
+def _check_case(settings: ExperimentSettings, row: dict, case) -> None:
     config = row["config"]
-    expected = instruction(case, row["task"], controlled_config, language_dev_config)
+    expected = instruction(
+        case, row["task"], settings.controlled, settings.language_dev
+    )
     decision = row["language"]
-    scale = controlled_config["lighting_scale"] if case.condition == "lighting" else 1.0
+    scale = (
+        settings.controlled["lighting_scale"] if case.condition == "lighting" else 1.0
+    )
     if (
         not row["physics_sha256"]
         or config["lighting_scale"] != scale
@@ -42,7 +39,7 @@ def _check_case(row: dict, case) -> None:
     if case.group in {"language", "combined"}:
         accepted = decision["reason"] == "matched"
         if (
-            decision["candidate"] not in dataset_config["instructions"].values()
+            decision["candidate"] not in settings.dataset["instructions"].values()
             or decision["retrieval_ms"] <= 0
             or decision["instruction"]
             != (decision["candidate"] if accepted else expected)
@@ -52,9 +49,9 @@ def _check_case(row: dict, case) -> None:
         raise ValueError(f"策略输入不符 {case.key}")
 
 
-def _matrix(name: str, data: dict):
+def _matrix(settings: ExperimentSettings, name: str, data: dict):
     development = name.startswith(("pilot_", "curve_"))
-    cases, protocol = design(development)
+    cases, protocol = design(settings, development)
     prefix = "pilot" if development else "controlled"
     act = data["act"]
     if name.startswith("curve_"):
@@ -65,9 +62,9 @@ def _matrix(name: str, data: dict):
         any(data.get(k) != v for k, v in protocol.items())
         or act["step"]
         not in range(
-            training_config["validate_every"],
-            training_config["steps"] + 1,
-            training_config["validate_every"],
+            settings.training["validate_every"],
+            settings.training["steps"] + 1,
+            settings.training["validate_every"],
         )
         or act["run"] != "act_" + act["signature"][:16]
         or act["file"] != f"act_{act['step']:05d}_{act['sha256'][:12]}.safetensors"
@@ -76,52 +73,44 @@ def _matrix(name: str, data: dict):
     return cases, prefix
 
 
-def audit(directory: Path, progress: bool = False) -> dict:
-    """逐包核对预登记条件和控制上限，复算全样本统计。
-
-    Args:
-        directory: 已下载或挂载的基准、开发或受控实验目录。
-        progress: 只给出完成数量，允许有未执行样本。
-    """
-    return read_study(directory, progress)[0]
-
-
-def read_study(directory: Path, progress: bool = False) -> tuple[dict, list]:
+def inspect_study(
+    settings: ExperimentSettings, directory: StudyReader, progress: bool = False
+) -> tuple[dict, list]:
     """一次只读核验，同时提供与汇总严格对应的回合行。"""
-    plan = (directory / "plan.json").read_bytes()
+    plan = directory.plan()
     digest = sha256(plan).hexdigest()
     data = json.loads(plan)
     if not directory.name.startswith(("benchmark_", "controlled_", "pilot_", "curve_")):
         raise ValueError("未知实验目录")
     paired = not directory.name.startswith("benchmark_")
     cases, prefix = (
-        _matrix(directory.name, data)
+        _matrix(settings, directory.name, data)
         if paired
-        else (benchmark(study_config), "benchmark")
+        else (benchmark(settings.study), "benchmark")
     )
     if (
         directory.name != prefix + "_" + digest[:16]
         or data["cases"] != [asdict(c) for c in cases]
-        or data["model"] != dict(model_config)
-        or data["evaluation"] != dict(evaluation_config)
+        or data["model"] != dict(settings.model)
+        or data["evaluation"] != dict(settings.evaluation)
     ):
         raise ValueError("目录、清单或模型与已登记配置不一致")
     expected = {c.key: c for c in cases}
-    available = {f.stem: f for f in directory.glob("*.zip")}
-    if available.keys() - expected.keys():
+    available = directory.keys()
+    if available - expected.keys():
         raise ValueError("清单外归档")
     rows = []
-    for key, file in sorted(available.items()):
+    for key in sorted(available):
         case = expected[key]
-        row = unpack(file.read_bytes(), key, digest)
+        row = directory.episode(key, digest)
         config = row["config"]
-        settings = dict(data["evaluation"])
-        settings.update({k: v for k, v in asdict(case).items() if k in settings})
+        effective = dict(data["evaluation"])
+        effective.update({k: v for k, v in asdict(case).items() if k in effective})
         if (
             config["commit"] != data["commit"]
             or config["case"] != asdict(case)
             or config["model"] != data["act" if case.group == "act" else "model"]
-            or config["evaluation"] != settings
+            or config["evaluation"] != effective
             or not 1 <= row["steps"] <= case.max_steps
             or row["reason"] == "timeout"
             and row["steps"] != case.max_steps
@@ -130,7 +119,7 @@ def read_study(directory: Path, progress: bool = False) -> tuple[dict, list]:
         ):
             raise ValueError(f"归档条件不符 {key}")
         if paired:
-            _check_case(row, case)
+            _check_case(settings, row, case)
         seed_metrics([row])
         rows.append(row)
     status = {
@@ -138,7 +127,7 @@ def read_study(directory: Path, progress: bool = False) -> tuple[dict, list]:
         "commit": data["commit"],
         "verified": len(rows),
         "total": len(cases),
-        "errors": len(list((directory / "errors").glob("*.json"))),
+        "errors": directory.error_count(),
         "next": next((key for key in expected if key not in available), None),
     }
     if paired:
@@ -151,7 +140,7 @@ def read_study(directory: Path, progress: bool = False) -> tuple[dict, list]:
     if len(rows) != len(cases):
         raise ValueError(f"仅验证 {len(rows)}/{len(cases)} 条，不能导出总体统计")
     if prefix == "controlled":
-        return {**status, "metrics": compare(pairs, study_config["seeds"])}, rows
+        return {**status, "metrics": compare(pairs, settings.study["seeds"])}, rows
     if paired:
         return {
             **status,
@@ -172,4 +161,4 @@ def read_study(directory: Path, progress: bool = False) -> tuple[dict, list]:
                 )
             },
         }, rows
-    return {**status, "metrics": summarize(rows, study_config["seeds"])}, rows
+    return {**status, "metrics": summarize(rows, settings.study["seeds"])}, rows

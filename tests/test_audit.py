@@ -13,7 +13,7 @@ def test_missing_packages(tmp_path):
     root = tmp_path / ("benchmark_" + sha256(plan).hexdigest()[:16])
     root.mkdir()
     (root / "plan.json").write_bytes(plan)
-    from src.vla_manipulation.api.evaluation.audit import read_study
+    from src.vla_manipulation.api._wiring import read_study
 
     status, rows = read_study(root, True)
     assert rows == [] and status == audit(root, progress=True)
