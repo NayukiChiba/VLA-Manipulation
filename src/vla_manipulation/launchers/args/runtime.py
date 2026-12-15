@@ -1,7 +1,5 @@
 """环境检查、单回合与完整复跑参数。"""
 
-from argparse import SUPPRESS
-
 
 def register(subs) -> None:
     """注册环境检查、单回合与完整复跑命令。"""
@@ -13,6 +11,15 @@ def register(subs) -> None:
     )
     flow.add_argument("--plan", action="store_true", help="只核对版本和实验预算")
 
-    download = subs.add_parser("download", help="准备单卡训练环境、模型与示范")
-    # 已有自动化脚本仍可显式传入该参数。
-    download.add_argument("--training", action="store_true", help=SUPPRESS)
+    subs.add_parser("prepare", help="在已安装的 GPU 环境准备模型、示范并自检")
+    download = subs.add_parser("download", help="按主机能力安装开发、分析和仿真环境")
+    options = download.add_mutually_exclusive_group()
+    options.add_argument(
+        "--dry-run", action="store_true", help="预览锁定依赖和主机条件，不安装"
+    )
+    options.add_argument(
+        "--deps-only", action="store_true", help="只安装依赖，不下载模型或运行仿真"
+    )
+    options.add_argument(
+        "--training", action="store_true", help="要求 GPU 资源检查通过"
+    )

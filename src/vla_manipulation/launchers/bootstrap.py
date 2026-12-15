@@ -34,35 +34,93 @@ def check_host() -> None:
         raise RuntimeError("锁定的 CUDA 13.x 需要 580 或更新的 NVIDIA 驱动")
 
 
-def install_training() -> None:
-    """按锁文件安装依赖，再用项目解释器进入资源下载流程。"""
-    check_host()
+FALLBACKS = {
+    "analysis": "图表与回放（Matplotlib、Pillow、FFmpeg）",
+    "data": "示范处理（NumPy、PyArrow、PyAV）",
+    "physics": "物理引擎（MuJoCo）",
+    "policies": "策略（LeRobot、SmolVLA、Torch）",
+}
+
+
+def _sync(
+    root: Path, target: Path, extra: str | None, *, development: bool, dry_run: bool
+) -> None:
+    """按锁文件增量同步，保留其他已经安装成功的可选组。"""
+    command = ["uv", "sync", "--locked", "--python", "3.12", "--inexact"]
+    if not development:
+        command.append("--no-dev")
+    if extra:
+        command.extend(["--extra", extra])
+    if dry_run:
+        command.append("--dry-run")
+    subprocess.run(
+        command,
+        cwd=root,
+        env={**os.environ, "UV_PROJECT_ENVIRONMENT": str(target)},
+        check=True,
+    )
+
+
+def install_training(
+    *, dry_run: bool = False, deps_only: bool = False, require_gpu: bool = False
+) -> None:
+    """先保证基础开发能力，再按安装结果和计算设备决定是否准备训练资产。
+
+    Args:
+        dry_run: 仅求解安装计划，不创建环境、不运行模型。
+        deps_only: 安装依赖后停止。
+        require_gpu: 要求完成 GPU 资源检查，否则返回非零状态。
+    """
+    if not shutil.which("uv"):
+        raise RuntimeError("找不到 uv，请先安装 uv 并加入 PATH")
     root = Path(__file__).resolve().parents[3]
-    target = Path(os.environ.get("UV_PROJECT_ENVIRONMENT", root / ".venv"))
+    target = Path(os.environ.get("UV_PROJECT_ENVIRONMENT", root / ".venv")).expanduser()
     if not target.is_absolute():
         target = root / target
-    subprocess.run(
-        [
-            "uv",
-            "sync",
-            "--locked",
-            "--python",
-            "3.12",
-            "--extra",
-            "simulation",
-            "--no-dev",
-        ],
-        cwd=root,
-        check=True,
+    tracker = target.with_name(target.name + "-tracking")
+    status = "计划可解析" if dry_run else "已安装"
+    results = []
+
+    def attempt(label, extra=None, *, development=False, folder=target):
+        try:
+            _sync(root, folder, extra, development=development, dry_run=dry_run)
+        except subprocess.CalledProcessError as exc:
+            results.append(
+                f"未完成 {label}，uv 退出码 {exc.returncode}，具体包名与原因见上方 uv 输出"
+            )
+            return False
+        results.append(f"{status} {label}")
+        return True
+
+    if not attempt("核心配置与离线核验"):
+        raise RuntimeError(
+            "核心依赖安装失败，请根据 uv 输出检查 Python 3.12、锁文件和包源"
+        )
+    attempt("开发工具（pytest、Ruff、Jupyter）", development=True)
+    complete = attempt(
+        "完整仿真组（LeRobot、LIBERO、MuJoCo、Torch、视频）", "simulation"
     )
-    subprocess.run(
-        [
-            str(target / "bin/python"),
-            "-m",
-            "src.vla_manipulation.launchers.cli",
-            "download",
-            "--training",
-        ],
-        cwd=root,
-        check=True,
-    )
+    if not complete:
+        for key, label in FALLBACKS.items():
+            attempt(label, key)
+    attempt(f"SwanLab（独立环境 {tracker}）", "tracking", folder=tracker)
+    print("\n依赖检查" if dry_run else "\n依赖安装结果", flush=True)
+    for line in results:
+        print(f"  {line}", flush=True)
+    try:
+        check_host()
+    except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
+        print(f"GPU 训练不可用，{exc}。未下载模型和示范，未启动仿真。")
+        if require_gpu:
+            raise RuntimeError("当前环境未满足 GPU 运行条件") from exc
+        return
+    if not complete:
+        print("完整仿真依赖未就绪，跳过模型、示范下载与 GPU 自检。")
+        if require_gpu:
+            raise RuntimeError("仿真依赖未就绪")
+        return
+    if dry_run or deps_only:
+        print("未执行 GPU 自检或下载训练资产。准备好后运行 python main.py prepare。")
+        return
+    interpreter = target / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    subprocess.run([str(interpreter), "main.py", "prepare"], cwd=root, check=True)
