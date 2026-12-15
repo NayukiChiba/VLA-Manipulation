@@ -2,35 +2,35 @@
 layout: home
 hero:
   name: VLA Manipulation
-  text: 机器人视觉语言动作模型复现与改进
-  tagline: 同一条指令换个说法，机械臂还能拿对物体吗？在 LIBERO 中复现 SmolVLA，检验语言理解与动作执行对桌面操作的影响。
+  text: 让机械臂按指令抓取
+  tagline: 在 LIBERO 中复现 SmolVLA，训练无语言 ACT 对照。先用仓库里的双视角回放核对一次抓取，再换指令、光照和动作执行长度。
   actions:
     - theme: brand
-      text: 阅读项目文档
-      link: /project/
+      text: 第一次运行
+      link: /project/quickstart
     - theme: alt
-      text: 训练与续跑
+      text: 命令速查
+      link: /project/commands
+    - theme: alt
+      text: 中断后继续
       link: /project/reproduction
-    - theme: alt
-      text: 查看评测方案
-      link: /project/protocol
 features:
-  - title: 模型与仿真
-    details: 从两路相机和一条指令出发，追踪机械臂如何生成、执行并更新动作。
-    link: /project/policy
-  - title: 论文精读
-    details: 从公开论文出发，比较视觉编码、语言骨干、动作生成和推理频率。
-    link: /project/reading
-  - title: 改进思路
-    details: 如何保留指令里的方向与目标？机械臂何时应该重新观察？
-    link: /project/improvement
-  - title: 实验设计
-    details: 用相同初始状态比较五组策略，分开检验指令改写和场景变化。
-    link: /project/protocol
-  - title: 环境部署
-    details: 从 Colab 或 Linux GPU 开始，逐项验证渲染、权重加载与完整回合。
+  - title: 准备运行环境
+    details: 选择本地、AutoDL 或 Colab，预览安装计划，检查显卡、渲染、权重与归档位置。
     link: /deployment/
-  - title: 实验记录
-    details: 查看基准回合、ACT 训练损失、验证误差以及各组评测记录。
+  - title: 读懂一次抓取
+    details: 从相机首帧跟到夹爪闭合，复算真实记录里的 77 个控制步，定位两条轨迹的第一处差异。
+    link: /project/baseline
+  - title: 训练与恢复 ACT
+    details: 核对示范划分，重建第 1,001 步的抽样，按检查点恢复训练，用留出集误差选权重。
+    link: /project/act
+  - title: 比较五组策略
+    details: 按任务、种子和初态配对，区分指令改写与光照变化，复算成功率、延迟和控制频率。
+    link: /project/protocol
+  - title: 沿命令读源码
+    details: 从参数解析跟到策略调用和回合归档，用纯 Python 验证程序如何跳过已完成的回合。
+    link: /project/architecture
+  - title: 在 SwanLab 核对曲线
+    details: 根据实验名区分训练与评测，核对更新步、验证误差、环境日志和离线回执。
     link: /deployment/tracking
 ---
