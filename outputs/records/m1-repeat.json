@@ -1,0 +1,75 @@
+{
+  "run_id": "smolvla_libero_spatial_s42_20261214T153657015265Z",
+  "command": "eval",
+  "commit": "085e6efdd1c1760104c61b8a4c2551a378c2eadd",
+  "model": {
+    "repo": "lerobot/smolvla_libero",
+    "revision": "1611e7bf8e0769ca05e39c7604fdee32a96dd82d",
+    "vlm_revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+    "device": "cuda"
+  },
+  "evaluation": {
+    "suite": "libero_spatial",
+    "task_id": 0,
+    "initial_state": 0,
+    "seed": 42,
+    "max_steps": 280,
+    "control_hz": 20,
+    "control_mode": "relative",
+    "assets_revision": "0b3ea86be5fe169d0fd036ae63d1070ec09e90f6"
+  },
+  "runtime": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "device": "cuda",
+    "cuda": "13.2",
+    "packages": {
+      "lerobot": "0.7.1",
+      "hf-libero": "0.1.6",
+      "robosuite": "1.4.0",
+      "torch": "2.15.0",
+      "mujoco": "3.3.7",
+      "transformers": "5.22.2",
+      "numpy": "2.5.5"
+    },
+    "gpu": "Tesla T4",
+    "vram_bytes": 15637086208,
+    "renderer": "egl"
+  },
+  "task": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+  "initial_sha256": "ef942745f946b825edda0b6c7324d1511422ebe09268848210c4df86a594734a",
+  "state": [
+    -0.21124163269996643,
+    -0.011090601794421673,
+    1.174249529838562,
+    3.1408956050872803,
+    -0.0028478200547397137,
+    -0.08773931860923767,
+    0.03872336447238922,
+    -0.0387222021818161
+  ],
+  "chunk_size": 50,
+  "n_action_steps": 10,
+  "steps": 77,
+  "success": true,
+  "reason": "success",
+  "clipped_steps": 69,
+  "chunks": 8,
+  "inference_ms": [
+    1183.5787669999718,
+    785.8187959999441,
+    1097.4109750000025,
+    786.9720769999731,
+    704.0087049999784,
+    550.5252520000568,
+    571.4077939999243,
+    584.184227000037
+  ],
+  "loop_seconds": 10.937560105999978,
+  "peak_allocated_bytes": 1071947264,
+  "video": "episode.mp4",
+  "video_sha256": "2c51eac7c61b210b2f60bf13e28f89093eee54c91146af7e31caa74e8b873f38",
+  "frames": 78,
+  "elapsed_seconds": 74.08721734699998
+}
