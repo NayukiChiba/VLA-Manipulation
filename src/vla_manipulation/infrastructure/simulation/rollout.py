@@ -12,7 +12,7 @@ from src.vla_manipulation.application.use_cases.evaluation.episode import run_ep
 from src.vla_manipulation.application.use_cases.policy.control import adapt
 from src.vla_manipulation.application.use_cases.policy.instruction import policy_input
 from src.vla_manipulation.infrastructure.storage.studies import StudyArchive
-from src.vla_manipulation.infrastructure.storage.study_store import drive_root
+from src.vla_manipulation.infrastructure.storage.study_store import archive_root
 
 
 def create_rollout(
@@ -70,7 +70,7 @@ def create_rollout(
             from src.vla_manipulation.infrastructure.policies.act import load_act
 
             ref = protocol["act"]
-            weights = drive_root() / "outputs/training" / ref["run"] / ref["file"]
+            weights = archive_root() / "training" / ref["run"] / ref["file"]
             if sha256(weights.read_bytes()).hexdigest() != ref["sha256"]:
                 raise ValueError("ACT 权重摘要不匹配")
             act = load_act(weights, training_config, protocol["stats"])

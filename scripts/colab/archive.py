@@ -62,3 +62,20 @@ def mirror(first: str, second: str, source: Path, target: Path) -> dict:
     for rel in files:
         publish(target / rel, (source / rel).read_bytes())
     return {"verified_files": len(files), **verify(target)}
+
+
+if __name__ == "__main__":
+    from argparse import ArgumentParser
+
+    from scripts.colab import drive_root
+
+    cli = ArgumentParser(description="核对并同步两个单回合记录")
+    cli.add_argument("first")
+    cli.add_argument("second")
+    cli.add_argument("--restore", action="store_true")
+    args = cli.parse_args()
+    local, cloud = Path(__file__).resolve().parents[2], drive_root()
+    source, target = (cloud, local) if args.restore else (local, cloud)
+    print(
+        json.dumps(mirror(args.first, args.second, source, target), ensure_ascii=False)
+    )

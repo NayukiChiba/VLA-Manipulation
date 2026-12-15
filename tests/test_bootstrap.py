@@ -80,10 +80,7 @@ def test_prepare_training(monkeypatch, existing):
             raise FileNotFoundError()
         return {"sha256": training_config["dataset_sha256"]}
 
-    monkeypatch.setattr(preflight, "storage_config", {"backend": "autodl"})
     monkeypatch.setattr(preflight, "probe", lambda: {"gpu": "mock"})
-    monkeypatch.setattr(preflight, "drive_root", lambda: None)
-    monkeypatch.setattr(preflight, "autodl_root", lambda disk, initialize: None)
     monkeypatch.setattr(
         preflight, "run", lambda cmd, device: {"run_id": "demo", "reason": "timeout"}
     )

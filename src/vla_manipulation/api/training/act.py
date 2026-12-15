@@ -7,8 +7,8 @@ from src.vla_manipulation.api.training.data import prepare_data
 from src.vla_manipulation.application.use_cases.training.session import train_session
 from src.vla_manipulation.infrastructure.runtime.runner import clean_revision
 from src.vla_manipulation.infrastructure.storage.study_store import (
+    archive_root,
     canonical,
-    drive_root,
 )
 
 
@@ -27,7 +27,7 @@ def train(resume: bool = False, until: int | None = None) -> dict:
         return fit(
             protocol,
             paths.output_dir / "dataset" / protocol["dataset"]["cache"],
-            drive_root() / "outputs" / "training" / key,
+            archive_root() / "training" / key,
             restore,
             stop,
         )

@@ -8,17 +8,10 @@ import pytest
 from src.vla_manipulation.infrastructure.storage.study_store import (
     FILES,
     canonical,
-    drive_root,
     pack,
     publish,
     unpack,
 )
-
-
-def test_drive_unmounted(monkeypatch):
-    monkeypatch.setattr("os.path.ismount", lambda _: False)
-    with pytest.raises(RuntimeError, match="Drive"):
-        drive_root()
 
 
 def test_publish_conflict(tmp_path: Path):
@@ -58,46 +51,3 @@ def test_roundtrip_and_damage(tmp_path):
     (tmp_path / "episode.mp4").write_bytes(b"corrupt")
     with pytest.raises(ValueError):
         unpack(pack(tmp_path), "k", "v")
-
-
-def test_autodl_bind_and_reject_change(tmp_path, monkeypatch):
-    from src.vla_manipulation.infrastructure.storage import study_store as store
-
-    monkeypatch.setattr(store, "_device_digest", lambda: b"first")
-    with pytest.raises(RuntimeError, match="初始化"):
-        store.autodl_root(tmp_path)
-    root = store.autodl_root(tmp_path, initialize=True)
-    assert store.autodl_root(tmp_path) == root
-    monkeypatch.setattr(store, "_device_digest", lambda: b"second")
-    with pytest.raises(RuntimeError, match="GPU"):
-        store.autodl_root(tmp_path, initialize=True)
-    assert (root / ".vla-device.sha256").read_bytes() == b"first"
-
-
-def test_autodl_preserves_unmarked_directory(tmp_path, monkeypatch):
-    from src.vla_manipulation.infrastructure.storage import study_store as store
-
-    monkeypatch.setattr(store, "_device_digest", lambda: b"gpu")
-    root = tmp_path / "VLA-Manipulation-archive"
-    root.mkdir()
-    (root / "unrelated").touch()
-    with pytest.raises(RuntimeError, match="已有内容"):
-        store.autodl_root(tmp_path, initialize=True)
-    assert list(root.iterdir()) == [root / "unrelated"]
-    (root / "outputs").symlink_to(tmp_path, target_is_directory=True)
-    with pytest.raises(RuntimeError, match="数据盘"):
-        store.autodl_root(tmp_path, initialize=True)
-
-
-def test_autodl_rejects_multiple_devices(monkeypatch):
-    from types import SimpleNamespace
-
-    from src.vla_manipulation.infrastructure.storage import study_store as store
-
-    monkeypatch.setattr(
-        store.subprocess,
-        "run",
-        lambda *a, **k: SimpleNamespace(returncode=0, stdout="GPU-a\nGPU-b\n"),
-    )
-    with pytest.raises(RuntimeError, match="一张"):
-        store._device_digest()

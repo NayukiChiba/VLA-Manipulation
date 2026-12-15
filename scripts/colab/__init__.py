@@ -1,0 +1,19 @@
+"""临时运行时的项目盘检查。"""
+
+import os
+from pathlib import Path
+
+
+def drive_root() -> Path:
+    """仅允许已挂载、有项目标志的独立目录。"""
+    mount = Path("/content/drive")
+    root = mount / "MyDrive/VLA-Manipulation"
+    if (
+        not os.path.ismount(mount)
+        or root.resolve() != root
+        or (root / "outputs").is_symlink()
+        or (root / "README.txt").is_symlink()
+        or not (root / "README.txt").is_file()
+    ):
+        raise RuntimeError("请先挂载 Drive 并核对 VLA-Manipulation 目录")
+    return root

@@ -3,8 +3,6 @@
 from configs import (
     evaluation_config,
     model_config,
-    paths,
-    storage_config,
     training_config,
 )
 from src.vla_manipulation.api.evaluation.episode import run
@@ -12,14 +10,10 @@ from src.vla_manipulation.api.policies.language import check_language
 from src.vla_manipulation.api.policies.model import describe_model
 from src.vla_manipulation.api.training.data import prepare_data
 from src.vla_manipulation.infrastructure.runtime.preflight import cache_backbone, probe
-from src.vla_manipulation.infrastructure.storage.study_store import (
-    autodl_root,
-    drive_root,
-)
 
 
 def prepare_training() -> dict:
-    """核对设备、独立归档、开发回合、数据、语言与视觉骨干缓存。
+    """核对设备、开发回合、数据、语言与视觉骨干缓存。
 
     Returns:
         可用于实机验收的运行编号、版本、资源摘要和开发文本测试结果。
@@ -28,9 +22,6 @@ def prepare_training() -> dict:
         raise ValueError("环境自检只使用 CUDA 与预留初态 0")
     device = probe()
     print("设备与离屏渲染通过", device, flush=True)
-    if storage_config["backend"] == "autodl":
-        autodl_root(paths.autodl_disk, initialize=True)
-    drive_root()
     print("检查 LIBERO、SmolVLA 及视频回读", flush=True)
     check = run("eval", "cuda")
     model = describe_model()

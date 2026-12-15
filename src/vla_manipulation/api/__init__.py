@@ -12,7 +12,6 @@ from src.vla_manipulation.api.policies.smoke import smoke
 from src.vla_manipulation.api.reporting.figures import figures
 from src.vla_manipulation.api.reporting.media import media
 from src.vla_manipulation.api.reporting.tracking import track
-from src.vla_manipulation.api.runtime.colab import archive
 from src.vla_manipulation.api.runtime.preflight import prepare_training
 from src.vla_manipulation.api.runtime.reproduction import reproduce
 from src.vla_manipulation.api.training.act import train
@@ -35,7 +34,6 @@ __all__ = [
     "train",
     "audit",
     "prepare_data",
-    "archive",
     "study",
     "run",
     "verify",
