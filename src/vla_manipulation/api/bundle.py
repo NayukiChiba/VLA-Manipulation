@@ -11,11 +11,14 @@ from configs import (
     schedule_config,
     training_config,
 )
-
-from ..infrastructure.retrieval import training_texts
-from ..infrastructure.study_store import canonical, drive_root, publish
-from .controlled import checkpoint
-from .model import describe_model
+from src.vla_manipulation.api.controlled import checkpoint
+from src.vla_manipulation.api.model import describe_model
+from src.vla_manipulation.infrastructure.retrieval import training_texts
+from src.vla_manipulation.infrastructure.study_store import (
+    canonical,
+    drive_root,
+    publish,
+)
 
 
 def verify_bundle(folder: Path) -> dict:

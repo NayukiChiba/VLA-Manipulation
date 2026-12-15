@@ -11,10 +11,9 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from configs import paths, schedule_config, study_config
-
-from ..domain.schedule import gripper_sign, schedule
-from ..domain.study import benchmark
-from ..infrastructure.study_store import canonical, publish, unpack
+from src.vla_manipulation.domain.schedule import gripper_sign, schedule
+from src.vla_manipulation.domain.study import benchmark
+from src.vla_manipulation.infrastructure.study_store import canonical, publish, unpack
 
 
 def check_schedule(directory: Path) -> dict:

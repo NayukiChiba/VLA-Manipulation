@@ -12,25 +12,24 @@ from configs import (
     schedule_config,
     training_config,
 )
-
-from ..application.control import adapt
-from ..application.service import stream
-from ..infrastructure.retrieval import retriever, training_texts
-from .bundle import verify_bundle
-from .model import describe_model
+from src.vla_manipulation.api.bundle import verify_bundle
+from src.vla_manipulation.api.model import describe_model
+from src.vla_manipulation.application.control import adapt
+from src.vla_manipulation.application.service import stream
+from src.vla_manipulation.infrastructure.retrieval import retriever, training_texts
 
 
 def load_agent(folder: Path, group: str):
     """加载已核对的策略，分离无语言和使用指令的调用。"""
-    from ..infrastructure.libero import reseed
+    from src.vla_manipulation.infrastructure.libero import reseed
 
     info = verify_bundle(folder)
     if group == "act":
-        from ..infrastructure.act import load_act
+        from src.vla_manipulation.infrastructure.act import load_act
 
         factory = load_act(folder / info["act"]["file"], training_config, info["stats"])
     elif group in {"smolvla", "combined"}:
-        from ..infrastructure.smolvla import load_policy
+        from src.vla_manipulation.infrastructure.smolvla import load_policy
 
         factory, _ = load_policy(model_config, "cuda")
         if info["smolvla"] != describe_model():
@@ -66,7 +65,7 @@ def serve(folder: Path, group: str, source: TextIO, sink: TextIO) -> None:
     """
     import numpy as np
 
-    from ..infrastructure.libero import CAMERAS, prepare
+    from src.vla_manipulation.infrastructure.libero import CAMERAS, prepare
 
     prepare("cuda", evaluation_config["seed"], paths.output_dir / "libero")
     agent = load_agent(folder, group)

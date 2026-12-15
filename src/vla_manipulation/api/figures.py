@@ -6,13 +6,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from configs import paths, reproduction_config, training_config
-
-from ..application.training import choose_checkpoint
-from ..domain.report import episodes, evaluation
-from ..domain.review import public_row
-from ..domain.series import training_points
-from ..infrastructure.study_store import canonical, publish
-from .audit import read_study
+from src.vla_manipulation.api.audit import read_study
+from src.vla_manipulation.application.training import choose_checkpoint
+from src.vla_manipulation.domain.report import episodes, evaluation
+from src.vla_manipulation.domain.review import public_row
+from src.vla_manipulation.domain.series import training_points
+from src.vla_manipulation.infrastructure.study_store import canonical, publish
 
 
 def _load_training(folder: Path, protocol: dict):
@@ -117,7 +116,7 @@ def figures(root: Path, study: str) -> dict:
     ):
         save(label + ".json", canonical(data))
 
-    from ..infrastructure.charts import (
+    from src.vla_manipulation.infrastructure.charts import (
         ablation_chart,
         benchmark_chart,
         controlled_chart,

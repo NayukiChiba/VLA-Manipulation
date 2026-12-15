@@ -2,7 +2,7 @@
 
 from math import hypot
 
-from .episode import bounded_action
+from src.vla_manipulation.domain.episode import bounded_action
 
 
 def gripper_sign(value: float, previous: int, threshold: float) -> int:

@@ -7,8 +7,7 @@ from datetime import UTC, datetime
 from time import perf_counter
 
 from configs import evaluation_config, model_config, paths
-
-from ..application.episode import run_episode
+from src.vla_manipulation.application.episode import run_episode
 
 
 def run(command: str, device: str | None = None) -> dict:
@@ -62,9 +61,14 @@ def run(command: str, device: str | None = None) -> dict:
     try:
         import torch
 
-        from ..infrastructure.evidence import encode, frame, save_initial, write_json
-        from ..infrastructure.libero import environment, prepare
-        from ..infrastructure.smolvla import load_predictor
+        from src.vla_manipulation.infrastructure.evidence import (
+            encode,
+            frame,
+            save_initial,
+            write_json,
+        )
+        from src.vla_manipulation.infrastructure.libero import environment, prepare
+        from src.vla_manipulation.infrastructure.smolvla import load_predictor
 
         stage = "device"
         runtime = prepare(
@@ -136,7 +140,7 @@ def verify(first: str, second: str) -> dict:
         first: 首次运行编号。
         second: 独立复跑编号。
     """
-    from ..infrastructure.compare import compare
+    from src.vla_manipulation.infrastructure.compare import compare
 
     runs = paths.output_dir / "runs"
     if not all(name.isidentifier() for name in (first, second)):

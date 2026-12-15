@@ -7,13 +7,12 @@ from configs import (
     storage_config,
     training_config,
 )
-
-from ..infrastructure.preflight import cache_backbone, probe
-from ..infrastructure.study_store import autodl_root, drive_root
-from ._wiring import run
-from .data import prepare_data
-from .language import check_language
-from .model import describe_model
+from src.vla_manipulation.api._wiring import run
+from src.vla_manipulation.api.data import prepare_data
+from src.vla_manipulation.api.language import check_language
+from src.vla_manipulation.api.model import describe_model
+from src.vla_manipulation.infrastructure.preflight import cache_backbone, probe
+from src.vla_manipulation.infrastructure.study_store import autodl_root, drive_root
 
 
 def prepare_training() -> dict:

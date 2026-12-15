@@ -2,7 +2,7 @@
 
 from math import isfinite
 
-from .controlled import CONDITIONS, GROUPS
+from src.vla_manipulation.domain.controlled import CONDITIONS, GROUPS
 
 METRICS = (
     "episodes",

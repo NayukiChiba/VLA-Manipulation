@@ -1,6 +1,6 @@
 """公开路径、权重参数与评测配置。"""
 
-from ._loader import load_config, load_paths
+from configs._loader import load_config, load_paths
 
 paths = load_paths()
 storage_config = load_config("storage", paths)

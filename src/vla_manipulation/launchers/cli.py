@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-from .args.m1 import parser
+from src.vla_manipulation.launchers.args.m1 import parser
 
 
 def main() -> None:
@@ -32,7 +32,7 @@ def main() -> None:
                 "TORCH_HOME", str(paths.autodl_disk / ".cache/vla/torch")
             )
 
-        from ..api import (
+        from src.vla_manipulation.api import (
             ablate,
             archive,
             audit,

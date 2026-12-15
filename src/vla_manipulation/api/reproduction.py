@@ -5,14 +5,17 @@ from hashlib import sha256
 from pathlib import Path
 
 from configs import paths, reproduction_config, storage_config, training_config
-
-from ..application.reproduction import STAGES, sequence
-from ..infrastructure.runner import checkout, exclusive, execute_cli
-from ..infrastructure.study_store import canonical, drive_root, publish
-from .audit import audit
-from .controlled import checkpoint, design
-from .data import prepare_data
-from .study import study
+from src.vla_manipulation.api.audit import audit
+from src.vla_manipulation.api.controlled import checkpoint, design
+from src.vla_manipulation.api.data import prepare_data
+from src.vla_manipulation.api.study import study
+from src.vla_manipulation.application.reproduction import STAGES, sequence
+from src.vla_manipulation.infrastructure.runner import checkout, exclusive, execute_cli
+from src.vla_manipulation.infrastructure.study_store import (
+    canonical,
+    drive_root,
+    publish,
+)
 
 
 def _dataset(folder: Path):

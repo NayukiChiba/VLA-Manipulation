@@ -14,13 +14,12 @@ from configs import (
     study_config,
     training_config,
 )
-
-from ..domain.controlled import CONDITIONS, GROUPS, instruction
-from ..domain.metrics import seed_metrics, summarize
-from ..domain.pairs import compare, pair_rows
-from ..domain.study import benchmark
-from ..infrastructure.study_store import unpack
-from .controlled import design
+from src.vla_manipulation.api.controlled import design
+from src.vla_manipulation.domain.controlled import CONDITIONS, GROUPS, instruction
+from src.vla_manipulation.domain.metrics import seed_metrics, summarize
+from src.vla_manipulation.domain.pairs import compare, pair_rows
+from src.vla_manipulation.domain.study import benchmark
+from src.vla_manipulation.infrastructure.study_store import unpack
 
 
 def _check_case(row: dict, case) -> None:

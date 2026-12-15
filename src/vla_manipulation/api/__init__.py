@@ -1,24 +1,24 @@
 """公开训练、推理、统计与复核入口。"""
 
-from ._wiring import run, verify
-from .audit import audit
-from .bundle import export_model
-from .colab import archive
-from .controlled import ablate
-from .data import prepare_data
-from .figures import figures
-from .language import check_language
-from .media import media
-from .model import describe_model
-from .preflight import prepare_training
-from .reproduction import reproduce
-from .review import download_release, freeze, play, review
-from .schedule import check_schedule
-from .service import serve
-from .smoke import smoke
-from .study import study
-from .tracking import track
-from .training import train
+from src.vla_manipulation.api._wiring import run, verify
+from src.vla_manipulation.api.audit import audit
+from src.vla_manipulation.api.bundle import export_model
+from src.vla_manipulation.api.colab import archive
+from src.vla_manipulation.api.controlled import ablate
+from src.vla_manipulation.api.data import prepare_data
+from src.vla_manipulation.api.figures import figures
+from src.vla_manipulation.api.language import check_language
+from src.vla_manipulation.api.media import media
+from src.vla_manipulation.api.model import describe_model
+from src.vla_manipulation.api.preflight import prepare_training
+from src.vla_manipulation.api.reproduction import reproduce
+from src.vla_manipulation.api.review import download_release, freeze, play, review
+from src.vla_manipulation.api.schedule import check_schedule
+from src.vla_manipulation.api.service import serve
+from src.vla_manipulation.api.smoke import smoke
+from src.vla_manipulation.api.study import study
+from src.vla_manipulation.api.tracking import track
+from src.vla_manipulation.api.training import train
 
 __all__ = [
     "download_release",
