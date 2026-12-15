@@ -54,7 +54,7 @@ def checkout(repo: Path, version: str, work: Path) -> Path:
     return folder
 
 
-def execute_cli(folder: Path, *args: str) -> list[str]:
+def execute_cli(folder: Path, *args: str, revision: str | None = None) -> list[str]:
     """在隔离的解释器进程中执行命令并按顺序收集清单名称。"""
     env = {
         k: v
@@ -72,6 +72,9 @@ def execute_cli(folder: Path, *args: str) -> list[str]:
     # 冻结版本只识别此存储选项，不能将当前实验配置透传给旧版。
     if "VLA_STORAGE_BACKEND" in os.environ:
         env["VLA_STORAGE_BACKEND"] = os.environ["VLA_STORAGE_BACKEND"]
+    elif revision:
+        # 普通训练与父进程共用同一套路径和训练配置。
+        env.update({k: v for k, v in os.environ.items() if k.startswith("VLA_")})
     names = []
     print(">>>", folder.name, *args, flush=True)
     with subprocess.Popen(
@@ -84,7 +87,7 @@ def execute_cli(folder: Path, *args: str) -> list[str]:
         for line in p.stdout:
             print(line, end="", flush=True)
             match = re.fullmatch(r"study=(\w+) commit=([a-f0-9]{40})", line.strip())
-            if match and match[2] == folder.name:
+            if match and match[2] == (revision or folder.name):
                 names.append(match[1])
         if p.wait():
             raise RuntimeError(f"{args[0]} 运行失败，核对日志后用原版本恢复")
@@ -100,3 +103,10 @@ def clean_revision(repo: Path) -> str:
     if git("status", "--porcelain"):
         raise ValueError("运行前请先提交代码或使用干净检出")
     return git("rev-parse", "HEAD")
+
+
+def current_revision(repo: Path) -> str:
+    """读取当前检出版本，计划预览允许尚未提交的改动。"""
+    return subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=repo, text=True
+    ).strip()

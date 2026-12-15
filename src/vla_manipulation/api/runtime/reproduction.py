@@ -16,6 +16,8 @@ from src.vla_manipulation.application.use_cases.execution.reproduction import (
 from src.vla_manipulation.infrastructure.datasets.cache import prepare_data
 from src.vla_manipulation.infrastructure.runtime.runner import (
     checkout,
+    clean_revision,
+    current_revision,
     exclusive,
     execute_cli,
 )
@@ -28,6 +30,8 @@ from src.vla_manipulation.infrastructure.storage.study_store import (
 
 
 def _dataset(folder: Path):
+    if folder == paths.config_dir.parent:
+        return
     target = paths.cache_dir / "dataset"
     target.mkdir(parents=True, exist_ok=True)
     link = folder / "outputs/dataset"
@@ -38,26 +42,32 @@ def _dataset(folder: Path):
         raise ValueError("示范目录指向了其他工作区")
 
 
-def _training(folder: Path, root: Path) -> dict:
+def _training(folder: Path, root: Path, version: str) -> dict:
     _dataset(folder)
     try:
         info = prepare_data(check=True)
     except FileNotFoundError:
-        execute_cli(folder, "prepare-data")
+        execute_cli(folder, "prepare-data", revision=version)
         info = prepare_data(check=True)
     if info["sha256"] != training_config["dataset_sha256"]:
         raise ValueError("缓存数据摘要不符")
     plan = canonical(
-        {"commit": folder.name, "dataset": info, "training": dict(training_config)}
+        {"commit": version, "dataset": info, "training": dict(training_config)}
     )
     run = "act_" + sha256(plan).hexdigest()[:16]
     path = root / "training" / run
     if not (path / "plan.json").exists():
-        execute_cli(folder, "train", "--until", str(training_config["save_every"]))
+        execute_cli(
+            folder,
+            "train",
+            "--until",
+            str(training_config["save_every"]),
+            revision=version,
+        )
     if (path / "plan.json").read_bytes() != plan:
         raise ValueError("训练记录与执行协议不匹配")
     if not (path / "result.json").exists():
-        execute_cli(folder, "train", "--resume")
+        execute_cli(folder, "train", "--resume", revision=version)
     ref, stats = checkpoint(run)
     if sha256((path / ref["file"]).read_bytes()).hexdigest() != ref["sha256"]:
         raise ValueError("选定训练权重损坏")
@@ -76,10 +86,17 @@ def reproduce(through: str = "controlled", plan: bool = False) -> dict:
         through: 最后执行的阶段，之前的阶段先验证原有记录。
         plan: 只复算清单及输出版本，不访问归档和设备。
     """
+    repo = paths.config_dir.parent
+    pinned = bool(os.environ.get("VLA_STORAGE_BACKEND"))
     cfg = dict(reproduction_config)
+    if not pinned:
+        version = current_revision(repo) if plan else clean_revision(repo)
+        cfg = {key: version for key in ("benchmark", "training", "controlled")}
     benchmark = {**study(plan=True), "commit": cfg["benchmark"]}
-    if sha256(canonical(benchmark)).hexdigest() != cfg["benchmark_signature"]:
+    signature = sha256(canonical(benchmark)).hexdigest()
+    if pinned and signature != cfg["benchmark_signature"]:
         raise ValueError("当前配置已偏离基准清单")
+    cfg["benchmark_signature"] = signature
     if through not in STAGES:
         raise ValueError("未知复现实验终点")
     if plan:
@@ -93,12 +110,8 @@ def reproduce(through: str = "controlled", plan: bool = False) -> dict:
             "controlled": len(design()[0]),
         }
     root = archive_root()
-    repo = paths.config_dir.parent
-    if not os.environ.get("VLA_STORAGE_BACKEND"):
-        raise ValueError(
-            "固定版本使用专用归档。请从对应平台脚本启动，或直接执行 study、train 和 ablate"
-        )
-    lock = Path(os.environ.get("VLA_RUN_LOCK", root.parent / ".reproduce.lock"))
+    root.mkdir(parents=True, exist_ok=True)
+    lock = Path(os.environ.get("VLA_RUN_LOCK", root / ".reproduce.lock"))
 
     def verify(name, version):
         folder = root / "studies" / name
@@ -114,12 +127,16 @@ def reproduce(through: str = "controlled", plan: bool = False) -> dict:
 
     def perform(stage, done):
         version = cfg[stage if stage in ("benchmark", "training") else "controlled"]
-        folder = checkout(repo, version, paths.output_dir / "runs/worktrees")
+        folder = (
+            checkout(repo, version, paths.output_dir / "runs/worktrees")
+            if pinned
+            else repo
+        )
         if stage == "benchmark":
             expected = "benchmark_" + cfg["benchmark_signature"][:16]
             path = root / "studies" / expected
             if len(list(path.glob("*.zip"))) < len(benchmark["cases"]):
-                if execute_cli(folder, "study") != [expected]:
+                if execute_cli(folder, "study", revision=version) != [expected]:
                     raise ValueError("基准签名已变化")
             result = verify(expected, version)
             if (
@@ -129,7 +146,7 @@ def reproduce(through: str = "controlled", plan: bool = False) -> dict:
                 raise ValueError("基准摘要不符")
             return result
         if stage == "training":
-            return _training(folder, root)
+            return _training(folder, root, version)
         _dataset(folder)
         run = done["training"]["run"]
         extra = {
@@ -137,7 +154,9 @@ def reproduce(through: str = "controlled", plan: bool = False) -> dict:
             "pilot": ["--development"],
             "controlled": [],
         }
-        names = execute_cli(folder, "ablate", "--act-run", run, *extra[stage])
+        names = execute_cli(
+            folder, "ablate", "--act-run", run, *extra[stage], revision=version
+        )
         n = (
             training_config["steps"] // training_config["validate_every"]
             if stage == "curve"
