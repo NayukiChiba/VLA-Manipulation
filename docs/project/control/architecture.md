@@ -62,7 +62,7 @@ tests/                             # 单元测试、离线复核和设备检查
 
 领域层只处理数据与规则。应用层通过参数和 `ports` 接口使用外部能力。基础设施层实现接口。启动层只从公开 API 调用业务功能。离线统计、视频加工和外部服务只提供 Python 接口。新增训练命令时，在对应的 `launchers/args/` 子包注册参数，在 `cli.py` 转发，在应用层实现步骤。依赖方向与离线导入由 `tests/test_architecture.py` 检查。
 
-`configs/paths.yaml` 管理目录。训练数据默认放在 `data/libero/`，仿真器配置放在 `data/simulator/`，实验记录放在 `outputs/runs/`，图表和选出的回放放在 `outputs/figures/`。详见[换机与恢复](./reproduction.md)、[配置与部署](../deployment/index.md)及[实验协议](./protocol.md)。
+`configs/paths.yaml` 管理目录。训练数据默认放在 `data/libero/`，仿真器配置放在 `data/simulator/`，实验记录放在 `outputs/runs/`，图表和选出的回放放在 `outputs/figures/`。详见[换机与恢复](../usage/reproduction.md)、[配置与部署](../../deployment/index.md)及[实验协议](../experiments/protocol.md)。
 
 ## 沿一条命令读代码 {#walk}
 
@@ -83,13 +83,13 @@ tests/                             # 单元测试、离线复核和设备检查
 
 ::: details 查看定义这些回调的接口
 
-<<< ../../src/vla_manipulation/application/ports/evaluation.py
+<<< ../../../src/vla_manipulation/application/ports/evaluation.py
 
 :::
 
 ::: details 查看批量执行、跳过和异常处理代码
 
-<<< ../../src/vla_manipulation/application/use_cases/evaluation/study.py
+<<< ../../../src/vla_manipulation/application/use_cases/evaluation/study.py
 
 :::
 
@@ -136,23 +136,23 @@ for name in sorted(api.__all__):
 
 | 函数 | 输入和返回值 | 限制与示例 |
 | --- | --- | --- |
-| `prepare_training()` | 返回设备、预留回合、模型、示范、检索和视觉骨干自检结果 | 环境已安装才可用。含下载、仿真和预测，[安装器](../deployment/index.md#resources)会自动调用 |
+| `prepare_training()` | 返回设备、预留回合、模型、示范、检索和视觉骨干自检结果 | 环境已安装才可用。含下载、仿真和预测，[安装器](../../deployment/index.md#resources)会自动调用 |
 | `run(command, device=None)`、`verify(first, second)` | `setup` 或 `eval` 返回单次运行摘要。`verify` 接受编号字符串，返回差异 | [单回合](./baseline.md#verify)，使用 `runs_dir` |
 | `describe_model()` | 本地快照的文件摘要、处理器和张量分组 | 依赖现有快照，[核对版本](./policy.md#核对权重和处理器) |
 | `study(development=False, limit=None, plan=False)` | 返回基准清单或执行计数 | 仅 `plan=True` 为预览，开发清单单独设 `development=True` |
 | `prepare_data(check=False)` | 下载和解码，或检查清单与数组 | 只读须传 `check=True`，见[数据准备](./dataset.md#check) |
 | `train(resume=False, until=None)`、`check_act(run)` | 训练到绝对更新步，返回训练摘要。`check_act` 校验最终权重，返回入选记录 | [训练与恢复](./act.md#resume) |
 | `ablate(run=None, development=False, limit=None, plan=False, curve=False)` | 预览、候选回放、联调或正式对照 | 执行需训练编号。`curve=True` 同时要求开发模式且不能设 `limit` |
-| `reproduce(through="controlled", plan=False)` | 返回预算或逐段核验结果 | [各阶段依赖](./reproduction.md#start)，默认会执行实验 |
-| `audit(directory, progress=False)` | 输入批次 `Path`。只读核验，返回完成量或完整统计 | 半成品用 `progress=True`，见[核验样本](./reproduction.md#inspect) |
-| `check_language()`、`check_schedule(directory)` | 分别检查训练指令候选库和已完成的四套件开发记录，返回诊断与摘要 | 前者需示范清单和编码器，后者读 `dev_…` 的完整回合包。见[两项改进](./improvement.md) |
+| `reproduce(through="controlled", plan=False)` | 返回预算或逐段核验结果 | [各阶段依赖](../usage/reproduction.md#start)，默认会执行实验 |
+| `audit(directory, progress=False)` | 输入批次 `Path`。只读核验，返回完成量或完整统计 | 半成品用 `progress=True`，见[核验样本](../usage/reproduction.md#inspect) |
+| `check_language()`、`check_schedule(directory)` | 分别检查训练指令候选库和已完成的四套件开发记录，返回诊断与摘要 | 前者需示范清单和编码器，后者读 `dev_…` 的完整回合包。见[两项改进](../experiments/improvement.md) |
 | `export_model(run, folder)`、`smoke(folder, group)`、`serve(folder, group, source, sink)` | 导出包、回放预留回合或通过文本流收发动作 | 文件夹传 `Path`，流式请求逐行重置与预测。见[推理示例](./policy.md#推理包与最小验证) |
-| `track(kind, source, online=False)` | 从已保存的实验来源生成标量与回执 | 受 `swanlab.yaml` 的 `mode` 控制。见[补传](../deployment/tracking.md#从归档复算) |
+| `track(kind, source, online=False)` | 从已保存的实验来源生成标量与回执 | 受 `swanlab.yaml` 的 `mode` 控制。见[补传](../../deployment/tracking.md#从归档复算) |
 | `figures(root, study)`、`media(source, development=False)` | 按实验编号生成图表及回放索引 | 需要完整归档及分析依赖，见[离线产物](#artifacts) |
 
 ## 从完整归档生成图表与回放 {#artifacts}
 
-原始视频在每个回合结束时生成。跨策略关键帧、配对差值和训练曲线还需要其他回合及检查点。以下代码仅处理已有实验数据，使用配置指定的输出目录。请在拥有完整归档的环境中运行，先通过 [audit](./protocol.md#读取自己的归档) 确认批次完整。
+原始视频在每个回合结束时生成。跨策略关键帧、配对差值和训练曲线还需要其他回合及检查点。以下代码仅处理已有实验数据，使用配置指定的输出目录。请在拥有完整归档的环境中运行，先通过 [audit](../experiments/protocol.md#读取自己的归档) 确认批次完整。
 
 ```python
 from configs import paths
@@ -189,7 +189,7 @@ print(paths.media_dir / study_id, summary)
 | 调整归档、分母或配对方式 | `infrastructure/storage/` 与 `domain/evaluation/` | `test_study_store.py`、`test_audit.py`、`test_metrics.py`、`test_pairs.py` |
 | 修改复跑或日志 | `infrastructure/runtime/`、`infrastructure/reporting/` | `test_reproduction.py`、`tests/swanlab/` |
 
-在开发机安装开发依赖后执行下面的检查，文档构建使用 Node.js 22 或更新版本。新加入的入口还要同步[命令表](./commands.md)与 README。需要真实模型的渲染、训练和评测另在目标 GPU 验证。
+在开发机安装开发依赖后执行下面的检查，文档构建使用 Node.js 22 或更新版本。新加入的入口还要同步[命令表](../usage/commands.md)与 README。需要真实模型的渲染、训练和评测另在目标 GPU 验证。
 
 ```bash
 uv run --no-sync ruff check .
@@ -210,5 +210,5 @@ DOCS_BASE=/VLA-Manipulation/ npm --prefix docs run docs:build
 
 1. 运行原理、接口和实测写进 `docs/project/`，主机、存储和日志配置写进 `docs/deployment/`。新增页面后，在相应分区的 `index.md` 添加入口。跨页引用用相对路径，常用章节保留已有锚点。
 2. 打开[基线控制循环](./baseline.md#eval)，确认页面展示的代码仍与源码一致。以 `<<<` 引入的片段在构建时从仓库读取。新增这类引用时，对照[文档发布工作流](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/.github/workflows/docs.yml)的路径过滤器，让源文件变更也能触发构建。
-3. 在预览站搜索 `act data` 和“夹爪”，点击结果检查标题和锚点。打开[原始回放](./results.md#compare)，定位到第 95 步，左侧应停在第 83 帧，右侧显示第 95 帧。若页面能打开但视频缺失，检查构建和预览的 `DOCS_BASE` 是否一致以及媒体文件是否已纳入 Git。
+3. 在预览站搜索 `act data` 和“夹爪”，点击结果检查标题和锚点。打开[原始回放](../experiments/sample.md#compare)，定位到第 95 步，左侧应停在第 83 帧，右侧显示第 95 帧。若页面能打开但视频缺失，检查构建和预览的 `DOCS_BASE` 是否一致以及媒体文件是否已纳入 Git。
 4. 提交 Markdown、配置或必要的样本文件。`docs/.vitepress/dist/` 是生成目录。拉取请求执行构建检查，合入 `main` 后由 GitHub Actions 发布到 Pages。

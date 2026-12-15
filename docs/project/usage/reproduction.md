@@ -23,7 +23,7 @@ python main.py reproduce --plan
 | 联调全部组合 | `python main.py reproduce --through pilot` | 开发初态 46，60 条记录 |
 | 完整执行或接续 | `python main.py reproduce` | 正式 900 条、60 个配对块，以及前面全部阶段 |
 
-[sequence](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/application/use_cases/execution/reproduction.py) 从基准开始按顺序执行至指定终点。一个阶段失败，后面的阶段不会先跑。若只做 ACT，不依赖四套件成绩，可直接按[分段训练](./act.md#train)执行。
+[sequence](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/application/use_cases/execution/reproduction.py) 从基准开始按顺序执行至指定终点。一个阶段失败，后面的阶段不会先跑。若只做 ACT，不依赖四套件成绩，可直接按[分段训练](../control/act.md#train)执行。
 
 ### 终端输出怎么读
 
@@ -34,7 +34,7 @@ python main.py reproduce --plan
 
 ## 目录如何生效 {#storage}
 
-先打印真实位置。`runs_dir` 是当前检出的工作目录，`archive_dir` 是批量实验证据的读取与写入位置。默认 local 下两者相同。AutoDL 和 Colab 通常不同，具体路径见[配置参考](./configuration.md#paths)。
+先打印真实位置。`runs_dir` 是当前检出的工作目录，`archive_dir` 是批量实验证据的读取与写入位置。默认 local 下两者相同。AutoDL 和 Colab 通常不同，具体路径见[配置参考](../control/configuration.md#paths)。
 
 ```bash
 python -c "from configs import paths; print(paths.runs_dir, paths.archive_dir, paths.audits_dir, sep='\n')"
@@ -93,7 +93,7 @@ db4129c b6ca1929ef97b1f5
 1 1200 0 smolvla_standard_libero_spatial_t0_s42_i2
 ```
 
-这里的 `1` 是 Git 样本中的完整回合数，与训练机进度无关。读取自己的基准时，将 `batch` 改为 `paths.archive_dir / "studies" / "实际的 benchmark_… 编号"`。受控、候选和联调批次用[逐批核验代码](./protocol.md#读取自己的归档)。完整归档上运行 `audit(batch)` 才能得到总体统计。
+这里的 `1` 是 Git 样本中的完整回合数，与训练机进度无关。读取自己的基准时，将 `batch` 改为 `paths.archive_dir / "studies" / "实际的 benchmark_… 编号"`。受控、候选和联调批次用[逐批核验代码](../experiments/protocol.md#读取自己的归档)。完整归档上运行 `audit(batch)` 才能得到总体统计。
 
 ### 为什么换了提交就多出一个目录
 
@@ -141,28 +141,28 @@ print("benchmark_" + digest[:16])
 3. **继续训练或评测**。保留整套 `training/`，包括恢复索引、状态、全部候选、统计和在线记录编号，备好对应的源码提交、锁文件与原始非敏感覆盖参数。解码示范可以从锁定版本重建，用 `act data check` 核对摘要。恢复前核对设备、驱动、渲染器和初态。
 4. **还原单回合与素材**。另存 `runs_dir/<run_id>/` 和对应的配置快照、诊断文件、原始终端日志、SDK 日志和已生成图表视频。只同步批量 ZIP 不会带走这些文件。凭据通过目标环境单独配置。
 
-[AutoDL](../deployment/local-gpu.md#troubleshooting) 保留原始隐藏设备标记，只在原卡恢复。[Colab](../deployment/colab.md#mirror) 需要在运行时结束前核对 Drive 中的文件。异机只读复核可以在 `local` 下向 `audit` 传副本的路径。换卡做新实验，使用独立目录和新的结果记录。
+[AutoDL](../../deployment/local-gpu.md#troubleshooting) 保留原始隐藏设备标记，只在原卡恢复。[Colab](../../deployment/colab.md#mirror) 需要在运行时结束前核对 Drive 中的文件。异机只读复核可以在 `local` 下向 `audit` 传副本的路径。换卡做新实验，使用独立目录和新的结果记录。
 
 ### 在另一块磁盘上读取
 
-提前打印[生效路径](./configuration.md#inspect)。例如普通 Linux 有一份挂载在仓库同级目录的完整归档，`configs/paths.local.yaml` 可写为下例。
+提前打印[生效路径](../control/configuration.md#inspect)。例如普通 Linux 有一份挂载在仓库同级目录的完整归档，`configs/paths.local.yaml` 可写为下例。
 
 ```yaml
 archive_dir: "../shared experiments/runs"
 dataset_dir: "../shared experiments/dataset"
 ```
 
-`archive_dir` 指向含 `studies` 和 `training` 的上一级，`dataset_dir` 下直接放数据配置摘要目录。多套检出读取同一份数据时只允许一个进程写入。除核对上文的批次摘要外，按[示范步骤](./dataset.md#check)核对数组和清单，按[训练步骤](./act.md#run-id)核对实际状态。
+`archive_dir` 指向含 `studies` 和 `training` 的上一级，`dataset_dir` 下直接放数据配置摘要目录。多套检出读取同一份数据时只允许一个进程写入。除核对上文的批次摘要外，按[示范步骤](../control/dataset.md#check)核对数组和清单，按[训练步骤](../control/act.md#run-id)核对实际状态。
 
 ## 旧入口迁移 {#legacy}
 
-当前代码直接使用 `main.py`。新实验默认取当前 Git 提交。只有原始计划确实对应冻结版本时，才使用 [AutoDL 原批次](../deployment/local-gpu.md#frozen)或 [Colab T4 预实验](../deployment/colab.md#reproduce)的特殊参数。前者基准摘要前缀为 `b6ca1929`，后者为 `df9d2500`。两份记录分开保留。
+当前代码直接使用 `main.py`。新实验默认取当前 Git 提交。只有原始计划确实对应冻结版本时，才使用 [AutoDL 原批次](../../deployment/local-gpu.md#frozen)或 [Colab T4 预实验](../../deployment/colab.md#reproduce)的特殊参数。前者基准摘要前缀为 `b6ca1929`，后者为 `df9d2500`。两份记录分开保留。
 
 | 目标 | 当前入口 |
 | --- | --- |
 | 安装及资源自检 | [download](./commands.md#download) |
-| 准备和检查 ACT 示范 | 将旧脚本中的顶层 `data` 改为 `act data`，使用 [`act data prepare`](./dataset.md#prepare) 或 [`act data check`](./dataset.md#check)。已有示范可直接核验 |
-| 训练现场记录、归档指标补传 | [SwanLab 与 track](../deployment/tracking.md#从归档复算) |
-| 指令与调度诊断 | [check_language、check_schedule](./improvement.md) |
-| 推理包复测与标准流服务 | [smoke、serve](./policy.md#推理包与最小验证) |
-| 从已归档的回合重建统计、图表和回放 | [Python 接口](./architecture.md) |
+| 准备和检查 ACT 示范 | 将旧脚本中的顶层 `data` 改为 `act data`，使用 [`act data prepare`](../control/dataset.md#prepare) 或 [`act data check`](../control/dataset.md#check)。已有示范可直接核验 |
+| 训练现场记录、归档指标补传 | [SwanLab 与 track](../../deployment/tracking.md#从归档复算) |
+| 指令与调度诊断 | [check_language、check_schedule](../experiments/improvement.md) |
+| 推理包复测与标准流服务 | [smoke、serve](../control/policy.md#推理包与最小验证) |
+| 从已归档的回合重建统计、图表和回放 | [Python 接口](../control/architecture.md) |

@@ -1,6 +1,6 @@
 # 运行 SmolVLA 与训练 ACT
 
-完成挂载并选择 Colab 后，可以[一键复现](../../project/quickstart.md#gpu)。本页按步骤说明如何分别检查环境、运行基线和训练 ACT。
+完成挂载并选择 Colab 后，可以[一键复现](../../project/usage/quickstart.md#gpu)。本页按步骤说明如何分别检查环境、运行基线和训练 ACT。
 
 这页使用当前版本的 `main.py`。前提是已[连接空闲 GPU](./connect-gpu.md#host)，并在同一运行时[验证 Drive 读写](./mount-drive.md#probe)。首次安装要能访问 GitHub、Python 包源、Hugging Face 和视觉骨干权重的下载地址。所有命令在 **Colab 端**运行。
 
@@ -34,7 +34,7 @@ venv=/content/py-env/VLA-Manipulation
 archive=/content/drive/MyDrive/VLA-Manipulation/outputs
 ```
 
-手动隔离的实验还会在 `archive` 末尾看到独立子目录。若指向仓库的 `outputs/runs` 或意外的虚拟环境，先核对 `VLA_PLATFORM`、`UV_PROJECT_ENVIRONMENT`、`VLA_ARCHIVE_DIR` 及 [`paths.local.yaml`](../../project/configuration.md#paths)。修正后在新进程重复预览。
+手动隔离的实验还会在 `archive` 末尾看到独立子目录。若指向仓库的 `outputs/runs` 或意外的虚拟环境，先核对 `VLA_PLATFORM`、`UV_PROJECT_ENVIRONMENT`、`VLA_ARCHIVE_DIR` 及 [`paths.local.yaml`](../../project/control/configuration.md#paths)。修正后在新进程重复预览。
 
 确认目录和磁盘容量后执行严格安装。这个命令会真正下载资产并跑一个预留回合。只想验证能否安装 Python 包时可把 `--training` 换成 `--deps-only`，此分支不会核对 Drive、下载示范或启动模型。
 
@@ -52,7 +52,7 @@ uv run --no-project --python 3.12 main.py download --training
 | --- | --- | --- |
 | `device.gpu`、`device.renderer` | 使用申请到的 GPU，渲染器对应 NVIDIA | 若出现 `llvmpipe`、`ValueError: Key backend` 或 EGL 报错，先查平台，再单独运行 [GPU 验证 notebook](./notebooks.md#gpu) |
 | `run`、`reason`、`smolvla` | 预留初态 0 已有回合编号、终止原因与模型摘要 | 进入该编号的目录看录像和记录。任务超时可以生成有效回合，加载或渲染报错则需排查 |
-| `dataset` | 165 条轨迹，26,944 帧，清单 SHA-256 与训练配置相同 | 先查临时盘容量，再查[缺失或损坏的数组](../../project/dataset.md#errors) |
+| `dataset` | 165 条轨迹，26,944 帧，清单 SHA-256 与训练配置相同 | 先查临时盘容量，再查[缺失或损坏的数组](../../project/control/dataset.md#errors) |
 | `language`、`backbone` | 正例全部命中，误替换为 0，有视觉骨干摘要 | 检查检索器或预训练权重是否完整下载 |
 
 [`scripts.configure_platform`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/scripts/__init__.py) 先校验目录，再给运行进程设置 `MUJOCO_GL=egl`、`MPLBACKEND=Agg`，用 `scripts/nvidia-egl.json` 指定 NVIDIA EGL。这样可以避开 notebook 内核的交互绘图后端，无需改动系统的 EGL 文件。自检完成时 ACT 尚未训练。
@@ -91,7 +91,7 @@ python main.py baseline eval
 python main.py baseline verify FIRST_EVAL_RUN_ID SECOND_EVAL_RUN_ID
 ```
 
-命令会检查回合条件和日志，输出 `same_initial_images`、`same_initial_state`、`first_different_step` 和 `same_video`。有差异时保留两个原始记录，按[定位首次差异](../../project/baseline.md#verify)逐步看动作。此时文件仍在临时盘。准备离开前先[同步两个回合](./resume-training.md#mirror)。
+命令会检查回合条件和日志，输出 `same_initial_images`、`same_initial_state`、`first_different_step` 和 `same_video`。有差异时保留两个原始记录，按[定位首次差异](../../project/control/baseline.md#verify)逐步看动作。此时文件仍在临时盘。准备离开前先[同步两个回合](./resume-training.md#mirror)。
 
 ## 3　用四个开发回合验证续跑 {#batch}
 
@@ -133,7 +133,7 @@ python main.py act data check
 python main.py act train --until 1000
 ```
 
-记下 `act_…` 编号和 `checkpoint 1000` 后的摘要。第 1,000 步在 Drive 的 `outputs/training/act_…/` 写出 `step_01000.json` 及配套 `.pt`。默认第 2,000 步才产生第一份验证候选。按[断点核对与恢复](./resume-training.md#act)验证后，执行 `act resume --until 2000` 接着训练。全部更新和选模见 [ACT 训练说明](../../project/act.md#check)。
+记下 `act_…` 编号和 `checkpoint 1000` 后的摘要。第 1,000 步在 Drive 的 `outputs/training/act_…/` 写出 `step_01000.json` 及配套 `.pt`。默认第 2,000 步才产生第一份验证候选。按[断点核对与恢复](./resume-training.md#act)验证后，执行 `act resume --until 2000` 接着训练。全部更新和选模见 [ACT 训练说明](../../project/control/act.md#check)。
 
 ## 5　运行完整流程 {#pipeline}
 
@@ -146,4 +146,4 @@ python main.py act train --until 1000
 | 在基准之后完成 ACT 训练 | `python main.py reproduce --through training` |
 | 继续至候选回放、联调和正式对照全部结束 | `python main.py reproduce` |
 
-训练完成后也可按[受控评测协议](../../project/protocol.md)分别执行 `act curve`、`ablate pilot` 与 `ablate run`。同一时刻只用一个写进程，避免手动命令和完整流程同时写入同一归档。
+训练完成后也可按[受控评测协议](../../project/experiments/protocol.md)分别执行 `act curve`、`ablate pilot` 与 `ablate run`。同一时刻只用一个写进程，避免手动命令和完整流程同时写入同一归档。

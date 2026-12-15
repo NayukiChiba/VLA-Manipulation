@@ -23,7 +23,7 @@
 
 ## 项目结构
 
-从 [README](README.md) 查看命令，从[架构设计](docs/project/architecture.md)定位代码，从[部署指南](docs/deployment/index.md)检查设备环境。
+从 [README](README.md) 查看命令，从[架构设计](./docs/project/control/architecture.md)定位代码，从[部署指南](docs/deployment/index.md)检查设备环境。
 
 ```text
 main.py                       # 唯一业务入口
@@ -38,7 +38,10 @@ configs/                      # 统一路径、模块 YAML 和实验差异
 data/libero/                  # 本机生成的训练示范，默认不提交
 data/simulator/               # 本机仿真配置，默认不提交
 scripts/                      # AutoDL、Colab 专有检查和 Drive 同步
-docs/project/                 # 选型、协议、运行、迁移
+docs/project/                 # 项目文档总览
+├── usage/                    # 运行与查阅
+├── control/                  # 控制原理与实现
+└── experiments/              # 实验与证据
 docs/deployment/              # 安装、设备与实验记录
 notebooks/colab/              # 交互验证
 tests/                        # 单元测试、真实回放样例和设备检查
@@ -47,7 +50,7 @@ outputs/figures/              # 分析图表和回放
 ```
 
 - `VLA-Manipulation-reports/` 是独立私有仓库，在其中工作先阅读它自己的 `AGENTS.md`。不要把私有仓库、署名、私人文件或密钥提交到公开项目。
-- 运行目录按文件名放行已审查的小型记录。换机验证见[运行与复现](docs/project/reproduction.md)。大文件与私有交付另行备份。公开 Git 不提交整批日志、训练断点或身份信息。SwanLab 使用经过筛选的训练指标与运行日志。
+- 运行目录按文件名放行已审查的小型记录。换机验证见[运行与复现](./docs/project/usage/reproduction.md)。大文件与私有交付另行备份。公开 Git 不提交整批日志、训练断点或身份信息。SwanLab 使用经过筛选的训练指标与运行日志。
 
 ## 配置管理
 
@@ -63,7 +66,7 @@ outputs/figures/              # 分析图表和回放
 - 每次 Colab 启动成功后，立即用输入框提醒用户挂载 Google Drive。确认授权后核对真实挂载点，禁止向未挂载的同名目录写入。只向 MyDrive 下的 VLA-Manipulation 项目归档，按运行编号复核摘要，结束后先核对备份，按照用户指示保留或释放运行时。
 - 工作空间可沿用 Go2 的私有配置，SwanLab 使用独立项目。禁止将整个环境文件上传到云盘、笔记本、公开仓库或实验日志。私有交付由用户打包和发送。
 - 根入口只负责 `download`、`baseline`、`act`、`ablate`、`reproduce`。ACT 训练示范通过 `act data prepare` 准备、`act data check` 校验。归档检查、分析绘图、回放处理及推理集成使用 Python 接口。依赖由外层指向内层，仿真和模型实现置于基础设施层。
-- 每次正式运行固定代码、权重、数据版本和种子，保存实际配置与逐回合日志。SwanLab 用于比较实验，本地记录须能单独复算。实验名采用 `Platform-Model-Stage-Hash`，设备型号留在环境字段。遵守[实验协议](docs/project/protocol.md)。
+- 每次正式运行固定代码、权重、数据版本和种子，保存实际配置与逐回合日志。SwanLab 用于比较实验，本地记录须能单独复算。实验名采用 `Platform-Model-Stage-Hash`，设备型号留在环境字段。遵守[实验协议](./docs/project/experiments/protocol.md)。
 - 区分论文数字、上游结果、本项目实测和计划。记录第三方许可与复现边界，不把单回合验证写成正式结果。
 
 ## 开发与验证

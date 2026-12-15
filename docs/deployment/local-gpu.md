@@ -1,6 +1,6 @@
 # Linux GPU 与 AutoDL 部署
 
-从新检出直接跑完整实验，使用[一键复现](../project/quickstart.md#gpu)。以下步骤适合只准备机器或排查故障。
+从新检出直接跑完整实验，使用[一键复现](../project/usage/quickstart.md#gpu)。以下步骤适合只准备机器或排查故障。
 
 只安装和自检时，两种主机都运行 `python main.py download --training`。普通 Linux 机默认把批量结果放在仓库内，AutoDL 把结果保存在独立数据盘并绑定单张 GPU。**第一次部署**按第 1 节检查主机，再按第 2 或第 3 节安装。**接续已有训练**先核对[版本与归档](#resume)，避免新建一批同名任务。
 
@@ -39,7 +39,7 @@ source .venv/bin/activate
 python main.py reproduce --plan
 ```
 
-默认结果位于仓库的 `outputs/runs/studies/` 与 `outputs/runs/training/`。需要存入其他磁盘时，在首次运行前[指定已有磁盘下的独立目录](../project/reproduction.md)。普通 Linux 模式没有 AutoDL 的设备标记检查，请自行核对设备与实验版本。安装完成后跳到[第 4 节](#acceptance)。
+默认结果位于仓库的 `outputs/runs/studies/` 与 `outputs/runs/training/`。需要存入其他磁盘时，在首次运行前[指定已有磁盘下的独立目录](../project/usage/reproduction.md)。普通 Linux 模式没有 AutoDL 的设备标记检查，请自行核对设备与实验版本。安装完成后跳到[第 4 节](#acceptance)。
 
 ## 3　AutoDL 单卡运行与恢复 {#reproduce}
 
@@ -134,7 +134,7 @@ log="outputs/runs/logs/reproduce-$(date -u +%Y%m%dT%H%M%SZ).log"
 python main.py reproduce 2>&1 | tee "$log"
 ```
 
-中断后在同一 GPU、同一检出和相同配置下重新执行原命令。控制台的 `study=... commit=...` 可定位 `archive_dir/studies/<评测编号>/plan.json`。程序会复核已完成的回合包，从第一条缺失记录继续。ACT 从最后一个有效索引恢复，单独恢复训练时参阅 [ACT 训练与恢复](../project/act.md)。若换了 GPU，为新实验选择单独的空归档。不要改写原设备标记。
+中断后在同一 GPU、同一检出和相同配置下重新执行原命令。控制台的 `study=... commit=...` 可定位 `archive_dir/studies/<评测编号>/plan.json`。程序会复核已完成的回合包，从第一条缺失记录继续。ACT 从最后一个有效索引恢复，单独恢复训练时参阅 [ACT 训练与恢复](../project/control/act.md)。若换了 GPU，为新实验选择单独的空归档。不要改写原设备标记。
 
 ### 仅接续历史冻结批次 {#frozen}
 
@@ -154,7 +154,7 @@ VLA_STORAGE_BACKEND=autodl python main.py reproduce
 
 ## 6　保留结果和排查错误 {#troubleshooting}
 
-备份时保留整个 `VLA-Manipulation-archive/` 下的 `outputs/studies/`、`outputs/training/` 以及根目录的隐藏文件 `.vla-device.sha256`。仅复制 `outputs/` 会遗漏原设备标记，恢复时程序会拒绝初始化已有内容的目录。在原卡恢复前核对原始标记和备份来源，不要重建、修改或公开标记。另存仓库内的单回合、配置快照、日志和复核摘要。SwanLab 曲线不能恢复优化器或随机数状态。结束实例前检查[独立备份与迁移](../project/reproduction.md)、[逐回合复算](../project/protocol.md#独立复算)和[平台存储说明](https://www.autodl.com/docs/instance_data/)。
+备份时保留整个 `VLA-Manipulation-archive/` 下的 `outputs/studies/`、`outputs/training/` 以及根目录的隐藏文件 `.vla-device.sha256`。仅复制 `outputs/` 会遗漏原设备标记，恢复时程序会拒绝初始化已有内容的目录。在原卡恢复前核对原始标记和备份来源，不要重建、修改或公开标记。另存仓库内的单回合、配置快照、日志和复核摘要。SwanLab 曲线不能恢复优化器或随机数状态。结束实例前检查[独立备份与迁移](../project/usage/reproduction.md)、[逐回合复算](../project/experiments/protocol.md#独立复算)和[平台存储说明](https://www.autodl.com/docs/instance_data/)。
 
 | 现象 | 定位和处理 |
 | --- | --- |
@@ -163,6 +163,6 @@ VLA_STORAGE_BACKEND=autodl python main.py reproduce
 | 提示 GPU 已变化或目录已有内容 | 保留原数据，核对是否换卡或指错位置。新批次另选空目录，旧批次回到原设备 |
 | CUDA 可用，EGL 检查失败 | 检查容器是否映射 NVIDIA 图形驱动，确认能访问 `libEGL_nvidia.so.0`。AutoDL 适配器指定 `scripts/nvidia-egl.json`，普通 Linux 使用系统 EGL 配置 |
 | 单回合生成 `error.json` | 先读 `stage`。`dependencies` 查虚拟环境，`device` 查显卡，`environment` 查场景和 EGL，`model` 查修订和显存，`episode` 查最后一条逐步记录，`video` 查编码器与磁盘 |
-| `示范清单与训练协议不符` | 对照 [示范划分](../project/dataset.md) 检查数据集版本和训练摘要。保留原始清单，修复输入后重新验证，勿将错误摘要填回训练配置 |
+| `示范清单与训练协议不符` | 对照 [示范划分](../project/control/dataset.md) 检查数据集版本和训练摘要。保留原始清单，修复输入后重新验证，勿将错误摘要填回训练配置 |
 | `已有复跑进程占用该设备` | 先检查原进程。`reproduce` 通过文件锁保护串行流程，进程退出后系统释放锁。文件存在不等于正在占用，删除锁文件会破坏互斥 |
-| 能生成动作但表现异常 | 按[策略接口](../project/policy.md)核对视角、动作维度、控制方式和夹爪方向。显存不足时先停止无关负载。另改批量、分辨率或精度的测试应独立记录 |
+| 能生成动作但表现异常 | 按[策略接口](../project/control/policy.md)核对视角、动作维度、控制方式和夹爪方向。显存不足时先停止无关负载。另改批量、分辨率或精度的测试应独立记录 |

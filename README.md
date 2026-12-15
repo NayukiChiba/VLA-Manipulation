@@ -2,7 +2,7 @@
 
 在 LIBERO 中复现 [SmolVLA](https://huggingface.co/lerobot/smolvla_libero)，训练无语言 ACT，对比指令改写和动作调度对机械臂抓取的影响。完整评测进行中。
 
-[项目文档](https://nayukichiba.github.io/VLA-Manipulation/project/) · [快速开始](docs/project/quickstart.md) · [命令速查](docs/project/commands.md) · [环境部署](docs/deployment/index.md) · [SwanLab](https://swanlab.cn/@NayukiChiba/VLA-Manipulation)
+[项目文档](https://nayukichiba.github.io/VLA-Manipulation/project/) · [快速开始](./docs/project/usage/quickstart.md) · [命令速查](./docs/project/usage/commands.md) · [环境部署](docs/deployment/index.md) · [SwanLab](https://swanlab.cn/@NayukiChiba/VLA-Manipulation)
 
 ## 一键复现
 
@@ -19,7 +19,7 @@ cd VLA-Manipulation
 uv run --no-project main.py reproduce --setup
 ```
 
-自动安装依赖、准备模型和示范、自检并执行实验。默认跑 1,200 个基准回合、8,000 步 ACT 训练和 900 个受控回合，会长时间占用 GPU。中断后在同一版本、设备和归档上重跑这条命令即可[续跑](docs/project/reproduction.md#resume)。
+自动安装依赖、准备模型和示范、自检并执行实验。默认跑 1,200 个基准回合、8,000 步 ACT 训练和 900 个受控回合，会长时间占用 GPU。中断后在同一版本、设备和归档上重跑这条命令即可[续跑](./docs/project/usage/reproduction.md#resume)。
 
 **Mac 或无 GPU 电脑**只核对仓库样本。下列命令自动准备测试环境，使用 CPU，不启动仿真。
 
@@ -43,6 +43,6 @@ uv run --locked pytest -q tests/test_reference.py
 | 五组对照 | `python main.py ablate plan` · `python main.py ablate pilot ACT_RUN` · `python main.py ablate run ACT_RUN` |
 | 看预算或用现有环境复现 | `python main.py reproduce --plan` · `python main.py reproduce` |
 
-[分阶段操作](docs/project/batch-commands.md) · [日志和曲线](docs/deployment/tracking.md) · [第三方来源](SOURCES.md)
+[分阶段操作](./docs/project/usage/batch-commands.md) · [日志和曲线](docs/deployment/tracking.md) · [第三方来源](SOURCES.md)
 
 </details>

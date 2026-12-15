@@ -26,10 +26,10 @@ search: false
 
 | 章节 | 读者应当能复核的问题 | 引用与证据 |
 | --- | --- | --- |
-| 摘要、引言与相关工作 | 问题适用于哪些任务，已有方法解决到哪一步 | 引用[讲义与课程论文](./requirements/references.md#lectures)，结合[论文对照表](../project/reading.md)和[基座来源](../project/references.md)核实具体论断 |
-| 方法 | 模型接收什么，预测几步，如何接入控制器，什么情况下改写或缩短动作 | 对照[七项技术要素](./requirements/technical.md#method)，查[策略接口](../project/policy.md)、[两项改进](../project/improvement.md)与 `plan.json`。说明所采用进阶技术的文献依据和实现位置 |
-| 数据与训练 | 哪些权重由本项目更新，如何划分示范和选模 | [示范清单](../project/dataset.md#reference)、[ACT 选择规则](../project/act.md#选择规则)、训练索引和权重摘要。明确区分上游训练与本次推理 |
-| 实验与结果 | 分母、初态、指标单位、比较对象、波动范围是否一致 | [协议](../project/protocol.md#统计口径)、`benchmark.json`、`controlled.json`、`episodes.csv`、`history.json`、`curve.json` |
+| 摘要、引言与相关工作 | 问题适用于哪些任务，已有方法解决到哪一步 | 引用[讲义与课程论文](./requirements/references.md#lectures)，结合[论文对照表](../project/experiments/reading.md)和[基座来源](../project/experiments/references.md)核实具体论断 |
+| 方法 | 模型接收什么，预测几步，如何接入控制器，什么情况下改写或缩短动作 | 对照[七项技术要素](./requirements/technical.md#method)，查[策略接口](../project/control/policy.md)、[两项改进](../project/experiments/improvement.md)与 `plan.json`。说明所采用进阶技术的文献依据和实现位置 |
+| 数据与训练 | 哪些权重由本项目更新，如何划分示范和选模 | [示范清单](../project/control/dataset.md#reference)、[ACT 选择规则](../project/control/act.md#选择规则)、训练索引和权重摘要。明确区分上游训练与本次推理 |
+| 实验与结果 | 分母、初态、指标单位、比较对象、波动范围是否一致 | [协议](../project/experiments/protocol.md#统计口径)、`benchmark.json`、`controlled.json`、`episodes.csv`、`history.json`、`curve.json` |
 | 失败、结论与局限 | 改善和退步分别发生在哪些场景，代价如何 | 同指令配对回放、[不同措辞诊断](#wording)、延迟与频率、无法判定的反例。四任务消融只解释该子集 |
 | 附录与声明 | 如何从图号定位到原始实验并复算 | 超参数、依赖和提交号、复现步骤、素材与实验编号对照表。组队注明分工，按[学术规范](./requirements/submission.md#integrity)在报告末尾说明 AI 工具和用途 |
 
@@ -55,7 +55,7 @@ search: false
 uv sync --locked --inexact --extra analysis
 ```
 
-确认 `paths.archive_dir` 指向含 `studies/` 和 `training/` 的归档根。若从云端复制，先按[迁移说明](../project/reproduction.md)核对目录与清单签名。下例列出可选目录，在提示处输入本轮登记的完整 `controlled_…` 目录名。它应与[冻结记录](./plan/experiments.md#freeze)一致。
+确认 `paths.archive_dir` 指向含 `studies/` 和 `training/` 的归档根。若从云端复制，先按[迁移说明](../project/usage/reproduction.md)核对目录与清单签名。下例列出可选目录，在提示处输入本轮登记的完整 `controlled_…` 目录名。它应与[冻结记录](./plan/experiments.md#freeze)一致。
 
 ```python
 from configs import paths
@@ -73,7 +73,7 @@ assert status["verified"] == status["total"] == 900
 assert status["complete_blocks"] == 60
 ```
 
-若列表为空，检查当前平台和备份层级。`KeyError` 表示输入值不在列表中。清单不全时查 `next` 和 `errors`，按[归档异常处理](../project/protocol.md#读取自己的归档)补齐后再生成。重复生成时，目标文件与已有内容不同会拒绝覆盖。保留原件，先查版本和原始数据。
+若列表为空，检查当前平台和备份层级。`KeyError` 表示输入值不在列表中。清单不全时查 `next` 和 `errors`，按[归档异常处理](../project/experiments/protocol.md#读取自己的归档)补齐后再生成。重复生成时，目标文件与已有内容不同会拒绝覆盖。保留原件，先查版本和原始数据。
 
 ## 单页评测与统计图
 

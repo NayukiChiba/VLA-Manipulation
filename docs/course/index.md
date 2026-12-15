@@ -12,9 +12,9 @@ search: false
 
 | 课程要求 | 本项目的安排 | 复核位置 |
 | --- | --- | --- |
-| [基座、改进与非 VLA 对照](./requirements/index.md#requirements) | 用官方权重复现 SmolVLA，自行训练无语言 ACT，比较语言处理与动作调度 | [模型与接口](../project/policy.md) · [来源与许可](../project/references.md) |
-| [进阶技术](./requirements/technical.md#method) | 研究高层指令检索与低层动作执行的分工，单独检验每个组件 | [改进假设](../project/improvement.md) |
-| [量化验证](./requirements/technical.md#experiments) | 四套标准任务复现与五组受控比较分别统计，区分测试种子与训练次数 | [分组与统计](../project/protocol.md) |
+| [基座、改进与非 VLA 对照](./requirements/index.md#requirements) | 用官方权重复现 SmolVLA，自行训练无语言 ACT，比较语言处理与动作调度 | [模型与接口](../project/control/policy.md) · [来源与许可](../project/experiments/references.md) |
+| [进阶技术](./requirements/technical.md#method) | 研究高层指令检索与低层动作执行的分工，单独检验每个组件 | [改进假设](../project/experiments/improvement.md) |
+| [量化验证](./requirements/technical.md#experiments) | 四套标准任务复现与五组受控比较分别统计，区分测试种子与训练次数 | [分组与统计](../project/experiments/protocol.md) |
 | [演示与归档](./requirements/submission.md#media) | 关联曲线、关键帧、视频、逐回合结果与实验编号 | [素材索引](./reports.md) · [核对表](./checklist.md) |
 
 以下是本项目的实施顺序。课程原件的九章及实际页码见[原件导航](./requirements/index.md)。
@@ -25,11 +25,11 @@ search: false
 
 | 评分项 | 复核动作 | 写入报告前还要检查 |
 | --- | --- | --- |
-| 环境与基线复现 15 分 | 从[环境验证](./plan/environment.md)找 T4 的两次独立重放，再看[单任务复算示例](../project/results.md)与[完整基准表](./plan/baseline.md#table) | 完整评测进行中。复算示例只覆盖一个任务，基准需核对四套件 1,200 项。T4 开发记录不并入正式结果 |
-| 改进方法 25 分 | 从[论文索引](./requirements/references.md)定位依据，按[控制原理](../project/control.md)和[指令、动作两个组件](../project/improvement.md)逐项核对源码及参数 | 为何设置约束、何时拒绝改写、何时缩短前缀。说明权重是否更新，并核对[只改推理的条款](./requirements/faq.md#finetune) |
-| 实验验证 25 分 | [检查点选择](../project/act.md#选择规则) → [五组配对](../project/protocol.md#五组对照) → [消融与冻结](./plan/experiments.md#pairs) | 保存各个种子的分母、正向与反向变化、均值和样本方差。校验 60 个完整配对块 |
-| 演示材料 10 分 | 从[原始回合](../project/evidence.md)找到首末帧和夹爪时刻，再按[素材索引](./reports.md#verify)核验选取的图表与短片 | [网页并排回放](../project/results.md#compare)使用两个不同初态，不能作为同初态改进证据。原始回放也没有交付用的字幕和时间戳 |
-| 代码与可复现性 15 分 | 从[批量命令](../project/batch-commands.md)查启动依赖，再按[权重导出和重载](./plan/submission.md#model)复测 | 记录每个阶段的执行提交。用独立目录核对模型接口、依赖与清单摘要 |
+| 环境与基线复现 15 分 | 从[环境验证](./plan/environment.md)找 T4 的两次独立重放，再看[单任务复算示例](../project/experiments/sample.md)与[完整基准表](./plan/baseline.md#table) | 完整评测进行中。复算示例只覆盖一个任务，基准需核对四套件 1,200 项。T4 开发记录不并入正式结果 |
+| 改进方法 25 分 | 从[论文索引](./requirements/references.md)定位依据，按[控制原理](../project/control/control.md)和[指令、动作两个组件](../project/experiments/improvement.md)逐项核对源码及参数 | 为何设置约束、何时拒绝改写、何时缩短前缀。说明权重是否更新，并核对[只改推理的条款](./requirements/faq.md#finetune) |
+| 实验验证 25 分 | [检查点选择](../project/control/act.md#选择规则) → [五组配对](../project/experiments/protocol.md#五组对照) → [消融与冻结](./plan/experiments.md#pairs) | 保存各个种子的分母、正向与反向变化、均值和样本方差。校验 60 个完整配对块 |
+| 演示材料 10 分 | 从[原始回合](../project/experiments/evidence.md)找到首末帧和夹爪时刻，再按[素材索引](./reports.md#verify)核验选取的图表与短片 | [网页并排回放](../project/experiments/sample.md#compare)使用两个不同初态，不能作为同初态改进证据。原始回放也没有交付用的字幕和时间戳 |
+| 代码与可复现性 15 分 | 从[批量命令](../project/usage/batch-commands.md)查启动依赖，再按[权重导出和重载](./plan/submission.md#model)复测 | 记录每个阶段的执行提交。用独立目录核对模型接口、依赖与清单摘要 |
 | 报告质量 10 分 | 依照[报告结构](./requirements/submission.md#report)和[论文与素材索引](./reports.md)定位每个数字、图号、原文和附件 | 逐项核对失败分析、引用、AI 使用声明、个人信息和组队分工，最后按[原件八项自查](./checklist.md#self-check)验收 |
 
 ## 1　先确定什么算成功
@@ -46,7 +46,7 @@ search: false
 
 ## 3　将两项改进拆开验证
 
-分别启用指令处理与动作调度，比较[相同条件下的五组策略](../project/protocol.md)。保留失败案例，检查各评测种子的均值、样本方差与延迟，再[锁定数据与视频](./plan/experiments.md)。
+分别启用指令处理与动作调度，比较[相同条件下的五组策略](../project/experiments/protocol.md)。保留失败案例，检查各评测种子的均值、样本方差与延迟，再[锁定数据与视频](./plan/experiments.md)。
 
 ## 4　整理报告与归档
 

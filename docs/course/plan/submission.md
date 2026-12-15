@@ -21,8 +21,8 @@ outputs/course/
 ## 1　让复核者找到同一份代码 {#code}
 
 1. 按[代码条款](../requirements/submission.md#code)选择完整工程目录或[公开仓库链接](https://github.com/NayukiChiba/VLA-Manipulation)。在 `code/` 的说明中给出各阶段的实际提交号、安装入口和运行环境。若三个阶段使用不同版本，逐一标注。当前默认分支可能已经更新。
-2. 保留 README、`pyproject.toml`、`uv.lock`、模块配置、源码和必要的数据准备说明，列出[示范来源与划分](../../project/dataset.md)、[权重来源与许可](../../project/references.md)、训练种子、评测种子、改写模板及超参数位置。涉及自采、清洗或重标注时，按[数据条款](../requirements/submission.md#model)附数据说明卡与预处理脚本。
-3. 写明[安装步骤](../../deployment/index.md)、[完整运行入口](../../project/commands.md#reproduce)、[断点恢复](../../project/act.md#resume)、[日志与迁移](../../project/reproduction.md)及[推理接口](../../project/policy.md#本地进程推理接口)。正式流程要读取 Git 提交并检查工作区。只随包放源码快照时，另给出克隆和检出固定提交的办法。
+2. 保留 README、`pyproject.toml`、`uv.lock`、模块配置、源码和必要的数据准备说明，列出[示范来源与划分](../../project/control/dataset.md)、[权重来源与许可](../../project/experiments/references.md)、训练种子、评测种子、改写模板及超参数位置。涉及自采、清洗或重标注时，按[数据条款](../requirements/submission.md#model)附数据说明卡与预处理脚本。
+3. 写明[安装步骤](../../deployment/index.md)、[完整运行入口](../../project/usage/commands.md#reproduce)、[断点恢复](../../project/control/act.md#resume)、[日志与迁移](../../project/usage/reproduction.md)及[推理接口](../../project/control/policy.md#本地进程推理接口)。正式流程要读取 Git 提交并检查工作区。只随包放源码快照时，另给出克隆和检出固定提交的办法。
 
 ## 2　导出被评测的权重 {#model}
 
@@ -35,7 +35,7 @@ python main.py act save ACT_RUN outputs/course/model
 
 核对 `policy.json` 中的 `act.step`、`act.file` 和 `act.sha256` 与受控清单一致。将选中的 `.safetensors`、`manifest.json`、`policy.json` 一起保留。如果在训练机上导出，将这三个文件完整复制回本机交付目录。禁止从另一轮训练补同名文件。
 
-**还要另附加载示例和说明。** `act save` 只写上述三份文件。说明中列出两路相机、8 维状态、7 维动作各维的含义与缩放、归一化方向、夹爪约定、指令模板与分词方式、训练步数和各策略触发条件。按[模型接口](../../project/policy.md#模型看到了什么)与[动作执行](../../project/policy.md#预测与执行)核对。公开 SmolVLA 和检索模型需按锁定版本另行准备，写清下载与加载入口。
+**还要另附加载示例和说明。** `act save` 只写上述三份文件。说明中列出两路相机、8 维状态、7 维动作各维的含义与缩放、归一化方向、夹爪约定、指令模板与分词方式、训练步数和各策略触发条件。按[模型接口](../../project/control/policy.md#模型看到了什么)与[动作执行](../../project/control/policy.md#预测与执行)核对。公开 SmolVLA 和检索模型需按锁定版本另行准备，写清下载与加载入口。
 
 以下示例可作为随包验证脚本的主体。在已准备 GPU 资源的项目根目录执行，交付文件应位于示例给出的相对位置。解压到其他位置时只改模型目录。验证阶段独占设备，避免干扰正式计时。
 
@@ -53,7 +53,7 @@ print(row["run_id"], row["reason"], row["steps"], row["metrics"])
 print(paths.runs_dir / row["run_id"] / "episode.mp4")
 ```
 
-按[最小验证](../../project/policy.md#推理包与最小验证)回读预留初态 47 的 `result.json`、动作日志和视频。再验证组合策略时将组名改为 `combined`。记录程序是否完成和任务是否成功，两项分别判断。这些回合不加入正式分母。
+按[最小验证](../../project/control/policy.md#推理包与最小验证)回读预留初态 47 的 `result.json`、动作日志和视频。再验证组合策略时将组名改为 `combined`。记录程序是否完成和任务是否成功，两项分别判断。这些回合不加入正式分母。
 
 ## 3　核对报告、图片、视频与评测表 {#materials}
 

@@ -1,6 +1,6 @@
 # 项目架构与组织
 
-根入口 `main.py` 委托 `src/vla_manipulation/launchers/cli.py`。依赖向内，平台细节只在外层出现。安装环境时由 `launchers/download.py` 读取路径、同步依赖并调用平台适配器，普通业务启动只调用公开 API。新增功能前对照[架构设计](../docs/project/architecture.md)核对职责与调用方。
+根入口 `main.py` 委托 `src/vla_manipulation/launchers/cli.py`。依赖向内，平台细节只在外层出现。安装环境时由 `launchers/download.py` 读取路径、同步依赖并调用平台适配器，普通业务启动只调用公开 API。新增功能前对照[架构设计](../docs/project/control/architecture.md)核对职责与调用方。
 
 | 位置 | 职责 | 现有例子 |
 | --- | --- | --- |
@@ -25,6 +25,6 @@
 
 ## 变更与验证
 
-领域规则不依赖 Torch、仿真器或文件系统。优先复用 LeRobot 的训练与评测能力。Notebook 只串联已有操作。实际结构见[架构设计](../docs/project/architecture.md)。
+领域规则不依赖 Torch、仿真器或文件系统。优先复用 LeRobot 的训练与评测能力。Notebook 只串联已有操作。实际结构见[架构设计](../docs/project/control/architecture.md)。
 
 新能力先明确输入输出和失败条件。纯规则使用固定样本测试，外部依赖用替身验证应用流程，最后在目标设备验证完整回合。GPU 测试与普通单测分开。只将已核验的匿名小样本、统计表与图加入 Git 白名单。原始批量归档和权重另行保存。

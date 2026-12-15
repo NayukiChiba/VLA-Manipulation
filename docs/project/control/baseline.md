@@ -2,7 +2,7 @@
 
 基线回答一个具体问题。给定 **同一条语言指令、相同的物体位置和机器人姿态**，公开权重能否让仿真器报告成功？这里加载已经在 LIBERO 上训练的 `lerobot/smolvla_libero`，没有梯度更新。训练自己的对照策略见 [ACT](./act.md)。
 
-只读代码或日志时，可以直接到[复算真实回合](#replay)。要产生新的记录，先按[部署说明](../deployment/index.md)在目标 GPU 上设置平台和激活环境。`download --training` 已经执行一次预留回合。下列步骤用于分开调试各环节或做两次独立复跑。
+只读代码或日志时，可以直接到[复算真实回合](#replay)。要产生新的记录，先按[部署说明](../../deployment/index.md)在目标 GPU 上设置平台和激活环境。`download --training` 已经执行一次预留回合。下列步骤用于分开调试各环节或做两次独立复跑。
 
 ## 1　先单独检查相机 {#setup}
 
@@ -40,7 +40,7 @@ python main.py baseline eval
 
 以下代码随站点从 `application/use_cases/evaluation/episode.py` 读取。`predict` 接收观测，`advance` 向环境提交一个动作，`record` 保存动作执行后的状态。批量与单回合共用这段实现。
 
-<<< ../../src/vla_manipulation/application/use_cases/evaluation/episode.py
+<<< ../../../src/vla_manipulation/application/use_cases/evaluation/episode.py
 
 :::
 
@@ -56,9 +56,9 @@ python main.py baseline describe
 
 本例取自 Colab T4 的两次预实验，提交 `085e6ef`，Spatial 任务 0，初态 0，种子 42。下方是第一次运行的回放。左侧为外部相机，右侧为腕部相机。
 
-<video controls preload="metadata" playsinline aria-label="Spatial 任务 0 的双视角抓取回放" src="../../outputs/runs/smolvla_libero_spatial_s42_20261214T153544449552Z/episode.mp4" style="width:100%;max-width:640px"></video>
+<video controls preload="metadata" playsinline aria-label="Spatial 任务 0 的双视角抓取回放" src="../../../outputs/runs/smolvla_libero_spatial_s42_20261214T153544449552Z/episode.mp4" style="width:100%;max-width:640px"></video>
 
-下面的代码只读 Git 中的两次回放。按[本地验证](./quickstart.md#offline)准备环境，不需要本地安装 Torch。它分别从逐步日志和汇总中取数，遇到步号断裂、视频改变或首末帧数量不符会在断言处停止。适合在根目录的项目 Python 解释器里执行。
+下面的代码只读 Git 中的两次回放。按[本地验证](../usage/quickstart.md#offline)准备环境，不需要本地安装 Torch。它分别从逐步日志和汇总中取数，遇到步号断裂、视频改变或首末帧数量不符会在断言处停止。适合在根目录的项目 Python 解释器里执行。
 
 ```python
 import json
@@ -154,7 +154,7 @@ python main.py baseline dev --limit 1
 python main.py baseline run --limit 1
 ```
 
-`dev` 用每套任务 0 的保留初态 46。`run` 默认从 Spatial 任务 0 的初态 1 开始，接着是初态 2。两条命令各自产生 `study=… commit=…`，这时找 `archive_dir/studies/<批次>/` 内的 ZIP。单回合的 `verify` 不能读取 ZIP。用[批量核验示例](./protocol.md#独立复算)读取基准，查看 `verified` 和 `next`，再决定是否执行剩余回合。
+`dev` 用每套任务 0 的保留初态 46。`run` 默认从 Spatial 任务 0 的初态 1 开始，接着是初态 2。两条命令各自产生 `study=… commit=…`，这时找 `archive_dir/studies/<批次>/` 内的 ZIP。单回合的 `verify` 不能读取 ZIP。用[批量核验示例](../experiments/protocol.md#独立复算)读取基准，查看 `verified` 和 `next`，再决定是否执行剩余回合。
 
 ## 出错停在哪一步 {#errors}
 
@@ -169,4 +169,4 @@ python main.py baseline run --limit 1
 | `episode` | 读最后一条完整 JSON 行。检查动作维数、非有限值和最后的观测 |
 | `video` | 逐步日志可能已写完，仍需检查磁盘、FFmpeg 与回读帧数。修复后重跑，保留故障目录 |
 
-单回合重试生成新编号。已有批量记录按[恢复规则](./reproduction.md)处理，两种目录不能互换。
+单回合重试生成新编号。已有批量记录按[恢复规则](../usage/reproduction.md)处理，两种目录不能互换。

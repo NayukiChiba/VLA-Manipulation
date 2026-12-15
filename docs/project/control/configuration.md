@@ -1,6 +1,6 @@
 # 配置怎么改，怎样确认已生效
 
-假设你把项目从笔记本复制到 AutoDL，想沿用训练配方，把归档写到数据盘。先在 `configs/platform.yaml` 选择 `autodl`，再看 `download --dry-run` 打印的位置。默认磁盘布局合适时，这就是全部改动。若只想读一份别处的归档，可保持 `local`，直接给只读函数传目录，见[换机与复跑](./reproduction.md)。
+假设你把项目从笔记本复制到 AutoDL，想沿用训练配方，把归档写到数据盘。先在 `configs/platform.yaml` 选择 `autodl`，再看 `download --dry-run` 打印的位置。默认磁盘布局合适时，这就是全部改动。若只想读一份别处的归档，可保持 `local`，直接给只读函数传目录，见[换机与复跑](../usage/reproduction.md)。
 
 ## 1　看清本次进程读到了什么 {#inspect}
 
@@ -63,7 +63,7 @@ logging Local auto
 
 ::: details 展开本次构建使用的完整路径表
 
-<<< ../../configs/paths.yaml
+<<< ../../../configs/paths.yaml
 
 :::
 
@@ -93,7 +93,7 @@ done
 ```
 
 - 默认 `local` 解析到本仓库的 `.venv` 和 `outputs/runs`，`autodl` 也使用仓库的 `.venv`，批量归档移至数据盘。
-- `colab` 的环境在临时磁盘，批量归档指向 Drive。这里能打印出路径只说明解析成功。检查挂载和项目标志见 [Colab 部署](../deployment/colab.md#storage)。
+- `colab` 的环境在临时磁盘，批量归档指向 Drive。这里能打印出路径只说明解析成功。检查挂载和项目标志见 [Colab 部署](../../deployment/colab.md#storage)。
 - `"{runs_dir}/tracking"` 形式的引用只能放在开头。先解析被引用字段的最终值，再接上后缀。未知字段、空字符串或互相引用导致的循环都会报错。`sdk_dir` 单独指定，在外置归档场景中仍须位于工作目录内。
 
 ## 3　按问题找业务配置 {#modules}
@@ -107,11 +107,11 @@ done
 | 四套件预算 | `study.yaml` 的 `limits`、`tasks`、`seeds`、`per_seed`、`first_state`、`development_state` | `baseline plan` 的 `cases`。批量逐项覆盖同名的单回合设置 |
 | 示范来源与划分 | `dataset.yaml` 的 `repo`、`revision`、`split_seed`、`validation_fraction`、`instructions` | [数据清单](./dataset.md#check)的 `settings`、`groups` 和训练统计 |
 | 更新与选模 | `training.yaml` 的 `seed`、`steps`、`batch_size`、`lr`、`backbone_lr`、`save_every`、`validate_every` 等 | [ACT 训练计划与索引](./act.md#run-id) |
-| 候选检索和拒绝条件 | `language.yaml` 的模型、`min_score`、`min_margin`、`max_tokens`，`language_dev.yaml` 的 `positive`、`negative` | [指令验证](./improvement.md)与回合的 `language` |
-| 提前重规划 | `schedule.yaml` 的速度与夹爪阈值、连续步数和执行长度 | [调度规则](./improvement.md)与回合的 `decisions` |
-| 改写与光照 | `controlled.yaml` 的 `paraphrases`、`lighting_scale` | [配对评测](./protocol.md)清单与回合条件 |
-| 实验平台与记录模式 | `swanlab.yaml` 的 `platform`、`training_mode`、`mode`、`public`、`project` | [SwanLab](../deployment/tracking.md)的实验名、模式和回执 |
-| 旧实验的执行版本 | `reproduction.yaml`、`experiments/preliminary.yaml` | 仅在[恢复冻结批次](./reproduction.md)时选择，日常 `reproduce` 使用当前提交 |
+| 候选检索和拒绝条件 | `language.yaml` 的模型、`min_score`、`min_margin`、`max_tokens`，`language_dev.yaml` 的 `positive`、`negative` | [指令验证](../experiments/improvement.md)与回合的 `language` |
+| 提前重规划 | `schedule.yaml` 的速度与夹爪阈值、连续步数和执行长度 | [调度规则](../experiments/improvement.md)与回合的 `decisions` |
+| 改写与光照 | `controlled.yaml` 的 `paraphrases`、`lighting_scale` | [配对评测](../experiments/protocol.md)清单与回合条件 |
+| 实验平台与记录模式 | `swanlab.yaml` 的 `platform`、`training_mode`、`mode`、`public`、`project` | [SwanLab](../../deployment/tracking.md)的实验名、模式和回执 |
+| 旧实验的执行版本 | `reproduction.yaml`、`experiments/preliminary.yaml` | 仅在[恢复冻结批次](../usage/reproduction.md)时选择，日常 `reproduce` 使用当前提交 |
 
 ## 4　只改一次实验的参数 {#overrides}
 
@@ -149,4 +149,4 @@ VLA_EXPERIMENT=short_episode VLA_EVALUATION_SEED=44 python -c "from configs impo
 | 修改了变量却没生效 | 先重开进程。路径变量必须在进程环境中。业务变量按 `VLA_模块名_字段名` 大写拼接，未知变量未必报错，应回读最终值 |
 | `配置与预登记的基准范围不一致` | `domain/evaluation/study.py` 对套件、种子、初态与预算另有约束。小规模调试使用 `--limit`，不要删改正式清单 |
 
-配置加载测试见 `tests/test_config.py`，平台与路径隔离见 `tests/test_platforms.py`。改动影响清单后，应重新核对计划、数据摘要与[恢复条件](./reproduction.md)，禁止把旧实验目录改名复用。
+配置加载测试见 `tests/test_config.py`，平台与路径隔离见 `tests/test_platforms.py`。改动影响清单后，应重新核对计划、数据摘要与[恢复条件](../usage/reproduction.md)，禁止把旧实验目录改名复用。

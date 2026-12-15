@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 刚克隆的仓库 | [安装环境](#download) | 看 `venv` 和 `archive`，确认所用平台 |
 | 一张能渲染的 GPU | [SmolVLA 单回合](#baseline) | 看首帧、成功标志、独立回合编号 |
-| 两段独立运行的记录 | [定位首个动作分歧](./baseline.md#verify) | 用 `verify` 读取已有轨迹 |
+| 两段独立运行的记录 | [定位首个动作分歧](../control/baseline.md#verify) | 用 `verify` 读取已有轨迹 |
 | 四任务示范或未完成训练 | [ACT 数据、训练与恢复](#act) | 区分数据完整性、更新步和权重摘要 |
 | 一次已完成的 ACT 训练 | [五组对照](#ablate) | 区分候选回放、联调和正式样本 |
 | 若干已有批次 | [按阶段补齐](#reproduce) · [核对进度](./batch-commands.md#audit) | 检查批次签名和剩余回合 |
@@ -18,9 +18,9 @@
 | 看到的值 | 从哪里取得 | 用在哪里 |
 | --- | --- | --- |
 | `smolvla_libero_spatial_s42_…Z` | `baseline eval` 最初的 `run_id=` | `baseline verify` 需要两个不同的完整编号，不传文件路径 |
-| `benchmark_…`、`controlled_…` | 批量命令的 `study=` 行，或 `studies/` 下的目录名 | 定位 `plan.json` 与回合 ZIP，交给 [audit](./protocol.md#独立复算) 复算 |
-| `act_…` | 训练输出的 `run` 字段或 [训练目录扫描](./act.md#run-id) | 下文用 `ACT_RUN` 表示。传入完整目录名，包含 `act_` 和 16 位摘要前缀 |
-| `wok73vax` 这样的短编号 | SwanLab 网页地址末段，在线训练还可看 `swanlab/online.id` | [云端查询](../deployment/tracking.md#核对云端)，不能代替训练编号 |
+| `benchmark_…`、`controlled_…` | 批量命令的 `study=` 行，或 `studies/` 下的目录名 | 定位 `plan.json` 与回合 ZIP，交给 [audit](../experiments/protocol.md#独立复算) 复算 |
+| `act_…` | 训练输出的 `run` 字段或 [训练目录扫描](../control/act.md#run-id) | 下文用 `ACT_RUN` 表示。传入完整目录名，包含 `act_` 和 16 位摘要前缀 |
+| `wok73vax` 这样的短编号 | SwanLab 网页地址末段，在线训练还可看 `swanlab/online.id` | [云端查询](../../deployment/tracking.md#核对云端)，不能代替训练编号 |
 
 每个表格的第一列都省略了 `python main.py`。同一行有多种示例时按需选一条。查看选项要在最后一级后加 `--help`。
 
@@ -43,7 +43,7 @@ python main.py ablate run --help
 | `download --deps-only` | 尝试安装可用依赖，到资源准备前停止。可用于无 GPU 开发机 |
 | `download --training` | 要求 GPU 和完整自检成功。不满足训练条件时返回失败，成功后仍须另行启动 ACT 训练 |
 
-后三个选项互斥。只需要看代码或核对仓库样本，走[轻量环境](../deployment/index.md#offline)。逐组失败后的处理见[安装器执行顺序](../deployment/index.md#installer)。参数由 `launchers/args/runtime.py` 注册。
+后三个选项互斥。只需要看代码或核对仓库样本，走[轻量环境](../../deployment/index.md#offline)。逐组失败后的处理见[安装器执行顺序](../../deployment/index.md#installer)。参数由 `launchers/args/runtime.py` 注册。
 
 ## baseline　SmolVLA {#baseline}
 
@@ -59,7 +59,7 @@ python main.py ablate run --help
 
 - `setup` 与 `eval` 支持 `--device cuda` 和 `--device cpu`。省略时用 `model.yaml` 的 `device`，默认 `cuda`。显式选 CPU 仍需要仿真、资产与适配的渲染环境。普通开发机直接用 `verify`。
 - `dev` 和 `run` 支持 `--limit N`，N 为正整数，默认无上限。设为 1 最多新增一个回合。单回合的控制步上限由配置决定。
-- 选项与位置参数见 `launchers/args/evaluation/baseline.py`。先看[第一个回合](./baseline.md)，再看[初态与种子分配](./protocol.md#初态怎样分配)。
+- 选项与位置参数见 `launchers/args/evaluation/baseline.py`。先看[第一个回合](../control/baseline.md)，再看[初态与种子分配](../experiments/protocol.md#初态怎样分配)。
 
 ## act　示范、训练与选模 {#act}
 
@@ -84,7 +84,7 @@ python main.py act resume --until 2000
 python main.py act resume
 ```
 
-`launchers/args/training/act.py` 注册 ACT 子命令，并调用同目录 `data.py` 的 `register` 挂载 `act data` 下的 `prepare` 和 `check`。核对[示范目录](./dataset.md#check)、[恢复索引](./act.md#resume)和[推理包包含的文件](./policy.md#推理包与最小验证)。`act save` 的目录参数是显式路径，相对路径基于命令工作目录。
+`launchers/args/training/act.py` 注册 ACT 子命令，并调用同目录 `data.py` 的 `register` 挂载 `act data` 下的 `prepare` 和 `check`。核对[示范目录](../control/dataset.md#check)、[恢复索引](../control/act.md#resume)和[推理包包含的文件](../control/policy.md#推理包与最小验证)。`act save` 的目录参数是显式路径，相对路径基于命令工作目录。
 
 ## ablate　五组配对比较 {#ablate}
 
@@ -113,10 +113,10 @@ python main.py act resume
 
 ## 入口如何分派 {#dispatch}
 
-[参数注册](https://github.com/NayukiChiba/VLA-Manipulation/tree/main/src/vla_manipulation/launchers/args)只定义选项和帮助，下面是将这些参数送到公开函数的完整源码。读代码时先找 `args.command`，再找 `args.step`。离线核验、成图和推理集成走 [Python 接口](./architecture.md)。
+[参数注册](https://github.com/NayukiChiba/VLA-Manipulation/tree/main/src/vla_manipulation/launchers/args)只定义选项和帮助，下面是将这些参数送到公开函数的完整源码。读代码时先找 `args.command`，再找 `args.step`。离线核验、成图和推理集成走 [Python 接口](../control/architecture.md)。
 
 ::: details 展开 launchers/cli.py
 
-<<< ../../src/vla_manipulation/launchers/cli.py
+<<< ../../../src/vla_manipulation/launchers/cli.py
 
 :::

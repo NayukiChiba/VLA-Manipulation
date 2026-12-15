@@ -1,6 +1,6 @@
 # SwanLab 实验记录
 
-[项目看板](https://swanlab.cn/@NayukiChiba/VLA-Manipulation)中，[AutoDL-SmolVLA-Benchmark-b6ca1929](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/wok73vax)按清单顺序展示已核验的回合。横轴为回合序号。累计成功率会受任务先后顺序影响，完整分数按[实验协议](../project/protocol.md)另行计算。
+[项目看板](https://swanlab.cn/@NayukiChiba/VLA-Manipulation)中，[AutoDL-SmolVLA-Benchmark-b6ca1929](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/wok73vax)按清单顺序展示已核验的回合。横轴为回合序号。累计成功率会受任务先后顺序影响，完整分数按[实验协议](../project/experiments/protocol.md)另行计算。
 
 ## 先判断这条命令会留下什么
 
@@ -102,7 +102,7 @@ python main.py act resume
 
 ## 从归档复算
 
-下例需要一份完整的基准归档。将 `BENCHMARK_ID` 换成实际的 `benchmark_…` 目录名。为避免误发，先检查复算模式并调用离线接口。只有 Git 中的单包样本时，用[单包复核](../project/reproduction.md#inspect)，不要强行导出总体分数。
+下例需要一份完整的基准归档。将 `BENCHMARK_ID` 换成实际的 `benchmark_…` 目录名。为避免误发，先检查复算模式并调用离线接口。只有 Git 中的单包样本时，用[单包复核](../project/usage/reproduction.md#inspect)，不要强行导出总体分数。
 
 ```python
 import json
@@ -131,7 +131,7 @@ print(sorted(points[0][1]))
 | benchmark | `studies/benchmark_*` 目录 | 三个种子，须核验 1,200 回合 |
 | controlled | `studies/controlled_*` 目录 | 三个种子，须核验 900 回合与 60 个配对块 |
 
-在线与离线回执分别保存。复算入口和实时训练使用不同实验，切勿将种子间的连线解释为训练进展。SwanLab 只保存选定的指标，原始日志、视频和恢复状态见[归档迁移](../project/reproduction.md)。
+在线与离线回执分别保存。复算入口和实时训练使用不同实验，切勿将种子间的连线解释为训练进展。SwanLab 只保存选定的指标，原始日志、视频和恢复状态见[归档迁移](../project/usage/reproduction.md)。
 
 ## 核对云端
 

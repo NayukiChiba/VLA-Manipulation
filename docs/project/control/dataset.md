@@ -7,13 +7,13 @@
 | 刚克隆仓库，想知道训练集里有什么 | [离线核对随仓库的清单](#reference)，无需 GPU 或下载数据 |
 | 已在训练机完成 `download --training` | 直接运行 [`act data check`](#check)，自检已经准备了示范 |
 | 只安装了依赖，或换机器后发现示范缺失 | [准备与核查](#准备与核查)，核对磁盘、平台初始化及路径后再准备 |
-| 准备好的数组已经复制到新盘 | 先设置 [`dataset_dir`](./reproduction.md)，再核验，避免重复解码 |
+| 准备好的数组已经复制到新盘 | 先设置 [`dataset_dir`](../usage/reproduction.md)，再核验，避免重复解码 |
 
 ## 离线核对示范清单 {#reference}
 
 仓库内的 [`outputs/runs/reference/dataset.json`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/outputs/runs/reference/dataset.json) 是一份已生成的清单。它足够复算划分和样本数。训练还需相应的图像、状态和动作数组。
 
-在仓库根目录激活[项目环境](../deployment/index.md)，打开 `python`，粘贴以下代码。它只读随仓库的文件，适合在开发机检查。
+在仓库根目录激活[项目环境](../../deployment/index.md)，打开 `python`，粘贴以下代码。它只读随仓库的文件，适合在开发机检查。
 
 ```python
 import json
@@ -63,13 +63,13 @@ validation 34 5747
 2. 对轨迹编号 `eid`，计算字符串 `42/<eid>` 的 UTF-8 字节的 SHA-256，按摘要升序排列。在 Goal 的 43 条轨迹里，取前 `round(43 × 0.2) = 9` 条作验证，余下 34 条训练。验证条数最少 1 条，最多总数减 1。
 3. 对两个分区分别按轨迹号升序写入清单。每条轨迹的全部帧归入同一分区。训练、验证共享任务，不能把验证误差解释为未见任务上的泛化表现。
 
-这些原始指令还会进入[指令检索](./improvement.md)的候选库。开发表达和正式改写不进入库。ACT 输入只包含相机和机器人状态。
+这些原始指令还会进入[指令检索](../experiments/improvement.md)的候选库。开发表达和正式改写不进入库。ACT 输入只包含相机和机器人状态。
 
 ## 准备与核查
 
 ### 1. 确认环境和磁盘 {#paths}
 
-以下命令在目标机器的项目根目录执行。先完成[安装与平台选择](../deployment/index.md)，激活 `download` 打印的环境。两个数据命令都需要 NumPy、PyArrow、PyAV 和 Hugging Face Hub。命令本身不训练模型。普通 local 主机只需数据依赖。Colab 先[挂载 Drive](../deployment/colab.md#storage)。AutoDL 首次在空归档上必须用 [`download --training`](../deployment/local-gpu.md#reproduce) 初始化设备标记并准备示范，只装依赖会导致两个数据命令在设备检查时停止。
+以下命令在目标机器的项目根目录执行。先完成[安装与平台选择](../../deployment/index.md)，激活 `download` 打印的环境。两个数据命令都需要 NumPy、PyArrow、PyAV 和 Hugging Face Hub。命令本身不训练模型。普通 local 主机只需数据依赖。Colab 先[挂载 Drive](../../deployment/colab.md#storage)。AutoDL 首次在空归档上必须用 [`download --training`](../../deployment/local-gpu.md#reproduce) 初始化设备标记并准备示范，只装依赖会导致两个数据命令在设备检查时停止。
 
 ```bash
 python -c "from configs import paths; print(paths.platform, paths.dataset_dir)"

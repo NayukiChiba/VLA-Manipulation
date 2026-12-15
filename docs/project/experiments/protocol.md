@@ -23,7 +23,7 @@
 | 1–10、11–20、21–30 | 完整基准 | 依次 42、43、44 |
 | 31–35、36–40、41–45 | 五组配对，只用每套件任务 0 | 依次 42、43、44 |
 | 46 | 默认开发回合、候选检查点回放和联调 | 42 |
-| 47 | [导出包验证](./policy.md#推理包与最小验证) | 默认 42 |
+| 47 | [导出包验证](../control/policy.md#推理包与最小验证) | 默认 42 |
 | 48–49 | 预留，默认流程不使用 | — |
 
 例如，`libero_goal` 的任务 0 在种子 43 下用 11–20 跑完整基准，用 36–40 跑对照。对照的第一个初态 36 先评测标准条件下的五组，再依次评测改写和降光下的五组。一个固定场景共 15 个回合，称为一个配对块。正式实验共有 60 个块。
@@ -32,7 +32,7 @@
 
 ### 在 CPU 上核对预算和顺序
 
-在仓库根目录激活[项目环境](../deployment/index.md)。以下两条命令打印 JSON，不加载权重、不创建评测目录。
+在仓库根目录激活[项目环境](../../deployment/index.md)。以下两条命令打印 JSON，不加载权重、不创建评测目录。
 
 ```bash
 python main.py baseline plan
@@ -69,7 +69,7 @@ print([(c["condition"], c["group"]) for c in cases[:15]])
 
 ## 完整基准的复跑入口
 
-准备好 [GPU 环境](../deployment/local-gpu.md) 并跑通[基线](./baseline.md)后，在同一提交、同一设备和同一配置下执行。保持 Git 工作区干净，允许仅有 `configs/platform.yaml` 的未暂存修改。这组命令面向新实验。接续已有 `db4129c` 实验用 [AutoDL 冻结版本说明](../deployment/local-gpu.md#reproduce)。Colab `0f304fc` 只保留为预实验。
+准备好 [GPU 环境](../../deployment/local-gpu.md) 并跑通[基线](../control/baseline.md)后，在同一提交、同一设备和同一配置下执行。保持 Git 工作区干净，允许仅有 `configs/platform.yaml` 的未暂存修改。这组命令面向新实验。接续已有 `db4129c` 实验用 [AutoDL 冻结版本说明](../../deployment/local-gpu.md#reproduce)。Colab `0f304fc` 只保留为预实验。
 
 ```bash
 python main.py baseline dev
@@ -94,7 +94,7 @@ python main.py baseline run
 | 逐步输入与结果 | 包内 `steps.jsonl`、`initial.png`、`terminal.png`、`episode.mp4` | 每行的 `chunk`、`raw`、`action`、`state` 与结束标志 |
 | 单次执行异常 | 同目录的 `errors/<回合键>_<会话>.json` | `session`、`case`、异常类型 `error` 和批次 `signature` |
 
-`paths.runs_dir/studies/<批次>/runs/<会话>/<回合键>/` 保存本次执行的散文件。外置归档时，查看持久化 ZIP 要用 `paths.archive_dir`。前者的同名计划文件不能证明 ZIP 已写入。详见[迁移与恢复](./reproduction.md)。
+`paths.runs_dir/studies/<批次>/runs/<会话>/<回合键>/` 保存本次执行的散文件。外置归档时，查看持久化 ZIP 要用 `paths.archive_dir`。前者的同名计划文件不能证明 ZIP 已写入。详见[迁移与恢复](../usage/reproduction.md)。
 
 新回合在编码后先解码检查，再打包六个文件和 `manifest.json`。`study_store.unpack` 核对文件列表、摘要、步号和结束标志。`publish` 写入临时文件、回读后改名。进程中断后，未发布的 `.part` 不计入进度。已有 ZIP 损坏会停止续跑。先保留故障副本，确认损坏后将该包移出批次目录，再按原条件补测。禁止编辑结果或换初态。
 
@@ -120,7 +120,7 @@ python main.py baseline run
 
 ## 受控实验的复跑入口
 
-先按[训练说明](./act.md)完成 ACT 训练。将下面的 `ACT_RUN` 替换为训练返回的完整 `act_…` 目录名。需要同一份示范清单、四个候选权重、公开 VLA 与 MiniLM 文件。
+先按[训练说明](../control/act.md)完成 ACT 训练。将下面的 `ACT_RUN` 替换为训练返回的完整 `act_…` 目录名。需要同一份示范清单、四个候选权重、公开 VLA 与 MiniLM 文件。
 
 ```bash
 python main.py act check ACT_RUN
@@ -138,7 +138,7 @@ python main.py ablate run ACT_RUN
 | 4. 完成联调 | 同一个 `pilot_…` | 共 60 个包、4 个完整块。检查检索、调度、光照和配对。开发成绩独立保存 |
 | 5. 正式对照 | `controlled_…` | 每套件 15 个块 × 15 个包，合计 900 个包、60 个完整块 |
 
-`ablate run ACT_RUN --limit 1` 可限制为只新增一个**正式**回合。联调请用 `pilot`。单步命令相互独立，`reproduce` 才会按顺序核验前一阶段并继续下一阶段。[完整流程](./reproduction.md)与分步执行选一种即可。
+`ablate run ACT_RUN --limit 1` 可限制为只新增一个**正式**回合。联调请用 `pilot`。单步命令相互独立，`reproduce` 才会按顺序核验前一阶段并继续下一阶段。[完整流程](../usage/reproduction.md)与分步执行选一种即可。
 
 ## 统计口径
 

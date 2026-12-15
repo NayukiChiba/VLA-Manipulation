@@ -18,4 +18,4 @@ uv run --no-sync pytest -q tests/test_reference.py
 | [language.json](language.json) | 查看指令检索的正负例和实际输入，可对照 [SwanLab 开发记录](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/reoxyum8) |
 | [schedule.json](schedule.json) | 查看四个开发回合的动作块触发记录 |
 
-在本目录运行 `shasum -a 256 -c SHA256SUMS`，或在 Linux 上用 `sha256sum -c SHA256SUMS`。在仓库根目录也可以运行 `uv run --no-sync pytest -q tests/test_reference.py`。完整训练状态和评测归档的迁移见[运行与复现](../../../docs/project/reproduction.md)。
+在本目录运行 `shasum -a 256 -c SHA256SUMS`，或在 Linux 上用 `sha256sum -c SHA256SUMS`。在仓库根目录也可以运行 `uv run --no-sync pytest -q tests/test_reference.py`。完整训练状态和评测归档的迁移见[运行与复现](../../../docs/project/usage/reproduction.md)。
