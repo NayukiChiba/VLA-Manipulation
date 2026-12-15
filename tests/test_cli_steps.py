@@ -99,3 +99,31 @@ def test_training_commands_only():
     from src.vla_manipulation.launchers.args import parser
 
     assert "{download,baseline,act,ablate,reproduce}" in parser().format_usage()
+
+
+@pytest.mark.parametrize(
+    ("command", "operation", "result", "rate"),
+    [
+        ("baseline dev", "study", {"completed": 3, "resumed": 1}, "6.00"),
+        ("ablate run act_test", "ablate", {"completed": 0, "resumed": 900}, None),
+        (
+            "act curve act_test",
+            "ablate",
+            {"checkpoints": [{"completed": 1}, {"completed": 3}]},
+            "8.00",
+        ),
+    ],
+)
+def test_evaluation_wall_clock(command, operation, result, rate, monkeypatch, capsys):
+    from src.vla_manipulation.launchers import cli
+
+    monkeypatch.setattr(cli, "configure_runtime", lambda: None)
+    monkeypatch.setattr(api, operation, lambda *a, **kw: result)
+    monkeypatch.setattr(sys, "argv", ["main.py", *command.split()])
+    monkeypatch.setattr(cli, "perf_counter", iter([2, 32]).__next__)
+    main()
+    output = capsys.readouterr().out
+    if rate:
+        assert f"batch_seconds=30.00 episodes_per_min={rate}" in output
+    else:
+        assert "episodes_per_min" not in output
