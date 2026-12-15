@@ -1,36 +1,47 @@
 # SwanLab 实验记录
 
-原始证据优先保存在隔离的 Drive 项目目录。训练和评测不依赖跟踪服务。需要对比曲线时，在另一个干净检出里执行 `track`，程序先复核归档，再将白名单内的数值另存为 `outputs/tracking/<类型>_<摘要>/series.json`。不向 SDK 传入原始文本、图像、环境变量或路径作为指标。
+[项目看板](https://swanlab.cn/@NayukiChiba/VLA-Manipulation)中，[4090 D 基准进度](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/wok73vax)按清单顺序展示已核验的回合。横轴为回合序号。累计成功率会受任务先后顺序影响，完整分数按[实验协议](../project/protocol.md)另行计算。
 
-## 记录环境
+## 训练时查看曲线
 
-在 Colab 的记录工作区运行以下命令。SwanLab 0.10.7 与仿真所用的 protobuf 版本不同，两个可选组互斥。不要同步到正在评测的解释器。
+`download` 在同一个项目环境里安装 SwanLab、LeRobot 与 PyTorch，依赖锁选用 protobuf 6.33.6。无需另建解释器。在线记录需要在本机被忽略的 `.env` 或进程环境提供 `SWANLAB_API_KEY` 和 `WHU_SWANLAB_WORKSPACE`。不要把密钥写入命令、公开配置或日志。
 
-```bash
-export UV_PROJECT_ENVIRONMENT=/content/py-env/vla-tracking
-uv sync --locked --extra tracking --no-dev --python 3.12
-tracker="$UV_PROJECT_ENVIRONMENT/bin/python"
-root=/content/drive/MyDrive/VLA-Manipulation/outputs
-"$tracker" main.py track language "$root/language/7321180371094b13eda8e8dc9527386233c54c51cefcc0dc43e49db9601562a6.json"
-```
-
-默认离线。上传前检查本地的 `series.json`。在线时只向当前进程提供 `SWANLAB_API_KEY` 和 `WHU_SWANLAB_WORKSPACE`，在相同命令末尾加 `--online`。禁止把密钥、完整环境文件或登录凭据放进 notebook、Drive 或 Git。目标限定为独立的公开项目 `VLA-Manipulation`。终端捕获、硬件监控与环境探针关闭。
-
-## 来源与横轴
-
-| 类型 | 来源 | 步号 | 复核条件 |
-| --- | --- | --- | --- |
-| language | 一份开发记录 JSON | 1 | 文件摘要、模型配置、数据清单和样本数 |
-| training | `training/act_*` 目录 | 实际更新步 | 完整训练历史和定期验证记录 |
-| benchmark | `studies/benchmark_*` 目录 | 评测种子 | 全部 1,200 个包通过复算 |
-| controlled | `studies/controlled_*` 目录 | 评测种子 | 900 个包与 60 个配对块全部通过复算 |
-
-同一份来源在本地按模式分别保存回执。已有回执时直接返回。跨会话重试前先检查历史实验并恢复回执，防止重复上传。用回执的实际运行编号通过 SDK 配套的 CLI 回读。评测曲线的横轴代表不同种子，连线不表示学习进展。
+在 [GPU 环境](./local-gpu.md)完成资源准备后，运行以下两段命令可以验证断点恢复。
 
 ```bash
-"$UV_PROJECT_ENVIRONMENT/bin/swanlab" api run series "$WHU_SWANLAB_WORKSPACE/VLA-Manipulation/$RUN_ID"
+python main.py act train --until 1000
+python main.py act resume
 ```
 
-## Colab 回读
+- `configs/swanlab.yaml` 的 `training_mode: auto` 在两项凭据齐全时使用在线模式，缺少时离线保存。可显式指定 `online` 或 `offline`。在线初始化失败会报错，请核对凭据和网络后从最近的完整状态恢复。
+- 每个更新步记录 `train/loss`、`train/norm`。每 2,000 步追加同一步的 `validation/l1`。终端、源代码、环境和硬件探针关闭。在线实验名来自训练编号，云端编号保存在训练目录的 `swanlab/online.id`。迁移训练时一并保留。
+- 离线模式将日志写入训练目录的 `swanlab/`，按分段分别保存。登录后按 SDK 提示用 `swanlab sync 日志目录` 上传。切换在线模式不会自动补传此前离线记录。
+- 已经启动的历史版本可由本地只读同步归档。旧版 ACT 每 1,000 步提交一次完整的训练历史，曲线随检查点成批更新。回合监控可能滞后于设备上的实际进度。
 
-[开发实验 reoxyum8](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/reoxyum8) 关联文件摘要 `73211803`。通过 CLI 的 `series` 和 `summary` 回读，五个键中包含 12 次正确选择、0 次错误替换与 23.60 ms 的 CPU 检索中位数。这一记录仅检查文本选择与日志传输。
+## 从归档复算
+
+在已激活环境里替换下表的 `KIND` 和 `SOURCE`。默认 `mode: offline`。核对 `outputs/runs/tracking/<类型>_<摘要>/series.json` 后，在命令末尾加 `--online` 可单独上传复算结果。
+
+```bash
+python main.py track KIND SOURCE
+```
+
+| KIND | SOURCE | 横轴与验收 |
+| --- | --- | --- |
+| language | `outputs/runs/diagnostics/instructions/<摘要>.json` | 1，检查文件名、模型、数据与样本数 |
+| training | 归档内的 `training/act_*` 目录 | 完整训练历史、更新步与定期验证 |
+| benchmark | `studies/benchmark_*` 目录 | 三个种子，须核验 1,200 回合 |
+| controlled | `studies/controlled_*` 目录 | 三个种子，须核验 900 回合与 60 个配对块 |
+
+在线与离线回执分别保存。复算入口和实时训练使用不同实验，切勿将种子间的连线解释为训练进展。SwanLab 只保存选定的指标，原始日志、视频和恢复状态见[归档迁移](../project/reproduction.md)。
+
+## 核对云端
+
+在已登录的终端替换 `RUN_ID`。第一条查看指标名，第二条查看最新步号与统计值。
+
+```bash
+swanlab api run series NayukiChiba/VLA-Manipulation/RUN_ID
+swanlab api run summary NayukiChiba/VLA-Manipulation/RUN_ID
+```
+
+[开发实验 reoxyum8](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/reoxyum8) 关联文件摘要 `73211803`。CLI 回读包含 12 次正确选择、0 次错误替换与 23.60 ms 的 CPU 检索中位数。该记录只检查文本选择与日志传输。
