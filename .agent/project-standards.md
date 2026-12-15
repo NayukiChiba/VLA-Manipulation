@@ -1,6 +1,6 @@
 # 项目架构与组织
 
-根入口 `main.py` 委托 `src/vla_manipulation/launchers/cli.py`。依赖向内，平台细节只在外层出现。安装环境时由 `launchers/bootstrap.py` 获取配置路径，普通业务启动只调用公开 API。新增功能前对照[架构设计](../docs/project/architecture.md)核对职责与调用方。
+根入口 `main.py` 委托 `src/vla_manipulation/launchers/cli.py`。依赖向内，平台细节只在外层出现。安装环境时由 `launchers/download.py` 读取路径、同步依赖并调用平台适配器，普通业务启动只调用公开 API。新增功能前对照[架构设计](../docs/project/architecture.md)核对职责与调用方。
 
 | 位置 | 职责 | 现有例子 |
 | --- | --- | --- |
@@ -10,13 +10,14 @@
 | `api/` | 只在包入口显式导出公开函数，组装细节放在 `_wiring.py` | `study`、`train`、`audit` |
 | `launchers/` | 参数分级注册、分派、进程退出和引导安装 | `args/training/act.py` 定义 ACT 命令组 |
 | `configs/` | 解析 YAML、路径和模块覆盖 | `from configs import paths` |
-| `scripts/` | 提供平台专用绑定和挂载检查，随后调用统一入口 | `scripts/autodl/`、`scripts/colab/` |
+| `scripts/` | 接收解析后的配置，完成平台专用绑定、挂载检查和归档同步 | `scripts/autodl/`、`scripts/colab/` |
 
 ## 依赖和调用方向
 
 - `domain` 保持独立。`application` 依赖 `domain`，并在应用层声明存储、时钟或外部服务接口。`infrastructure` 依赖接口定义并实现它们。
 - `api` 的组装代码从根目录 `configs` 获取配置，创建基础设施实现并注入用例。领域和应用层通过参数或依赖接口获得所需的数据和能力。
 - 启动层负责启动方式，接口层负责边界转换，用例负责执行流程。例如，CLI 解析套件和种子，API 组装策略与环境，`run_episode` 编排回合，归档适配器保存结果。
+- 启动层只有 `download.py` 可导入通用的 `scripts` 平台接口。具体平台名、驱动绑定和挂载约束保留在 `scripts/` 与配置包。所有依赖安装、可选组回退和资源自检调度都在源码中维护。
 - 启动层只注册 `download`、`baseline`、`data`、`act`、`ablate`、`reproduce`。离线分析、归档复核、推理集成与补传使用 Python 接口。参数放在 `launchers/args/` 下按功能维护，覆盖值由启动适配传给应用接口。仿真、训练和评估流程放在应用层及对应的基础设施实现中。安装与平台脚本也必须从路径配置取值。可配置的目录与归档内部格式分开管理。环境安装、依赖同步和云端配置在 `docs/deployment/` 中维护。
 
 详见 [对外接口与兼容性](interfaces.md) 和 [配置管理](configuration.md)。

@@ -5,7 +5,7 @@
 [路径清单](../configs/paths.yaml)集中声明可配置的文件和目录。只有 `configs/_loader.py` 定位仓库根目录。业务模块从 `configs` 导入 `paths`，不根据工作目录、脚本深度或机器环境猜测项目位置。
 
 1. 仓库根目录由配置包定位，`paths.root` 始终是当前检出。引导文件为根目录下的 `configs/paths.yaml`，机器覆盖为不提交的 `configs/paths.local.yaml`。
-2. 同名字段依次按默认路径、本地覆盖、进程环境变量 `VLA_<大写字段名>` 生效。虚拟环境优先尊重 uv 的 `UV_PROJECT_ENVIRONMENT`。路径在读取 dotenv 之前确定。
+2. `configs/platform.yaml` 只设置 `platform`，可选 `local`、`autodl`、`colab`，进程变量 `VLA_PLATFORM` 优先。路径依次按默认路径、`paths.yaml` 中该平台的默认值、本地覆盖、进程环境变量 `VLA_<大写字段名>` 生效。虚拟环境优先尊重 uv 的 `UV_PROJECT_ENVIRONMENT`。路径在读取 dotenv 之前确定。
 3. 相对路径从 `paths.root` 解析，可写绝对路径和 `~`。引号内的 `"{runs_dir}/tracking"` 引用最终生效的上级目录。引用只允许在开头，循环、未知字段与空串会报错。本地写 `null` 恢复该字段的默认值。
 4. `paths.config_dir` 决定从哪里加载业务 YAML，修改它不会改变 Git 工作区。依次应用模块默认值、`VLA_EXPERIMENT` 选择的实验文件、`.env`、进程环境变量和调用方显式参数。进程中使用 `VLA_模块名_字段名` 的大写形式，如 `VLA_EVALUATION_SEED`。配置在导入时读取，修改后重启进程或内核。
 
@@ -13,6 +13,7 @@
 
 | 文件 | 职责 |
 | --- | --- |
+| `platform.yaml` | 选择运行平台，默认 local。同步决定 SwanLab 自动平台标签 |
 | `paths.yaml` | 根入口、环境、输出、示范、运行锁、模型位置和平台路径 |
 | `model.yaml`、`dataset.yaml` | 基座和视觉语言骨干修订、示范来源、轨迹划分和指令 |
 | `evaluation.yaml` | 单回合任务、初态、控制方式和频率 |
@@ -31,6 +32,7 @@
 ```python
 from configs import evaluation_config, paths, study_config, training_config
 
+platform = paths.platform
 batch_size = training_config["batch_size"]
 control_hz = evaluation_config["control_hz"]
 seeds = study_config["seeds"]
