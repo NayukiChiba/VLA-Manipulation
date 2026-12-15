@@ -2,6 +2,18 @@
 
 [项目看板](https://swanlab.cn/@NayukiChiba/VLA-Manipulation)中，[4090 D 基准进度](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/wok73vax)按清单顺序展示已核验的回合。横轴为回合序号。累计成功率会受任务先后顺序影响，完整分数按[实验协议](../project/protocol.md)另行计算。
 
+## 区分预实验与正式数据
+
+初态 0 专门用于检查环境和推理。以下实验中可切换到日志、环境、配置和 `replay/episode` 视频查看原始记录。各次计时含加载和预热影响，不参与全量指标。
+
+| 独立记录 | 环境与结果 |
+| --- | --- |
+| [T4 默认渲染](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/2zfyyayb) | Mesa，两次第 80 步成功 |
+| [T4 NVIDIA EGL](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/81khr3un) | 两次第 77 步成功，仓库附带这两次回放 |
+| [4090 D 自检](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/cw12zsxn) | 第 79 步成功 |
+
+评测进度实验按清单顺序展示 `progress/episodes`、`progress/running_success_rate` 与单回合时延。归档补传的日志时间是上传时间，原始回合耗时来自日志行末的秒数。历史环境按执行时采集的版本恢复，未记录的资源利用率无法追溯。
+
 ## 训练时查看曲线
 
 `download` 在同一个项目环境里安装 SwanLab、LeRobot 与 PyTorch，依赖锁选用 protobuf 6.33.6。无需另建解释器。在线记录需要在本机被忽略的 `.env` 或进程环境提供 `SWANLAB_API_KEY` 和 `WHU_SWANLAB_WORKSPACE`。不要把密钥写入命令、公开配置或日志。
@@ -14,8 +26,8 @@ python main.py act resume
 ```
 
 - `configs/swanlab.yaml` 的 `training_mode: auto` 在两项凭据齐全时使用在线模式，缺少时离线保存。可显式指定 `online` 或 `offline`。在线初始化失败会报错，请核对凭据和网络后从最近的完整状态恢复。
-- 每个更新步记录 `train/loss`、`train/norm`。每 2,000 步追加同一步的 `validation/l1`。终端、源代码、环境和硬件探针关闭。在线实验名来自训练编号，云端编号保存在训练目录的 `swanlab/online.id`。迁移训练时一并保留。
-- 离线模式将日志写入训练目录的 `swanlab/`，按分段分别保存。登录后按 SDK 提示用 `swanlab sync 日志目录` 上传。切换在线模式不会自动补传此前离线记录。
+- 每个更新步记录 `train/loss`、`train/norm`。每 2,000 步追加同一步的 `validation/l1`。首次直接训练会记录标准输出中的进度、硬件与依赖版本。配置包含执行版本、训练超参数、数据摘要与软件版本。关闭主机名、完整命令、Git 远程地址和标准错误采集。请勿在训练输出中打印凭据。在线实验名来自训练编号，云端编号保存在训练目录的 `swanlab/online.id`。迁移训练时一并保留。
+- 离线模式默认将日志写入训练目录的 `swanlab/`。训练归档位于项目之外时，SDK 日志在本地 `outputs/runs/tracking/<训练编号>/`，在线恢复编号仍在原训练归档。日志按分段保存。登录后按 SDK 提示用 `swanlab sync 日志目录` 上传。切换在线模式不会自动补传此前离线记录。恢复实验时 SDK 会限制部分环境与终端采集，检查续训进度请同时核对绝对步号和训练目录的 `step_*.json`。
 - 已经启动的历史版本可由本地只读同步归档。旧版 ACT 每 1,000 步提交一次完整的训练历史，曲线随检查点成批更新。回合监控可能滞后于设备上的实际进度。
 
 ## 从归档复算
@@ -37,10 +49,13 @@ python main.py track KIND SOURCE
 
 ## 核对云端
 
-在已登录的终端替换 `RUN_ID`。第一条查看指标名，第二条查看最新步号与统计值。
+在已登录的终端替换 `RUN_ID`。依次核对实验配置与环境、控制台日志、数值名称、视频键和最新统计。
 
 ```bash
+swanlab api run info NayukiChiba/VLA-Manipulation/RUN_ID
+swanlab api run logs NayukiChiba/VLA-Manipulation/RUN_ID --ignore-timestamp
 swanlab api run series NayukiChiba/VLA-Manipulation/RUN_ID
+swanlab api run series NayukiChiba/VLA-Manipulation/RUN_ID --type media
 swanlab api run summary NayukiChiba/VLA-Manipulation/RUN_ID
 ```
 
