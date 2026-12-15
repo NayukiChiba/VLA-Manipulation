@@ -127,7 +127,7 @@ if not summary["matched_improvement"]:
 | `figures/frames_standard.png`、`frames_paraphrase.png`、`frames_lighting.png` | 每条件一张 1920×1280 图。优先基座失败、干预成功，其次退步、共同成功、共同失败。各类内依次查组合、仅语言、仅调度，再按套件、任务、种子、初态排序 |
 | `figures/frames_regression.png` | 有退步对时额外生成。正文讨论改善时一并检查该反例 |
 | `videos/baseline_failure.mp4`、`videos/improved_success.mp4` | 依次查改写、标准、降光中的同指令改善对。没有匹配时不生成这两段，`matched_improvement` 为 `False`，如实记录素材缺项 |
-| `videos/long_horizon.mp4` | 从 `libero_10` 的非 ACT 轨迹中按成功、标准条件、组合策略的优先顺序选择，再按键排序。根据实际终止原因撰写说明 |
+| `videos/long_horizon.mp4` | 从 `libero_10` 的非 ACT 轨迹中按成功、原始视频摘要与成败对不同、标准条件、组合策略的优先顺序选择，再按键排序。根据实际终止原因撰写说明 |
 | `candidates.json`、`media.json` | 前者存候选与胜负方向，后者存最终选取、来源回合、指令、视角或时间及 SHA-256 |
 
 关键帧每行独立取首帧、约三分之一、约三分之二和末帧。先看标注步号，两行同一列的仿真时刻可能不同。视频保留全部帧，以 1280×800 画布叠加原始指令和仿真时间。编码器会回读校验 H.264、尺寸、帧率与帧数。仍需人工播放，确认字幕可读、动作明确、单段不超过 30 秒。

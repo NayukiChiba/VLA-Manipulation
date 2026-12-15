@@ -21,6 +21,7 @@ def rows():
         (c, g): {
             "language": {"input": c},
             "key": c + "_" + g,
+            "video_sha256": c + "_" + g,
             "config": {"case": {"suite": "libero_10", "group": g, "condition": c}},
             "success": False,
         }
@@ -52,6 +53,18 @@ def test_pair_choice():
     block["standard", "smolvla"]["language"]["input"] = "different"
     with pytest.raises(ValueError):
         examples()
+
+
+def test_long_replay_avoids_duplicate_source():
+    """原句和改写播放同段画面时，优先展示另一条成功的长程轨迹。"""
+    block = rows()
+    for condition in ("standard", "paraphrase"):
+        row = block[condition, "combined"]
+        row.update(success=True, video_sha256="same")
+    block["standard", "smolvla"]["success"] = True
+    selected = select_examples(shortlist({0: block}), list(block.values()))
+    assert selected["improvement"] == ["paraphrase_smolvla", "paraphrase_combined"]
+    assert selected["long"] == "standard_smolvla"
 
 
 def test_preview_not_publishable(tmp_path):
