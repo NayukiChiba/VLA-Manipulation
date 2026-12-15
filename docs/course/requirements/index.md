@@ -1,3 +1,7 @@
+---
+search: false
+---
+
 # 机器人视觉—语言—动作（VLA）模型论文精读、仿真复现与改进
 
 武汉大学《具身智能与机器人VLA模型》研究生综合课程作业。**从三条赛道中任选一条，复现一个开源 VLA 基座，针对具体短板实现至少一项有文献依据的改进，并在统一评测协议下验证提升能否量化、能否复现。**
@@ -21,7 +25,7 @@
 | 二、作业任务总览 | 3–5 | [2.1 总任务](#task) · [2.2 赛道与可选方向](./tracks.md) · [2.3 基本要求](#requirements) |
 | 三、技术路线要求 | 5–6 | [3.1 平台、基座与数据](./technical.md#platform) · [3.2 技术要素](./technical.md#method) · [3.3 实验设计](./technical.md#experiments) |
 | 四、提交物要求 | 6–8 | [4.1 代码](./submission.md#code) · [4.2 模型与数据](./submission.md#model) · [4.3 报告](./submission.md#report) · [4.4 演示材料](./submission.md#media) |
-| 五、进度安排 | 8 | [M0 至 M4 的时间与交付内容](./schedule.md#milestones) |
+| 五、进度安排 | 8 | [各项任务的时间与交付内容](./schedule.md#milestones) |
 | 六、评分标准 | 8–9 | [分值、加分项与迟交处理](./schedule.md#grading) |
 | 七、参考资料 | 9–11 | [五组论文与 arXiv 编号](./references.md) |
 | 八、学术规范与常见问题 | 11–12 | [8.1 学术规范](./submission.md#integrity) · [8.2 常见问题与答疑](./faq.md) |
@@ -74,3 +78,5 @@
 :::
 
 [术语表](./glossary.md) · [项目选型](../../project/index.md) · [课程全流程](../index.md)
+
+[返回课程目录](../index.md)

@@ -1,13 +1,17 @@
+---
+search: false
+---
+
 # 论文与素材索引
 
-暂定题目为《面向自然语言指令泛化的轻量级视觉语言动作模型仿真复现与改进》。独立私有仓库维护三份可编译文稿。M1 已验证，正式统计和图号以完整归档为准。
+暂定题目为《面向自然语言指令泛化的轻量级视觉语言动作模型仿真复现与改进》。独立私有仓库维护三份可编译文稿。基线单回合已验证，正式统计和图号以完整归档为准。
 
 | 阶段 | 编译与产物 | 写作重点 |
 | --- | --- | --- |
-| [M1](./plan/m1-environment.md) | `make m1` → `build/m1.pdf` | 1 页，环境、权重来源、回合记录、疑问 |
-| [M2](./plan/m2-baseline.md) | `make m2` → `build/m2.pdf` | 1–2 页，基线表、失败分析、动机和收益假设 |
-| [M3](./plan/m3-experiments.md) | 锁定实验数据与视频 | 为终稿提供证据 |
-| [M4](./plan/m4-submission.md) | `make final` → `build/final.pdf` | 12–20 页，附录另计 |
+| [单回合验证](./plan/environment.md) | `make progress` → `build/progress.pdf` | 1 页，环境、权重来源、回合记录、疑问 |
+| [基线评测与方案](./plan/baseline.md) | `make proposal` → `build/proposal.pdf` | 1–2 页，基线表、失败分析、动机和收益假设 |
+| [消融实验](./plan/experiments.md) | 锁定实验数据与视频 | 为终稿提供证据 |
+| [最终提交](./plan/submission.md) | `make final` → `build/final.pdf` | 12–20 页，附录另计 |
 
 ## 独立编译
 
@@ -62,7 +66,7 @@ python main.py media "${CONTROLLED_DIR:?}"
 
 复查时按表中前三行的顺序取首个可用样本。若两种措辞全部成功，`example` 为空且不生成失败图。否则在 `diagnostics/` 中对照 `standard.png` 和 `paraphrase.png`，每张各含外部相机和腕部相机的四帧。它们使用了不同指令，只用于分析措辞敏感性。第 4.4 节要求的改善证据另取自同指令、同工况的两组策略。
 
-在 [M2](./plan/m2-baseline.md) 中记录两条回合键，按步号回查完整视频。报告最早有证据支持的偏差及其时间，例如接近其他罐头、手爪在目标旁闭合或放置时越过篮沿。超时只表示用尽步数。若遮挡、画面间隔或其他因素让原因无法确定，应写明无法判定。
+在 [基线评测与方案](./plan/baseline.md) 中记录两条回合键，按步号回查完整视频。报告最早有证据支持的偏差及其时间，例如接近其他罐头、手爪在目标旁闭合或放置时越过篮沿。超时只表示用尽步数。若遮挡、画面间隔或其他因素让原因无法确定，应写明无法判定。
 
 ## 单页评测与统计图
 
@@ -86,3 +90,5 @@ python main.py figures "$root" "$(basename "${CONTROLLED_DIR:?}")"
 | `frequency.png`、`latency.png` | 端到端频率与按动作块计的中位、P95 延迟，图中标明单位 |
 
 图表画布测试可在安装仿真依赖的 Colab 运行 `PYTHONPATH=. python tests/colab/test_charts.py`。测试只在内存中操作构造数据，没有可用于报告的实验产物。
+
+[返回课程目录](./index.md)

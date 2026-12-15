@@ -1,3 +1,7 @@
+---
+search: false
+---
+
 # 四、提交物要求
 
 作业原件第 6–8 页。学术规范另见本页[第 8.1 节](#integrity)，答疑见[第 8.2 节](./faq.md)。
@@ -99,7 +103,7 @@
 
 使用能说明内容的文件名。原件示例为 `train_loss_smolvla.png` 和 `libero_task3_seq_frame01.png`。在报告附录中建立“素材—实验编号”对照表。独立文件夹、报告内展示和附录对应关系都要检查。
 
-[本项目素材登记表](../reports.md) · [单页评测清单示例](../checklist.md#evaluation) · [最终提交计划](../plan/m4-submission.md)
+[本项目素材登记表](../reports.md) · [单页评测清单示例](../checklist.md#evaluation) · [最终提交计划](../plan/submission.md)
 
 ## 8.1 学术规范 {#integrity}
 
@@ -110,3 +114,5 @@
 - **AI 辅助。** 可以使用 AI 工具辅助编程与写作，须在报告末尾声明所用工具和使用环节。作者本人对报告内容负责。
 
 [继续阅读常见问题](./faq.md) · [提交前逐项自查](../checklist.md#self-check)
+
+[返回课程目录](../index.md)
