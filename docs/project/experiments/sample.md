@@ -68,7 +68,7 @@ from src.vla_manipulation.domain.evaluation.metrics import summarize
 
 root = paths.root / "docs/project/figures"
 sample = json.loads((root / "spatial-task0.json").read_bytes())
-plan = paths.root / "outputs/runs/reference" / sample["study"] / "plan.json"
+plan = paths.root / "tests/fixtures/reference" / sample["study"] / "plan.json"
 assert sha256(plan.read_bytes()).hexdigest() == sample["signature"]
 protocol = json.loads(plan.read_bytes())
 assert protocol["commit"] == sample["commit"]

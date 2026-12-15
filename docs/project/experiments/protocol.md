@@ -174,7 +174,7 @@ from zipfile import ZipFile
 from configs import paths
 from src.vla_manipulation.api import audit
 
-sample = paths.root / "outputs/runs/reference/benchmark_b6ca1929ef97b1f5"
+sample = paths.root / "tests/fixtures/reference/benchmark_b6ca1929ef97b1f5"
 progress = audit(sample, progress=True)
 print(progress["verified"], progress["total"], progress["errors"], progress["next"])
 with ZipFile(sample / "smolvla_standard_libero_spatial_t0_s42_i1.zip") as packet:

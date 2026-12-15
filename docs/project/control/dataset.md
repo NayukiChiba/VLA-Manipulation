@@ -11,7 +11,7 @@
 
 ## 离线核对示范清单 {#reference}
 
-仓库内的 [`outputs/runs/reference/dataset.json`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/outputs/runs/reference/dataset.json) 是一份已生成的清单。它足够复算划分和样本数。训练还需相应的图像、状态和动作数组。
+仓库内的 [`tests/fixtures/reference/dataset.json`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/tests/fixtures/reference/dataset.json) 是一份已生成的清单。它足够复算划分和样本数。训练还需相应的图像、状态和动作数组。
 
 在仓库根目录激活[项目环境](../../deployment/index.md)，打开 `python`，粘贴以下代码。它只读随仓库的文件，适合在开发机检查。
 
@@ -21,7 +21,7 @@ from hashlib import sha256
 
 from configs import dataset_config, paths, training_config
 
-raw = (paths.root / "outputs/runs/reference/dataset.json").read_bytes()
+raw = (paths.root / "tests/fixtures/reference/dataset.json").read_bytes()
 manifest = json.loads(raw)
 assert sha256(raw).hexdigest() == training_config["dataset_sha256"]
 assert manifest["settings"] == dict(dataset_config)

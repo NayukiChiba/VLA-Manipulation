@@ -180,7 +180,9 @@ import json
 from configs import paths, training_config
 from src.vla_manipulation.domain.learning.training import indices, sample_batch, window
 
-manifest = json.loads((paths.root / "outputs/runs/reference/dataset.json").read_bytes())
+manifest = json.loads(
+    (paths.root / "tests/fixtures/reference/dataset.json").read_bytes()
+)
 cfg = training_config
 train = indices(manifest, "train")
 batch = sample_batch(train, cfg["seed"], 1001, cfg["batch_size"])

@@ -144,7 +144,7 @@ python main.py ablate run ACT_RUN
 from configs import paths
 from src.vla_manipulation.api import audit
 
-folder = paths.root / "outputs/runs/reference/benchmark_b6ca1929ef97b1f5"
+folder = paths.root / "tests/fixtures/reference/benchmark_b6ca1929ef97b1f5"
 status = audit(folder, progress=True)
 print(status["verified"], status["total"], status["errors"])
 print(status["next"])

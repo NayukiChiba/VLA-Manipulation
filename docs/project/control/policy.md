@@ -60,7 +60,7 @@ import json
 
 from configs import paths
 
-file = paths.root / "outputs/runs/reference/smolvla.json"
+file = paths.root / "tests/fixtures/reference/smolvla.json"
 info = json.loads(file.read_bytes())
 print(info["sha256"]["model.safetensors"])
 print(info["policy"], info["tokenizer"]["max_length"])
@@ -109,7 +109,7 @@ from zipfile import ZipFile
 
 from configs import paths
 
-sample = paths.root / "outputs/runs/reference/benchmark_b6ca1929ef97b1f5"
+sample = paths.root / "tests/fixtures/reference/benchmark_b6ca1929ef97b1f5"
 with ZipFile(sample / "smolvla_standard_libero_spatial_t0_s42_i1.zip") as packet:
     result = json.loads(packet.read("result.json"))
     rows = [json.loads(line) for line in packet.read("steps.jsonl").splitlines()]
@@ -161,10 +161,10 @@ model = Path("outputs/runs/model")
 for group in ("act", "combined"):
     row = smoke(model, group)
     print(row["run_id"], row["reason"], row["steps"], row["metrics"])
-    print(paths.runs_dir / row["run_id"] / "episode.mp4")
+    print(paths.episodes_dir / row["run_id"] / "episode.mp4")
 ```
 
-`infrastructure/simulation/smoke.py` 固定 `initial_state=47`，其余设置从 `evaluation_config` 继承，默认 Spatial 任务 0、种子 42。每组先预热再重置。`paths.runs_dir/smoke_<组别>_<随机编号>/` 中应有 `result.json`、`steps.jsonl`、首末帧和 `episode.mp4`。先检查 `policy_sha256`、评测配置和帧数，再查看 `reason`。即使文件完整，超时仍记为任务失败。该验证不计入正式成绩。
+`infrastructure/simulation/smoke.py` 固定 `initial_state=47`，其余设置从 `evaluation_config` 继承，默认 Spatial 任务 0、种子 42。每组先预热再重置。`paths.episodes_dir/smoke_<组别>_<随机编号>/` 中应有 `result.json`、`steps.jsonl`、首末帧和 `episode.mp4`。先检查 `policy_sha256`、评测配置和帧数，再查看 `reason`。即使文件完整，超时仍记为任务失败。该验证不计入正式成绩。
 
 ## 本地进程推理接口
 
@@ -205,7 +205,7 @@ from src.vla_manipulation.api import serve
 from src.vla_manipulation.launchers.download import configure_runtime
 
 configure_runtime()
-sample = paths.root / "outputs/runs/reference/benchmark_b6ca1929ef97b1f5"
+sample = paths.root / "tests/fixtures/reference/benchmark_b6ca1929ef97b1f5"
 with ZipFile(sample / "smolvla_standard_libero_spatial_t0_s42_i1.zip") as packet:
     initial = Image.open(BytesIO(packet.read("initial.png"))).convert("RGB")
     row = json.loads(packet.read("result.json"))

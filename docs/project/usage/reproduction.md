@@ -45,7 +45,7 @@ python -c "from configs import paths; print(paths.runs_dir, paths.archive_dir, p
 
 ```text
 runs_dir/
-├── smolvla_…/                        单回合结果和回放
+├── episodes/<运行编号>/               单回合结果和回放
 ├── eval/<批次>/
 │   ├── plan.json                     本机的计划副本
 │   └── runs/<会话>/<回合键>/           执行期间写入的散文件
@@ -73,6 +73,8 @@ archive_dir/
 
 ### 迁移旧版评测目录
 
+单回合记录按原编号整目录移入 `episodes/`，不要改动编号、日志或 `configs/snapshots/` 中的快照。使用 Drive 时两端应保持相同相对路径。迁移后用 `python main.py baseline verify FIRST SECOND` 核对两次执行相同任务的完整回放。
+
 当前版本在工作区和归档根下都使用 `eval/<批次>/`。迁移旧归档前先结束写入，按批次复制到目标根的 `eval/`，保持批次名、清单字节、回合键和签名不变。已有同名文件时先比对摘要，禁止直接覆盖。训练目录仍为 `training/`。目录迁移不会改变执行版本或生成新成绩。
 
 通过 `VLA_STORAGE_BACKEND` 调用历史检出时，旧进程仍在原位置读写。原设备接续时保持原有布局，结束后再迁移副本供当前版本分析。换提交重新启动会得到新签名，迁移目录本身不能让不同签名共用回合。
@@ -83,15 +85,11 @@ archive_dir/
 
 | 目录 | 来源和用途 | 后续行为 |
 | --- | --- | --- |
-| `smolvla_libero_spatial_s42_…Z/` | `baseline setup` 或 `baseline eval` 的一次独立运行。`s42` 为种子，末尾是 UTC 时间戳。看 `result.json` 的 `command` 区分首帧检查和完整回放，失败时查 `error.json` | 每次执行新建目录。`download` 在 GPU 上完成完整资源自检时也会运行一次 `eval`，所以 `reproduce --setup` 也可能新增。批量评测的每个回合写入 `eval/` |
-| `…T153544449552Z/` 和 `…T153657015265Z/` 这两份单回合 | Git 保留两次 T4 的 `result.json`、`steps.jsonl` 和 `episode.mp4`，供[轨迹对比](../control/baseline.md#verify)与离线测试使用 | 克隆即有。`baseline verify` 只读，不会再生成同名目录 |
-| `reference/` | Git 保留模型、示范、语言和调度样本，以及一份基准清单和一个完整回合包 | 手工筛选的[复核样本](#inspect)。正常运行不向这里追加数据 |
+| `episodes/smolvla_libero_spatial_s42_…Z/` | `baseline setup` 或 `baseline eval` 的一次独立运行。`s42` 为种子，末尾是 UTC 时间戳。看 `result.json` 的 `command` 区分首帧检查和完整回放，失败时查 `error.json` | 每次执行新建目录。`download` 在 GPU 上完成完整资源自检时也会运行一次 `eval`，所以 `reproduce --setup` 也可能新增。批量评测的每个回合写入 `eval/` |
 | `eval/`、`audits/` | 单批回合工作区、完整流程的核验结果 | 执行相应评测或核验时生成。续跑优先核对 `archive_dir/eval/` 中的清单与 ZIP |
 | `diagnostics/`、`swanlab/` | 开发诊断、复算记录、部分外置归档的 SwanLab SDK 日志 | 按需生成。环境自检副本保存在 `diagnostics/preflight-…/` |
-| `diagnostics/setup/`、`diagnostics/baseline/` | 早期环境检查日志和单回合证据副本 | 当前主程序不会按这两个固定名称创建目录 |
-| `logs/`、`swanlab/sync/` | 手动同步的终端记录和上传进度 | 仅备份流程按需保留。批量归档按 [outputs 说明](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/outputs/README.md) 直接放到目标归档根的同名目录，保留批次与运行编号 |
 
-查看随仓库保留的文件，可在根目录运行 `git ls-files outputs/runs`。新开发机只需 Git 中的样本便可运行[离线测试](./quickstart.md#offline)。要接续正式任务，按[迁移清单](#move)核对原始归档，保留尚未备份的唯一记录。
+用 `git ls-files tests/fixtures` 查看随仓库分发的样本，其中 `episodes/` 保存两次 77 步的回放，`reference/` 保存模型、示范、指令、调度及一个回合包。新开发机只需 Git 中的样本便可运行[离线测试](./quickstart.md#offline)。要接续正式任务，按[迁移清单](#move)核对原始归档，保留尚未备份的唯一记录。
 
 ## 只读核对一份归档 {#inspect}
 
@@ -104,7 +102,7 @@ from hashlib import sha256
 from configs import paths
 from src.vla_manipulation.api import audit
 
-batch = paths.root / "outputs/runs/reference/benchmark_b6ca1929ef97b1f5"
+batch = paths.root / "tests/fixtures/reference/benchmark_b6ca1929ef97b1f5"
 raw = (batch / "plan.json").read_bytes()
 signature = sha256(raw).hexdigest()
 assert batch.name == "benchmark_" + signature[:16]
@@ -190,7 +188,7 @@ print("benchmark_" + digest[:16])
 1. **换电脑开发**。只需克隆代码和锁文件，按[离线示例](./quickstart.md#offline)重建环境。Git 中有两次回放、示范清单、模型与指令诊断和一份单包样本。无需复制旧的虚拟环境。
 2. **只读复算**。从原始持久目录复制 `eval/<批次>/`，包含计划、全部 ZIP 和 `errors/`。要画训练曲线还需对应的 `training/<编号>/` 记录与四个 `curve_…` 批次。保留源文件，等待传输完成后再跑[核验](#inspect)。
 3. **继续训练或评测**。保留整套 `training/`，包括恢复索引、状态、全部候选、统计和在线记录编号，备好对应的源码提交、锁文件与原始非敏感覆盖参数。解码示范可以从锁定版本重建，用 `act data check` 核对摘要。恢复前核对设备、驱动、渲染器和初态。
-4. **还原单回合与素材**。另存 `runs_dir/<run_id>/` 和对应的配置快照、诊断文件、原始终端日志、SDK 日志和已生成图表视频。只同步批量 ZIP 不会带走这些文件。凭据通过目标环境单独配置。
+4. **还原单回合与素材**。另存 `episodes_dir/<run_id>/` 和对应的配置快照、诊断文件、原始终端日志、SDK 日志和已生成图表视频。只同步批量 ZIP 不会带走这些文件。凭据通过目标环境单独配置。
 
 [AutoDL](../../deployment/local-gpu.md#troubleshooting) 保留原始隐藏设备标记，只在原卡恢复。[Colab](../../deployment/colab.md#mirror) 需要在运行时结束前核对 Drive 中的文件。异机只读复核可以在 `local` 下向 `audit` 传副本的路径。换卡做新实验，使用独立目录和新的结果记录。
 
