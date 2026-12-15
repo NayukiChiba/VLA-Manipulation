@@ -72,3 +72,21 @@ def test_project_isolation(tmp_path):
             tmp_path,
             tmp_path,
         )
+
+
+def test_loss_components_from_act():
+    from src.vla_manipulation.domain.reporting.series import training_metrics
+
+    row = dict(
+        step=2000, loss=1.25, norm=0.1, l1_loss=0.25, kld_loss=0.1, private="omit"
+    )
+    metrics = training_metrics(row, dict(step=2000, l1=0.3))
+    assert metrics == {
+        "train/loss": 1.25,
+        "train/norm": 0.1,
+        "train/l1_loss": 0.25,
+        "train/kld_loss": 0.1,
+        "validation/l1": 0.3,
+    }
+    with pytest.raises(ValueError, match="有限"):
+        training_metrics({**row, "l1_loss": float("nan")})
