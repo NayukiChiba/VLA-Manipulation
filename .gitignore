@@ -221,16 +221,18 @@ datasets/
 outputs/
 !/outputs/
 /outputs/*
-!/outputs/records/
-/outputs/records/*
-!/outputs/records/README.md
-!/outputs/records/SHA256SUMS
-!/outputs/records/baseline-first.json
-!/outputs/records/baseline-repeat.json
-!/outputs/records/smolvla.json
-!/outputs/records/dataset.json
-!/outputs/records/language.json
-!/outputs/records/schedule.json
+!/outputs/runs/
+/outputs/runs/*
+!/outputs/runs/reference/
+/outputs/runs/reference/*
+!/outputs/runs/reference/README.md
+!/outputs/runs/reference/SHA256SUMS
+!/outputs/runs/reference/baseline-first.json
+!/outputs/runs/reference/baseline-repeat.json
+!/outputs/runs/reference/smolvla.json
+!/outputs/runs/reference/dataset.json
+!/outputs/runs/reference/language.json
+!/outputs/runs/reference/schedule.json
 
 # 日志
 logs/
