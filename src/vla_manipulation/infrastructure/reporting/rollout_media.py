@@ -10,24 +10,30 @@ import imageio_ffmpeg as ffmpeg
 from PIL import Image, ImageDraw, ImageFont
 
 from src.vla_manipulation.domain.reporting.media import frame_indices
+from src.vla_manipulation.infrastructure.reporting.typography import (
+    chinese_font,
+    condition_label,
+    group_label,
+    label,
+)
 
 INK = "#142C3E"
 MUTED = "#42596A"
-PAPER = "#F5F7F4"
-TEAL = "#00665F"
-RUST = "#9F411E"
+PAPER = "#FFFFFF"
 
 
-def _font(size, bold=False):
+def _font(size, bold=False, *, chinese=False):
     from matplotlib import get_data_path
 
+    if chinese and (face := chinese_font(bold)):
+        return ImageFont.truetype(face.fname, size, index=getattr(face, "index", 0))
     name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
     return ImageFont.truetype(str(Path(get_data_path()) / "fonts/ttf" / name), size)
 
 
 def _line(draw, at, text, size, width, color=INK, bold=False):
     while size >= 17:
-        font = _font(size, bold)
+        font = _font(size, bold, chinese=not text.isascii())
         if draw.textlength(text, font=font) <= width:
             draw.text(at, text, font=font, fill=color, anchor="lt")
             return
@@ -43,7 +49,15 @@ def digest(path: Path) -> str:
 
 def _label(row):
     case = row["config"]["case"]
-    return f"{case['suite'].upper()}    /    TASK {case['task_id']}    /    {case['condition'].upper()}    /    SEED {case['seed']}    /    INIT {case['initial_state']}"
+    suite = case["suite"].upper()
+    task = case["task_id"]
+    condition = case["condition"]
+    seed = case["seed"]
+    initial = case["initial_state"]
+    return label(
+        f"{suite}    /    任务 {task}    /    {condition_label(condition)}    /    种子 {seed}    /    初态 {initial}",
+        f"{suite}    /    TASK {task}    /    {condition.upper()}    /    SEED {seed}    /    INIT {initial}",
+    )
 
 
 def _instruction(row):
@@ -53,7 +67,10 @@ def _instruction(row):
 def _caption(row):
     case = row["config"]["case"]
     outcome = "SUCCESS" if row["success"] else row["reason"].upper()
-    return f"{case['group'].upper()}    /    {outcome}"
+    result = {"SUCCESS": "成功", "TIMEOUT": "超时", "TERMINATED": "提前结束"}
+    name = case["group"]
+    group = group_label(name, "SmolVLA" if name == "smolvla" else name.upper())
+    return f"{group}    /    {label(result.get(outcome, outcome), outcome)}"
 
 
 def _frames(root, row):
@@ -103,19 +120,23 @@ def stills(root: Path, rows: list[dict], path: Path) -> dict:
         raise ValueError("图像必须来自同条件匹配回合")
     page = Image.new("RGB", (1920, 1280), PAPER)
     draw = ImageDraw.Draw(page)
-    _line(draw, (50, 36), _label(rows[0]), 28, 1800, TEAL, True)
-    _line(draw, (50, 90), _instruction(rows[0]), 42, 1820, INK, True)
+    _line(draw, (50, 25), _label(rows[0]), 31, 1800)
+    _line(draw, (50, 79), _instruction(rows[0]), 36, 1820)
     sources = []
     for i in range(2):
         row = rows[min(i, len(rows) - 1)]
         wrist = len(rows) == 1 and i == 1
-        top = 186 + i * 538
-        color = TEAL if row["success"] else RUST
+        top = 154 + i * 558
+        panel = "(a)" if i == 0 else "(b)"
         camera = "WRIST" if wrist else "EXTERNAL"
         _line(
-            draw, (50, top), f"{_caption(row)}    /    {camera}", 27, 830, color, True
+            draw,
+            (50, top),
+            f"{panel}  {_caption(row)}    /    {label('腕部视角' if wrist else '外部视角', camera)}",
+            32,
+            830,
         )
-        _line(draw, (910, top), row["key"], 24, 960, MUTED)
+        _line(draw, (890, top), row["key"], 26, 980, MUTED)
         ids = frame_indices(row["steps"])
         for number, time, image in _frames(root, row):
             if number not in ids:
@@ -123,14 +144,17 @@ def stills(root: Path, rows: list[dict], path: Path) -> dict:
             left = 50 + 460 * ids.index(number)
             crop = image.crop((256, 0, 512, 256) if wrist else (0, 0, 256, 256))
             page.paste(
-                crop.resize((440, 440), Image.Resampling.LANCZOS), (left, top + 42)
+                crop.resize((440, 440), Image.Resampling.LANCZOS), (left, top + 46)
             )
             _line(
                 draw,
-                (left, top + 494),
-                f"{time:.2f} s     /     step {number}",
-                24,
-                440,
+                (left + 50, top + 499),
+                label(
+                    f"{time:.2f} 秒     /     第 {number} 步",
+                    f"{time:.2f} s     /     step {number}",
+                ),
+                30,
+                390,
                 MUTED,
             )
         sources.append({**_summary(row), "frames": ids, "view": camera})
@@ -154,7 +178,7 @@ def movie(root: Path, row: dict, path: Path) -> dict:
     _line(draw, (28, 15), _label(row), 22, 1224, "#83DCCD", True)
     _line(draw, (28, 59), _instruction(row), 31, 1224, "white", True)
     _line(draw, (28, 753), _caption(row), 24, 690, "white", True)
-    _line(draw, (706, 753), "SIMULATION", 20, 202, "#83DCCD", True)
+    _line(draw, (706, 753), label("仿真时间", "SIMULATION"), 20, 202, "#83DCCD", True)
     clock = _font(27, True)
     with closing(
         ffmpeg.write_frames(
