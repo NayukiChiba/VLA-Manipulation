@@ -108,6 +108,7 @@ done
 | 基座、视觉语言骨干、设备 | `model.yaml` 的 `repo`、`revision`、`vlm_revision`、`device` | [模型快照](./baseline.md#eval)与单回合 `result.json` 的 `model` |
 | 单回合起点和控制 | `evaluation.yaml` 的 `suite`、`task_id`、`initial_state`、`seed`、`max_steps`、`control_hz`、`control_mode`、`assets_revision` | `initial.json` 与配置快照。单回合只支持 Spatial，相对控制 |
 | 四套件预算 | `study.yaml` 的 `limits`、`tasks`、`seeds`、`per_seed`、`first_state`、`development_state` | `baseline plan` 的 `cases`。批量逐项覆盖同名的单回合设置 |
+| ACT 训练预取进程数 | `act_loader.yaml` 的 `workers`，默认 0 | [加载测速](./act.md)与训练目录中的 `loader.json` |
 | 单卡同时评测几个回合 | `parallel.yaml` 的 `enabled`、`workers` | [并行试跑](#parallel)与评测批次的 `plan.json` |
 | 示范来源与划分 | `dataset.yaml` 的 `repo`、`revision`、`split_seed`、`validation_fraction`、`instructions` | [数据清单](./dataset.md#check)的 `settings`、`groups` 和训练统计 |
 | 更新与选模 | `training.yaml` 的 `seed`、`steps`、`batch_size`、`lr`、`backbone_lr`、`save_every`、`validate_every` 等 | [ACT 训练计划与索引](./act.md#run-id) |

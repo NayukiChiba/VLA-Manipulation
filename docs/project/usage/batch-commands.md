@@ -70,7 +70,7 @@ for cases, positions in (
 
 ## 2　按阶段运行或一次运行 {#automatic}
 
-下面开始需要[验收过的 GPU 环境](../../deployment/index.md#resources)。先记录 `git rev-parse HEAD`、`git status --short` 和归档位置。仅 `configs/platform.yaml` 和 `configs/parallel.yaml` 可保留未暂存的修改。同一批次只启动一条命令。要同时评测多个回合，按[单卡并行评测](../control/configuration.md#parallel)设置，默认串行。
+下面开始需要[验收过的 GPU 环境](../../deployment/index.md#resources)。先记录 `git rev-parse HEAD`、`git status --short` 和归档位置。仅 `configs/platform.yaml`、`configs/parallel.yaml` 和 `configs/act_loader.yaml` 可保留未暂存的修改。同一批次只启动一条命令。要同时评测多个回合，按[单卡并行评测](../control/configuration.md#parallel)设置，默认串行。
 
 **自动执行**时按本次预算选择一行。想先完成基准、训练和小规模联调就选第四行。下次直接运行最后一行，程序会复核前序工作再补齐正式评测。
 

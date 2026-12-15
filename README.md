@@ -40,11 +40,14 @@ uv run --locked pytest -q tests/test_reference.py
 | 对照回放 | `python main.py baseline verify FIRST SECOND` |
 | 基准 | `python main.py baseline plan` · `python main.py baseline dev` · `python main.py baseline run` |
 | 准备示范 | `python main.py act data prepare` · `python main.py act data check` |
+| [ACT 数据加载测速](./docs/project/control/act.md#benchmark) | `python main.py act benchmark` |
 | 训练与续训 | `python main.py act train` · `python main.py act resume` |
 | 选模与保存 | `python main.py act check ACT_RUN` · `python main.py act curve ACT_RUN` · `python main.py act save ACT_RUN outputs/runs/model` |
 | 五组对照 | `python main.py ablate plan` · `python main.py ablate pilot ACT_RUN` · `python main.py ablate run ACT_RUN` |
 | 看预算或用现有环境复现 | `python main.py reproduce --plan` · `python main.py reproduce` |
 
-[分阶段操作](./docs/project/usage/batch-commands.md) · [日志和曲线](docs/deployment/tracking.md) · [第三方来源](SOURCES.md)
+ACT 默认在训练进程内读取示范。多进程预取可按测速建议设置 [configs/act_loader.yaml](configs/act_loader.yaml) 的 `workers`，一张卡始终只训练一份模型。
+
+[分阶段操作](./docs/project/usage/batch-commands.md) · [输出目录与备份](./docs/project/usage/reproduction.md#storage) · [日志和曲线](docs/deployment/tracking.md) · [第三方来源](SOURCES.md)
 
 </details>

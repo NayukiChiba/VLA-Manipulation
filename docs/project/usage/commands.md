@@ -1,6 +1,6 @@
 # 命令速查
 
-首次完整复现只需在仓库根目录执行 `uv run --no-project main.py reproduce --setup`，见[快速开始](./quickstart.md)。分步操作先运行 `uv run --no-project main.py download` 并激活安装器打印的环境。本页列全 19 个可执行入口。要了解命令之间的依赖、怎样限制开销和如何确认已经完成多少项，见[批量实验命令](./batch-commands.md)。
+首次完整复现只需在仓库根目录执行 `uv run --no-project main.py reproduce --setup`，见[快速开始](./quickstart.md)。分步操作先运行 `uv run --no-project main.py download` 并激活安装器打印的环境。本页列全 20 个可执行入口。要了解命令之间的依赖、怎样限制开销和如何确认已经完成多少项，见[批量实验命令](./batch-commands.md)。
 
 ## 按手头的任务跳转 {#map}
 
@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | `smolvla_libero_spatial_s42_…Z` | `baseline eval` 最初的 `run_id=` | `baseline verify` 需要两个不同的完整编号，不传文件路径 |
 | `benchmark_…`、`controlled_…` | 批量命令的 `study=` 行，或 `studies/` 下的目录名 | 定位 `plan.json` 与回合 ZIP，交给 [audit](../experiments/protocol.md#独立复算) 复算 |
-| `act_…` | 训练输出的 `run` 字段或 [训练目录扫描](../control/act.md#run-id) | 下文用 `ACT_RUN` 表示。传入完整目录名，包含 `act_` 和 16 位摘要前缀 |
+| `act_…` | 训练输出的 `run` 字段或 [训练目录扫描](../control/act.md#run-id) | 下文用 `ACT_RUN` 表示。传入 `training/` 下包含 `act_` 和 16 位摘要前缀的完整目录名。`benchmarks/` 下的测速编号不能用于选模 |
 | `wok73vax` 这样的短编号 | SwanLab 网页地址末段，在线训练还可看 `swanlab/online.id` | [云端查询](../../deployment/tracking.md#核对云端)，不能代替训练编号 |
 
 每个表格的第一列都省略了 `python main.py`。同一行有多种示例时按需选一条。查看选项要在最后一级后加 `--help`。
@@ -69,13 +69,14 @@ python main.py ablate run --help
 | --- | --- | --- |
 | `act data prepare` | 数据依赖、上游文件、充足磁盘 | 按冻结划分下载并解码，在 `dataset_dir` 生成相机和数值数组、清单。已有数据先用 `act data check` |
 | `act data check` | 已有完整解码目录 | 校验数组和划分，返回目录键、清单 SHA-256、轨迹数及帧数。缺少文件时不会下载 |
+| `act benchmark` | 已校验的示范、空闲 CUDA 设备、训练依赖和视觉骨干权重 | 比较同步读取和多个 CPU 预取进程的实际训练吞吐，输出[建议进程数](../control/act.md#benchmark)。单独保存测速记录，正式训练另行启动 |
 | `act train` | 数据通过训练摘要检查、CUDA 和训练依赖就绪 | 新建训练计划，默认跑到 8,000 步。已有相同计划时拒绝重复启动 |
 | `act resume` | 已有同一计划与对应训练状态 | 继续至指定或默认终点。若尚无首个索引则从头开始 |
 | `act check ACT_RUN` | 训练已完成，选择记录和权重存在 | 读取选模记录并校验权重字节摘要，不执行仿真 |
 | `act curve ACT_RUN` | 四次验证对应的候选权重与仿真环境 | 每个候选各跑四个独立开发初态，默认共 16 项 |
 | `act save ACT_RUN DIRECTORY` | 已选权重、示范清单、基座快照 | 在指定目录写入推理包并回读。使用空目录，避免和旧包冲突 |
 
-`train` 与 `resume` 可加 `--until N`，N 为绝对更新步，须大于 0、不超过训练预算、对齐保存周期且不回退。下例第一段执行 1,000 步，第二段只增加 1,000 步，最后一段继续到总预算。用同一版本和设备分段执行。
+`train` 与 `resume` 可加 `--until N`，N 为绝对更新步，须大于 0、不超过训练预算、对齐保存周期且不回退。下例第一段执行 1,000 步，第二段只增加 1,000 步，最后一段继续到总预算。用同一版本和设备分段执行，保持 `configs/act_loader.yaml` 的 `workers` 或对应的进程变量一致。
 
 ```bash
 python main.py act data check

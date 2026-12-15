@@ -26,7 +26,7 @@ git status --short
 uv run --no-project --python 3.12 main.py download --dry-run
 ```
 
-记录完整提交号。仅 `configs/platform.yaml` 和 `configs/parallel.yaml` 可有未暂存的修改。默认预览应出现以下三行。
+记录完整提交号。仅 `configs/platform.yaml`、`configs/parallel.yaml` 和 `configs/act_loader.yaml` 可有未暂存的修改。默认预览应出现以下三行。
 
 ```text
 platform=colab

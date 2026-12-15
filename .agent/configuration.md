@@ -20,13 +20,17 @@
 | `parallel.yaml` | 单卡批量评测。`enabled` 默认为 `false`，`workers` 默认为 2，始终要求整数且至少为 2 |
 | `study.yaml`、`controlled.yaml` | 批量套件、种子、回合预算、改写和光照 |
 | `training.yaml` | ACT 更新、验证、检查点和数据摘要 |
+| `act_loader.yaml` | ACT 训练数据预取和测速。`workers` 默认为 0，`candidates`、`warmup`、`steps` 只影响测速 |
 | `language.yaml`、`language_dev.yaml`、`schedule.yaml` | 检索、开发文本和动作调度阈值 |
 | `swanlab.yaml` | 实验平台名、项目和记录模式 |
 | `reproduction.yaml`、`experiments/preliminary.yaml` | 正式与预实验的冻结版本、清单签名 |
 
 现有模块增加字段时修改对应 YAML。新模块在 `configs/__init__.py` 注册加载与导出，并同步实验覆盖白名单。新增路径同步更新 `Paths` 和路径测试。公开快照不包含账号、密钥、个人目录或完整环境变量。
 
-批量评测、ACT 训练和当前版 `reproduce` 允许 `configs/platform.yaml` 和 `configs/parallel.yaml` 有未暂存的修改，可同时修改两者。其他改动必须先提交。通过 `parallel_config` 读取开关和进程数，仅并行时写入评测清单并参与批次签名，保持串行清单和 ACT 训练编号规则不变。冻结版 `reproduce` 不接受并行。范围与接续条件见[单卡并行评测](../docs/project/control/configuration.md#parallel)。
+批量评测、ACT 训练和当前版 `reproduce` 允许 `configs/platform.yaml`、`configs/parallel.yaml` 和 `configs/act_loader.yaml` 有未暂存的修改，可同时调整。其他改动必须先提交。
+
+- `parallel_config` 只控制[单卡并行评测](../docs/project/control/configuration.md#parallel)。仅启用时写入评测清单并参与批次签名，保持串行清单和 ACT 训练编号规则不变。冻结版 `reproduce` 不接受并行评测。
+- `act_loader_config` 单独控制 [ACT 数据预取](../docs/project/control/act.md#benchmark)。多个 CPU 进程可提前读取示范，抽样和模型更新仍由同一个训练进程按步执行。开始训练时记录 `loader.json`，恢复时沿用原值。不得把预取进程数或测速步数混入训练超参数、采样顺序和训练签名。
 
 ## 访问示例
 
