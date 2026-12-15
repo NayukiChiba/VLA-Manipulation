@@ -7,7 +7,7 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
-from configs import parallel_config, paths
+from configs import act_loader_config, parallel_config, paths
 
 
 @contextmanager
@@ -81,6 +81,7 @@ def execute_cli(folder: Path, *args: str, revision: str | None = None) -> list[s
         env.update(
             VLA_PARALLEL_ENABLED=str(parallel_config["enabled"]).lower(),
             VLA_PARALLEL_WORKERS=str(parallel_config["workers"]),
+            VLA_ACT_LOADER_WORKERS=str(act_loader_config["workers"]),
         )
         if args[:2] in (("act", "train"), ("act", "resume")):
             for key in ("SWANLAB_API_KEY", "WHU_SWANLAB_WORKSPACE"):
@@ -113,7 +114,7 @@ def execute_cli(folder: Path, *args: str, revision: str | None = None) -> list[s
 
 
 def clean_revision(repo: Path) -> str:
-    """仅允许未暂存的平台和并行设置，其他改动仍须先提交。"""
+    """仅允许未暂存的平台、评测并行和加载设置，其他改动仍须先提交。"""
 
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
@@ -125,6 +126,7 @@ def clean_revision(repo: Path) -> str:
         for file in (
             paths.platform_file,
             paths.platform_file.with_name("parallel.yaml"),
+            paths.platform_file.with_name("act_loader.yaml"),
         )
     }
     if status and not set(status.removesuffix(b"\0").split(b"\0")) <= allowed:
