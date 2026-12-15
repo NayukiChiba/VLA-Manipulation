@@ -9,17 +9,17 @@ hero:
       text: 阅读项目文档
       link: /project/
     - theme: alt
-      text: 查看课程要求
-      link: /course/requirements/
+      text: 跑通基线
+      link: /deployment/local-gpu
     - theme: alt
-      text: 跟进阶段计划
-      link: /course/plan/
+      text: 查看评测方案
+      link: /project/protocol
 features:
   - title: 模型与仿真
     details: 从两路相机和一条指令出发，追踪机械臂如何生成、执行并更新动作。
     link: /project/policy
   - title: 论文精读
-    details: 按课程五组主题查找论文，比较视觉编码、语言骨干、动作生成和推理频率。
+    details: 从公开论文出发，比较视觉编码、语言骨干、动作生成和推理频率。
     link: /project/reading
   - title: 改进思路
     details: 如何保留指令里的方向与目标？机械臂何时应该重新观察？
@@ -30,7 +30,7 @@ features:
   - title: 环境部署
     details: 从 Colab 或 Linux GPU 开始，逐项验证渲染、权重加载与完整回合。
     link: /deployment/
-  - title: 提交核对
-    details: 按课程要求检查代码、权重、报告、演示材料和评测清单。
-    link: /course/checklist
+  - title: 复核与回放
+    details: 从保存的回合重新计算指标，对照初始条件与关键帧检查策略表现。
+    link: /project/reproduction
 ---

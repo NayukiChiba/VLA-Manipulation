@@ -37,8 +37,7 @@ VLA-Manipulation/
 │   ├── figures/
 │   ├── videos/
 │   └── evaluation/             # 逐组与逐回合记录
-├── docs/
-└── VLA-Manipulation-reports/   # 由主仓库忽略的独立私有仓库
+└── docs/
 ```
 
 ## 如何执行一次评测
@@ -47,7 +46,7 @@ VLA-Manipulation/
 
 ## 运行入口
 
-入口形式为 `python main.py <command>`。首先阅读 [M1 环境记录](../course/plan/m1-environment.md)和[实验协议](./protocol.md)。
+入口形式为 `python main.py <command>`。首先阅读 [基线验证](../deployment/index.md#baseline)和[实验协议](./protocol.md)。
 
 | 命令 | 职责 | 主要产物 |
 | --- | --- | --- |

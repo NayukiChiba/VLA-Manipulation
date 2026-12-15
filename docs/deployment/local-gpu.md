@@ -1,6 +1,6 @@
 # Linux GPU 与 AutoDL 部署
 
-适用于可访问 NVIDIA GPU 的 Linux 主机。macOS 本机用于编辑文档、检查配置和编译论文。依赖已写入 `uv.lock`，实际 GPU、驱动和 CUDA 版本待实测。执行命令见 [M1 验收](../course/plan/m1-environment.md#gpu)。
+在 Linux 单卡上准备仿真环境、运行 SmolVLA 和训练 ACT。已在 RTX 4090 D（24 GB）、驱动 580.76.05、Python 3.12.3、PyTorch 2.15.0+cu132 和 MuJoCo 3.3.7 上通过 NVIDIA EGL 与[基线单回合检查](./index.md#baseline)。
 
 ## AutoDL 归档边界
 
@@ -49,11 +49,11 @@ root=/root/autodl-tmp/VLA-Manipulation-archive/outputs
 .venv/bin/python main.py audit "$root/studies/benchmark_b6ca1929ef97b1f5" --progress
 ```
 
-进度复核只给出已核验计数、异常数和下一项。只有完整清单才能导出总体成绩。所有报告和发布附件按这一版正式清单复算。旧的 `VLA_EXPERIMENT=colab` 仅用于[历史试跑](./colab.md#reproduce)。
+进度复核只给出已核验计数、异常数和下一项。只有完整清单才能导出总体成绩。所有报告和发布附件按这一版正式清单复算。旧的 `VLA_EXPERIMENT=colab` 仅用于[独立预实验](./colab.md#reproduce)。
 
 ## 预检
 
-以下为主机诊断命令，在已安装 PyTorch 的目标环境运行。完整安装记录由 M1 实测后补充。
+以下为主机诊断命令，在已安装 PyTorch 的目标环境运行。验证 torch.cuda.is_available() 返回 True，渲染器应指向当前显卡。
 
 ```bash
 nvidia-smi

@@ -1,6 +1,6 @@
 # Google Colab 部署
 
-2026 年 12 月 14 日，`vla-m1` 分配到 Tesla T4（15 GiB），系统 Python 为 3.13.18。已验证 Google Drive 挂载和项目目录读写。项目通过 uv 单独使用 Python 3.12，已验证 EGL 双视角渲染和策略执行。重新申请运行时后需要重新核对设备和挂载状态。
+示例环境使用 Tesla T4（15 GiB），系统 Python 为 3.13.18。已验证 Google Drive 挂载和项目目录读写。项目通过 uv 单独使用 Python 3.12，已验证 EGL 双视角渲染和策略执行。重新申请运行时后需要重新核对设备和挂载状态。
 
 ## 存储隔离
 
@@ -18,7 +18,7 @@ Drive 挂载点为 `/content/drive`。本项目仅在 `/content/drive/MyDrive/VL
 1. 选择 GPU 运行时，在首次导入仿真包前为独立进程设置 `MUJOCO_GL=egl` 和 `MPLBACKEND=Agg`。检查 Python、驱动、PyTorch 和设备可见性。
 2. 将代码和解压后的缓存放在会话本地磁盘。挂载个人 Drive，建立独立实验目录，先写入并重新读取一个小文件。
 3. 按[上游说明](https://huggingface.co/docs/lerobot/libero)准备 LeRobot、SmolVLA 与 LIBERO。锁定版本后重启内核，复核加载的包路径与 EGL 设置。
-4. 运行[单回合验收](../course/plan/m1-environment.md)，将完成的配置、日志和回放复制到持久目录，比较文件大小和摘要。
+4. 运行[单回合验收](./index.md#baseline)，将完成的配置、日志和回放复制到持久目录，比较文件大小和摘要。
 
 ### 在独立环境中启动
 
@@ -56,13 +56,13 @@ PY
 
 场景和权重均已按修订缓存后，可在独立进程中加 `HF_HUB_OFFLINE=1` 复跑，避免在每次重置前重新检查远端资源。
 
-## 笔记本与证据回读
+## 笔记本与归档校验
 
-- `tests/colab/test_drive_mount.ipynb` 在项目内写入、读取、清理唯一探针。首次接入新盘时先在 MyDrive 内建立 `VLA-Manipulation/README.txt` 项目标志。不要使用其他课程的标志文件。
+- `tests/colab/test_drive_mount.ipynb` 在项目内写入、读取、清理唯一探针。首次接入新盘时先在 MyDrive 内建立 `VLA-Manipulation/README.txt` 项目标志。不要使用其他项目的标志文件。
 - `tests/colab/test_gpu.ipynb` 在安装完锁定环境后检查 CUDA 张量与渲染设备。
 - `notebooks/colab/main.ipynb` 单独检出 PR #5 的原始提交 `0f304fc`。按顺序执行，默认只列出清单。确认没有运行中的写入进程，再选择开发或正式模式。详见[实验协议](../project/protocol.md)。
 
-M1 分支合入后可用以下命令双向同步两次独立评测。命令需在包含 `archive` 的主线工作区执行，冻结的基准提交不含该命令。只接受运行编号，每次检查 14 个文件。两边已有的文件必须相同。新目录恢复时先执行带 `--restore` 的命令。
+使用以下命令双向同步两次独立评测。命令需在包含 `archive` 的主线工作区执行，冻结的基准提交不含该命令。只接受运行编号，每次检查 14 个文件。两边已有的文件必须相同。新目录恢复时先执行带 `--restore` 的命令。
 
 ```bash
 first=smolvla_libero_spatial_s42_20261214T153544449552Z
@@ -73,14 +73,14 @@ second=smolvla_libero_spatial_s42_20261214T153657015265Z
 
 ### 已验证边界
 
-当前 T4 的独立工作目录双向复核通过。归档时会拒绝缺文件、目标冲突和符号链接。Drive 检查单元执行通过，GPU 探针和评测命令已在独立进程执行。完整笔记本串行重跑和新运行时恢复仍待验证。不要在计时实验中重装环境或额外启动 GPU 作业。
+当前 T4 的独立工作目录双向复核通过。归档时会拒绝缺文件、目标冲突和符号链接。Drive 检查单元执行通过，GPU 探针和评测命令已在独立进程执行。完整笔记本串行重跑和新运行时恢复仍待验证。不要在计时实验中重装环境或额外启动 GPU 进程。
 
 ## 中断与恢复
 
 新会话先核对代码与权重修订、任务表、配置和种子。仅跳过已有完整终止记录和可读视频的回合。残缺记录单独保留，按原条件重跑。训练续跑需验证优化器状态和更新步数。凭据通过运行时秘密管理注入，保存 notebook 前清查输出。
 
 
-## Colab 历史试跑的串行复跑 {#reproduce}
+## 在 Colab 恢复实验 {#reproduce}
 
 以下仅用于核对 T4 的原计划。使用前执行 `export VLA_EXPERIMENT=colab` 选择旧清单。正式实验统一使用 [AutoDL 单卡版本](./local-gpu.md#reproduce)。
 
