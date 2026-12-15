@@ -42,17 +42,17 @@ search: false
 
 ## Linux GPU 验收命令 {#gpu}
 
-在 Colab 中先按部署指南设置 NVIDIA EGL 供应商。使用有 NVIDIA 驱动和 EGL 的 Linux 或 Colab GPU，在仓库根目录用 Python 3.12 和 uv 运行。首次需要访问 PyPI 和 Hugging Face。先核对 `nvidia-smi`，确保当前用户可以写入缓存和输出目录。若 LIBERO 首次询问是否自定义数据集路径，使用默认路径即可。
+按[平台说明](../../deployment/index.md)设置 `configs/platform.yaml`。在有 NVIDIA 驱动和 EGL 的 Linux GPU 上核对 `nvidia-smi`，首次安装需要访问依赖源和模型库。以下示例使用普通 Linux 或 AutoDL 的默认环境。Colab 先挂载 Drive，按[部署指南](../../deployment/colab.md)激活对应的虚拟环境。
 
 ```bash
-export MUJOCO_GL=egl MPLBACKEND=Agg
-uv sync --locked --extra simulation
-uv run --locked --extra simulation python main.py baseline setup
-uv run --locked --extra simulation python main.py baseline eval
-uv run --locked --extra simulation python main.py baseline eval
+uv run --no-project --python 3.12 main.py download --training
+source .venv/bin/activate
+python main.py baseline setup
+python main.py baseline eval
+python main.py baseline eval
 ```
 
-检查首帧后再做两次评测。记录两次 `eval` 打印的 `run_id`，按顺序代入 `uv run --locked --extra simulation python main.py baseline verify 首次编号 复跑编号`。条件不一致或文件损坏时命令报错。条件相同也要查看首帧、初始状态、首次差异步、步数、终止原因和视频摘要。
+检查首帧后再做两次评测。记录两次 `eval` 打印的 `run_id`，按顺序代入 `python main.py baseline verify 首次编号 复跑编号`。条件不一致或文件损坏时命令报错。条件相同也要查看首帧、初始状态、首次差异步、步数、终止原因和视频摘要。
 
 | 文件 | 复核内容 |
 | --- | --- |
@@ -62,6 +62,6 @@ uv run --locked --extra simulation python main.py baseline eval
 | `terminal.png`、`episode.mp4` | 末帧和双视角回放，解码帧数应为步数加一 |
 | `result.json` 或 `error.json` | 完成摘要或出错阶段。中断后仅有首帧也不能算完成 |
 
-默认值见 `configs/model.yaml` 和 `configs/evaluation.yaml`。Spatial 任务 0、初始状态 0、种子 42、上限 280 步。使用 `VLA_EXPERIMENT` 选择 `configs/experiments/<名称>.yaml`，顶层为 `model`、`evaluation`。同名字段再依次由 `.env`、进程环境（如 `VLA_EVALUATION_SEED`）和 CLI 的 `--device` 覆盖。每个动作块计时包含预处理、前向和后处理，保留首次冷启动，视频编码不计入控制循环。单回合结果不并入正式评测。
+默认值见 `configs/model.yaml` 和 `configs/evaluation.yaml`。Spatial 任务 0、初始状态 0、种子 42、上限 280 步。使用 `VLA_EXPERIMENT` 选择 `configs/experiments/<名称>.yaml`，单回合相关的顶层字段包括 `model`、`evaluation`。同名字段再依次由 `.env`、进程环境（如 `VLA_EVALUATION_SEED`）和 CLI 的 `--device` 覆盖。每个动作块计时包含预处理、前向和后处理，保留首次冷启动，视频编码不计入控制循环。单回合结果不并入正式评测。
 
 [返回课程目录](../index.md)
