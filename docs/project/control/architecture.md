@@ -183,6 +183,23 @@ print(paths.media_dir / study_id, summary)
 - `media` 读取同初态的完整受控包，写出 `media.json`、`candidates.json`、关键帧、短片与措辞诊断。`matched_improvement=false` 表示没有选出符合条件的同指令改善对，不能用不配对的视频代替。
 - 只有完整四回合 `dev_…` 时用 `media(dev_path, development=True)` 生成开发预览。不要和受控结果合并。同名输出字节不同会报冲突，先核对源数据、依赖和目录，保留原件。
 
+### 图表的读法与字体
+
+热图色标固定为 0–100%，每格对应 30 个回合。训练总损失全为正时使用对数轴，滑动均值在第 100 步首次出现。圆环标出验证集 L1 最小的权重，开发成功率仅用于诊断。
+
+成功率和控制频率的三个分图共用横轴范围。每行空心点自上而下对应评测种子 42、43、44，菱形为等权均值。横线连接种子最小值与最大值，不表示置信区间。消融图先在同一初态内作差，符号区分工况。延迟图先按种子取中位数和 P95，再分别求均值。
+
+统计图和回放字幕优先使用系统中文字体，如 Noto Sans CJK SC、思源黑体或苹方。缺少支持的字体时使用英文。原始指令、日志键与素材索引不翻译。可在启动分析的 Python 环境中检查可用字体。
+
+```python
+from src.vla_manipulation.infrastructure.reporting.typography import chinese_font
+
+face = chinese_font()
+print(face.name if face else "English")
+```
+
+安装字体后重启解释器再绘图。字体版本会影响输出摘要。需要更换排版时，请将分析输出指向新目录，保留已登记的旧版索引。
+
 ## 改代码后怎么验证 {#tests}
 
 | 修改点 | 先看实现 | 优先运行的测试文件，都在 `tests/` |
