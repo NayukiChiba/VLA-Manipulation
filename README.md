@@ -80,4 +80,4 @@ uv run --no-sync python main.py reproduce --plan
 uv run --no-sync pytest -q
 ```
 
-[环境部署](docs/deployment/index.md) · [工程结构](docs/project/architecture.md) · [策略输入输出](docs/project/policy.md) · [预实验记录](outputs/records/README.md) · [第三方来源与许可](SOURCES.md)
+[环境部署](docs/deployment/index.md) · [工程结构](docs/project/architecture.md) · [策略输入输出](docs/project/policy.md) · [预实验记录](outputs/runs/reference/README.md) · [第三方来源与许可](SOURCES.md)
