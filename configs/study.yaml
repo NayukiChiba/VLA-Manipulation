@@ -1,10 +1,14 @@
+# 四套件基准。每项限制的单位为控制步，达到上限仍未成功就记为超时。
+# 这些值与初态分配由预登记协议校验，调整并发只需编辑 parallel.yaml。
 limits:
   libero_spatial: 280
   libero_object: 280
   libero_goal: 300
   libero_10: 520
-seeds: [42, 43, 44]
-tasks: 10
-per_seed: 10
-first_state: 1
-development_state: 46
+
+# 正式基准共 4 个套件 × 10 个任务 × 3 个评测种子 × 10 个初态 = 1,200 回合。
+seeds: [42, 43, 44]  # 每个任务内依次使用初态 1–10、11–20、21–30
+tasks: 10             # 每套件的任务数，任务编号从 0 开始
+per_seed: 10          # 每个任务、每个种子对应的初态数
+first_state: 1        # 初态 0 留给安装自检和单回合验证
+development_state: 46  # baseline dev 用各套件任务 0，独立于正式对照的初态 31–45

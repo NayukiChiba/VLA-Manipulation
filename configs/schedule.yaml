@@ -1,5 +1,7 @@
+# 只用于动作调度组与联合组。在默认执行段中寻找首次连续低速或夹爪反向事件。
+# 使用解归一化动作前三维的向量长度判断低速，单位与策略平移指令一致。
 speed_threshold: 0.12
-slow_steps: 3
-gripper_threshold: 0.2
-minimum_steps: 3
-execution_steps: 10
+slow_steps: 3           # 连续低于阈值的步数
+gripper_threshold: 0.2  # 夹爪命令绝对值不超过此值时沿用上次的稳定符号
+minimum_steps: 3        # 提前触发时至少执行的步数，不能超过默认执行长度
+execution_steps: 10     # 无事件时最多执行的步数，随后重新观察并预测

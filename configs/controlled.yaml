@@ -1,4 +1,9 @@
+# 正式对照使用每套件的任务 0，4 个任务 × 15 个初态 × 3 种条件 × 5 组策略 = 900 回合。
+# 仅 lighting 条件将场景灯光与相机头灯的光照分量乘以此系数，取值介于 0 和 1 之间。
 lighting_scale: 0.55
+
+# 仅 paraphrase 条件切换指令。每组五句按顺序映射到初态 31–35、36–40、41–45。
+# 五组策略共享同一初态和条件。改写不得与训练原句、开发指令或其他改写重复。
 paraphrases:
   libero_spatial:
     - Set the black bowl between the dish and the ramekin on the plate.
