@@ -1,9 +1,38 @@
-# 相对路径从仓库根目录解析。机器专属值可写入不提交的 paths.local.yaml。
+# 相对路径以仓库根目录为基准。{字段名} 引用覆盖后的路径。
 config_dir: configs
 env_file: .env
+entry_file: main.py
+venv_dir: .venv
+egl_file: scripts/nvidia-egl.json
+snapshots_dir: "{config_dir}/snapshots"
+
+# 本地运行、持久化和分析目录
 output_dir: outputs
-snapshots_dir: configs/snapshots
+runs_dir: "{output_dir}/runs"
+archive_dir: "{runs_dir}"
+run_lock: "{archive_dir}/.reproduce.lock"
+audits_dir: "{runs_dir}/audits"
+worktrees_dir: "{runs_dir}/worktrees"
+tracking_dir: "{runs_dir}/tracking"
+instructions_dir: "{runs_dir}/diagnostics/instructions"
+chunks_dir: "{runs_dir}/diagnostics/action_chunks"
+figures_dir: "{output_dir}/figures"
+media_dir: "{figures_dir}/media"
+
+# 可重建缓存。场景资产默认与上游仿真器共用。
 cache_dir: .cache
-# 留空时跟随上面的输出和缓存根目录。
-archive_dir: null  # output_dir/runs
-dataset_dir: null  # cache_dir/dataset
+dataset_dir: "{cache_dir}/dataset"
+libero_dir: "{cache_dir}/libero"
+assets_dir: ~/.cache/libero/assets
+
+# 平台脚本专用。保留原实验目录与挂载隔离。
+autodl_disk: /root/autodl-tmp
+autodl_archive: "{autodl_disk}/VLA-Manipulation-archive"
+autodl_hf: "{autodl_disk}/.cache/vla/huggingface"
+autodl_torch: "{autodl_disk}/.cache/vla/torch"
+autodl_lock: "{autodl_archive}/.reproduce.lock"
+colab_disk: /content
+colab_mount: "{colab_disk}/drive"
+colab_archive: "{colab_mount}/MyDrive/VLA-Manipulation"
+colab_venv: "{colab_disk}/py-env/VLA-Manipulation"
+colab_lock: "{colab_disk}/vla-manipulation.lock"
