@@ -1,0 +1,84 @@
+{
+  "model": {
+    "repo": "lerobot/smolvla_libero",
+    "revision": "1611e7bf8e0769ca05e39c7604fdee32a96dd82d",
+    "vlm_revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+    "device": "cuda"
+  },
+  "sha256": {
+    "model.safetensors": "9a9f6413e42c0f332fccbce9a0dc796af2790f82cf002f791cdbf7e01e1afca8",
+    "config.json": "44ad85cc2dd848a2bfa57fbc827bf28947dd0b9fe77f2676ff69c688bc259084",
+    "policy_preprocessor.json": "7beef33479fc22c9a45670154b3c7b909fb6d51dac3cd6db6f23376638b4ac11",
+    "policy_postprocessor.json": "3b51f092c70c710ce0213ee1b63bf51b4878ec67828dd2d67daf9ef51081a41a",
+    "policy_preprocessor_step_5_normalizer_processor.safetensors": "b0cdde6e8a6f49a8e19eefb376728e47c09d3b3cc20ce3a97c45619fe7a732d9",
+    "policy_postprocessor_step_0_unnormalizer_processor.safetensors": "b0cdde6e8a6f49a8e19eefb376728e47c09d3b3cc20ce3a97c45619fe7a732d9"
+  },
+  "serialized_elements": {
+    "action": 1603472,
+    "state": 31680,
+    "expert": 98245840,
+    "lm_head": 47308800,
+    "connector": 11796480,
+    "text_model": 204626880,
+    "vision_model": 86433024
+  },
+  "stats": {
+    "observation.state.mean": [
+      -0.04651878401637077,
+      0.034409068524837494,
+      0.7645524740219116,
+      2.9722094535827637,
+      -0.22046978771686554,
+      -0.12557940185070038,
+      0.02691425383090973,
+      -0.027190783992409706
+    ],
+    "observation.state.std": [
+      0.10494395345449448,
+      0.15176619589328766,
+      0.3785167336463928,
+      0.34427371621131897,
+      0.9069468379020691,
+      0.3253919184207916,
+      0.014175903052091599,
+      0.014058894477784634
+    ],
+    "action.mean": [
+      0.06278156489133835,
+      0.08684080839157104,
+      -0.09037306159734726,
+      0.0005407430580817163,
+      0.005643379874527454,
+      -0.0052290987223386765,
+      -0.0496407225728035
+    ],
+    "action.std": [
+      0.33552372455596924,
+      0.3784469962120056,
+      0.4447286128997803,
+      0.03924354165792465,
+      0.06339296698570251,
+      0.07797027379274368,
+      0.9987671375274658
+    ]
+  },
+  "tokenizer": {
+    "max_length": 48,
+    "task_key": "task",
+    "padding_side": "right",
+    "padding": "max_length",
+    "truncation": true,
+    "tokenizer_name": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct"
+  },
+  "policy": {
+    "normalization_mapping": {
+      "VISUAL": "IDENTITY",
+      "STATE": "MEAN_STD",
+      "ACTION": "MEAN_STD"
+    },
+    "num_steps": 10,
+    "num_vlm_layers": 16,
+    "chunk_size": 50,
+    "n_action_steps": 10
+  }
+}
