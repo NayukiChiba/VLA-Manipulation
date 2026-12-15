@@ -20,12 +20,12 @@ def mirror(first: str, second: str, source: Path, target: Path) -> dict:
     names = (first, second)
     if not all(n.isidentifier() and n.startswith("smolvla_") for n in names):
         raise ValueError("运行编号无效")
-    local_runs = paths.runs_dir.relative_to(paths.root)
+    episodes = paths.episodes_dir.relative_to(paths.root)
     snapshots = paths.snapshots_dir.relative_to(paths.root)
     files = []
     for name in names:
         files.extend(
-            local_runs / name / file
+            episodes / name / file
             for file in (
                 "initial.json",
                 "initial.png",
@@ -49,7 +49,7 @@ def mirror(first: str, second: str, source: Path, target: Path) -> dict:
             raise ValueError(f"归档冲突 {rel}")
 
     def verify(root):
-        runs = root / local_runs
+        runs = root / episodes
         for name in names:
             config = json.loads((root / snapshots / name / "config.json").read_bytes())
             row = json.loads((runs / name / "result.json").read_bytes())

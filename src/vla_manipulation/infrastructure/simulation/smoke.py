@@ -33,7 +33,7 @@ def smoke(folder: Path, group: str) -> dict:
     runtime = prepare("cuda", settings["seed"], paths.libero_dir)
     agent = load_agent(folder, group)
     run = f"smoke_{group}_{uuid4().hex}"
-    output = paths.runs_dir / run
+    output = paths.episodes_dir / run
     output.mkdir(parents=True)
     with environment(settings) as (text, obs, step):
         instruction = None if group == "act" else text
