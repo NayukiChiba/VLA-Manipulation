@@ -112,7 +112,7 @@ print("平台", paths.platform)
 print("项目环境", paths.venv_dir)
 print("单回合", paths.runs_dir)
 print("配置快照", paths.snapshots_dir)
-print("批量评测", paths.archive_dir / "studies")
+print("批量评测", paths.archive_dir / "eval")
 print("训练断点", paths.archive_dir / "training")
 ```
 

@@ -91,7 +91,7 @@ assert paths.platform == "colab"
 configure(paths)
 versions = reproduce(plan=True)["versions"]
 signature = versions["benchmark_signature"]
-batch = paths.archive_dir / "studies" / ("benchmark_" + signature[:16])
+batch = paths.archive_dir / "eval" / ("benchmark_" + signature[:16])
 print(batch)
 status = audit(batch, progress=True)
 assert status["signature"] == signature
@@ -108,7 +108,7 @@ PY
 | 五组对照 | `python main.py ablate run ACT_RUN --limit 15`，换成原训练编号。上限只限定新增数量，起点可能在配对块中间 |
 | 自动流程 | 再次执行原来的 `python main.py reproduce` 或保留原来的 `--through` 终点 |
 
-[`StudyArchive.existing()`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/storage/studies.py) 检查归档的 ZIP 与清单归属，缺失的回合从原初态重新执行。若包损坏，保留原件，按[归档与异常处理](../../project/experiments/protocol.md#归档与异常)查清问题后再补测。核对目标是 Drive 上的完整 ZIP，仅有临时盘里的 `plan.json` 或 `.part` 文件无法证明回合完成。
+[`StudyArchive.existing()`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/storage/eval.py) 检查归档的 ZIP 与清单归属，缺失的回合从原初态重新执行。若包损坏，保留原件，按[归档与异常处理](../../project/experiments/protocol.md#归档与异常)查清问题后再补测。核对目标是 Drive 上的完整 ZIP，仅有临时盘里的 `plan.json` 或 `.part` 文件无法证明回合完成。
 
 ## 核对 ACT 状态并续训 {#act}
 

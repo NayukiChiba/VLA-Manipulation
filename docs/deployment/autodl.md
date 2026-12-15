@@ -112,7 +112,7 @@ root=/root/autodl-tmp/VLA-Manipulation-archive
 archive="$root/outputs"
 df -h / . "$root"
 df -i / . "$root"
-for dir in .venv data/libero outputs/runs "$archive/studies" "$archive/training"
+for dir in .venv data/libero outputs/runs "$archive/eval" "$archive/training"
 do
   if test -d "$dir"
   then
@@ -205,7 +205,7 @@ from src.vla_manipulation.api import audit
 
 name = sys.argv[1]
 assert name.isidentifier()
-status = audit(paths.archive_dir / "studies" / name, progress=True)
+status = audit(paths.archive_dir / "eval" / name, progress=True)
 for key in ("commit", "signature", "verified", "total", "errors", "next"):
     print(key, status[key])
 PY
@@ -242,7 +242,7 @@ rsync -rcni --exclude='.env*' --exclude='.reproduce.lock' \
   "$host:$remote/" "$backup/archive/"
 ```
 
-远端路径末尾的 `/` 会复制该目录内的内容，包括原始设备标记。第二次 `rsync` 只比较内容，不写文件。确认退出成功且没有待传输项，随后在本机对 `$backup/archive/outputs/studies/<批次>` 做[只读核验](../project/usage/reproduction.md#inspect)，比较两侧的签名和已验证数。传输中断时复用已打印的 `backup` 目录，重新执行复制与比较两步。不要使用删除选项，也不要在另一张卡重写标记。
+远端路径末尾的 `/` 会复制该目录内的内容，包括原始设备标记。第二次 `rsync` 只比较内容，不写文件。确认退出成功且没有待传输项，随后在本机对 `$backup/archive/outputs/eval/<批次>` 做[只读核验](../project/usage/reproduction.md#inspect)，比较两侧的签名和已验证数。传输中断时复用已打印的 `backup` 目录，重新执行复制与比较两步。不要使用删除选项，也不要在另一张卡重写标记。
 
 **独立归档以外的资料要另存。** 在同一个本机终端中，可按需复制已经核对过的运行日志。下例假设此前使用了本页的日志目录。
 
@@ -252,4 +252,4 @@ rsync -rt "$host:$repo/outputs/runs/logs/" "$backup/logs/"
 rsync -rcni "$host:$repo/outputs/runs/logs/" "$backup/logs/"
 ```
 
-同样检查 `outputs/runs/audits/`、`outputs/runs/tracking/`、`outputs/figures/`。需要单回合时按编号成对保存 `outputs/runs/<run_id>/` 和 `configs/snapshots/<run_id>/`。不要整仓复制 `.env`、Python 环境、SSH 配置或带私人信息的未筛选文件。备份前后都要保留原件，核实可读后再决定实例的后续安排。
+同样检查 `outputs/runs/audits/`、`outputs/runs/swanlab/`、`outputs/figures/`。需要单回合时按编号成对保存 `outputs/runs/<run_id>/` 和 `configs/snapshots/<run_id>/`。不要整仓复制 `.env`、Python 环境、SSH 配置或带私人信息的未筛选文件。备份前后都要保留原件，核实可读后再决定实例的后续安排。

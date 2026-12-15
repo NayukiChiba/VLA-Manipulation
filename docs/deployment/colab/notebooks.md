@@ -75,7 +75,7 @@ python main.py act data check
 | 3　验证 GPU 渲染 · 单元 7 | 用项目 Python 验证单个 CUDA 张量及离屏渲染，建立后续使用的 `runtime` 字典 | [独立 GPU 检查](#gpu) |
 | 4　核对清单 · 单元 9 | 旧入口 `study --plan` 断言 1,200 个回合，打印模型修订与数量 | `python main.py baseline plan` |
 | 5　选择分段 · 单元 11 | `plan` 不调用评测。`development` 使用开发样本，`benchmark` 使用基准清单。`limit` 为正整数，默认 10 | `python main.py baseline dev --limit 10` 或 `python main.py baseline run --limit 10` |
-| 6　复核 · 单元 12 | 这是文字提醒，需要自行核对 Drive 的 `outputs/studies/benchmark_df9d250036fed68d/`、回合包和 `errors/` | [逐包复核](../../project/usage/reproduction.md#inspect) |
+| 6　复核 · 单元 12 | 这是文字提醒，需要自行核对 Drive 的 `outputs/eval/<批次>/`、回合包和 `errors/`。历史批次 `benchmark_df9d250036fed68d` 按原检出定位 | [逐包复核](../../project/usage/reproduction.md#inspect) |
 
 历史 notebook 只负责基准。内核重启后要先核实没有原评测进程，再按顺序重建 `project`、`repo`、`env`、`runtime`、`command` 等变量。若第 5 个单元检测到提交不符，保留已有目录，先确认是否连接到正确的历史运行时。不要直接切换正在使用的检出。
 
