@@ -38,11 +38,16 @@ search: false
 
 ## 从回合包导出关键帧与视频
 
-在已安装媒体依赖的项目环境中运行。命令只解码和编码已保存的视频，不调用模型。开发预览与正式素材保存在不同的 `outputs/figures/media/<清单名>/` 目录。正式导出前应完成[全量复核](../project/protocol.md)，将 `DEV_DIR` 和 `CONTROLLED_DIR` 分别设为开发及正式清单目录的绝对路径。
+在已安装媒体依赖的项目环境中运行。以下 Python 接口只解码和编码已保存的视频，不调用模型。开发预览与正式素材保存在不同的 `outputs/figures/media/<清单名>/` 目录。正式导出前应完成[全量复核](../project/protocol.md)，将 `DEV_DIR` 和 `CONTROLLED_DIR` 分别设为开发及正式清单目录的绝对路径。
 
-```bash
-python main.py media "${DEV_DIR:?}" --development
-python main.py media "${CONTROLLED_DIR:?}"
+```python
+import os
+from pathlib import Path
+
+from src.vla_manipulation.api import media
+
+print(media(Path(os.environ["DEV_DIR"]), development=True))
+print(media(Path(os.environ["CONTROLLED_DIR"])))
 ```
 
 - 开发预览每个套件一张双视角图。Object 开发初态 46 在第 280 步超时，按 20 Hz 共 281 帧，视频时长 14.05 秒，末帧标记 14.00 秒。该样本只用于调试。
@@ -71,9 +76,14 @@ python main.py media "${CONTROLLED_DIR:?}"
 
 先确认 归档根下的 `studies/` 含完整基准、受控实验与四个验证权重的开发回放，`training/` 含同一轮 ACT 训练的配置、检查点索引与选模结果。`CONTROLLED_DIR` 应已按上一节设置。
 
-```bash
-root="$(dirname "$(dirname "${CONTROLLED_DIR:?}")")"
-python main.py figures "$root" "$(basename "${CONTROLLED_DIR:?}")"
+```python
+import os
+from pathlib import Path
+
+from src.vla_manipulation.api import figures
+
+study = Path(os.environ["CONTROLLED_DIR"])
+print(figures(study.parent.parent, study.name))
 ```
 
 所有文件写到运行时本地 `outputs/figures/<受控清单名>/`。程序重新复核两套正式实验的样本和签名，检查 ACT 权重对应的验证记录及四份开发清单。文件已经存在且内容不同时拒绝覆盖。先以 `figures.json` 中的摘要检查完整性，再归入课程交付目录。

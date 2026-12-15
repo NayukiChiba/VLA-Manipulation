@@ -8,11 +8,11 @@
 uv sync --locked --inexact
 uv run --no-sync pytest -q
 uv run --no-sync python main.py baseline verify smolvla_libero_spatial_s42_20261214T153544449552Z smolvla_libero_spatial_s42_20261214T153657015265Z
-uv run --no-sync python main.py audit outputs/runs/reference/benchmark_b6ca1929ef97b1f5 --progress
+uv run --no-sync pytest -q tests/test_reference.py
 uv run --no-sync python main.py reproduce --plan
 ```
 
-两次预实验都在第 77 步成功。随仓库的评测样本只含 1 个回合，预期显示 `verified = 1` 和 `total = 1200`。去掉 `--progress` 会拒绝输出总体成绩。最后一条命令根据当前检出的版本计算计划。计划中的回合数与已经完成的数量分别核对。
+两次预实验都在第 77 步成功。随仓库的评测样本只含 1 个回合，测试会核对 `verified = 1` 和 `total = 1200`，并检查缺少回合时拒绝输出总体成绩。最后一条命令根据当前检出的版本计算计划。计划中的回合数与已经完成的数量分别核对。
 
 ## 哪些文件需要带走
 
@@ -40,7 +40,7 @@ dataset_dir: "../shared experiments/dataset"
 ### 恢复已有进度
 
 1. 只读分析可以使用原始归档的副本。继续写入前停止旧进程，确认同步完毕，保留原件。核对 `plan.json` 中的提交、权重、数据与配置，使用原提交对应的命令。新提交会生成不同的运行编号。
-2. 用 `python main.py audit "归档目录/studies/完整编号" --progress` 核验已完成回合。完整后去掉 `--progress` 查看按种子复算的指标。异常尝试和超时分别统计。
+2. 完整复跑逐阶段核验已有回合。只读检查见[独立复算](./protocol.md#独立复算)。异常尝试和超时分别统计。
 3. 在相同实验条件下重新执行原来的 `baseline run` 或 `ablate run ACT_RUN`，逐包校验并跳过完成项。ACT 用 `act resume` 恢复最后一份完整状态。仅有推理用的 `.safetensors` 无法恢复训练。已结束的训练用 `act check ACT_RUN` 核对验证选模和权重。
 4. 使用冻结平台脚本启动的批次沿用[原平台入口](../deployment/local-gpu.md#reproduce)恢复。同一批次只允许一个写入进程，既有正式实验固定在同一设备。换卡后独立建档，避免把不同设备的画面摘要和延迟混入同一统计。
 
@@ -56,11 +56,14 @@ python main.py reproduce
 
 依次执行 1,200 个基准回合、8,000 步 ACT 训练、16 个检查点回放、60 个联调回合和 900 个正式对照回合。训练先在 1,000 步保存状态，再从独立进程恢复。逐步运行见[实验协议](./protocol.md)与[训练说明](./act.md)。
 
-完整评测后，替换下方的 `STUDY` 为受控评测编号。外置归档时也要换掉示例中的根目录。
+## 旧入口迁移
 
-```bash
-python main.py figures outputs/runs STUDY
-python main.py media outputs/runs/studies/STUDY
-```
+`download --training` 包含原来的 GPU 资源自检。训练自动记录指标，`reproduce` 会核验每个阶段。分析与集成仅使用 `src.vla_manipulation.api` 的 Python 函数。
 
-图表保存在 `outputs/figures/STUDY/`，关键帧和回放保存在 `outputs/figures/media/STUDY/`。
+| 用途 | 接口 |
+| --- | --- |
+| 单独读取评测记录 | [audit](./protocol.md#独立复算) |
+| 指令与调度诊断 | [check_language、check_schedule](./improvement.md) |
+| 补传已完成的指标 | [track](../deployment/tracking.md#从归档复算) |
+| 推理包复测与标准流服务 | [smoke、serve](./policy.md#推理包与最小验证) |
+| 对已有归档绘图、选取回放 | `figures(root, study)`、`media(source)` |

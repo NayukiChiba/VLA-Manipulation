@@ -37,7 +37,7 @@ python -m scripts.colab baseline eval
 
 ### 确认实际渲染器
 
-T4 预实验的系统 EGL 供应商目录只有 Mesa 配置。平台脚本使用项目内的 `scripts/nvidia-egl.json`，只影响当前进程及其子进程。检查 `prepare` 返回的厂商与渲染器，早期验证为 `Tesla T4/PCIe/SSE2`。如果出现软件设备或加载错误，先排查驱动库再计时。
+T4 预实验的系统 EGL 供应商目录只有 Mesa 配置。平台脚本使用项目内的 `scripts/nvidia-egl.json`，只影响当前进程及其子进程。检查 `download --training` 返回的厂商与渲染器，早期验证为 `Tesla T4/PCIe/SSE2`。如果出现软件设备或加载错误，先排查驱动库再计时。
 
 ## 笔记本与归档校验
 

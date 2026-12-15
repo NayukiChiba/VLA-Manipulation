@@ -5,7 +5,7 @@
 ```bash
 uv sync --locked --inexact
 uv run --no-sync python main.py baseline verify smolvla_libero_spatial_s42_20261214T153544449552Z smolvla_libero_spatial_s42_20261214T153657015265Z
-uv run --no-sync python main.py audit outputs/runs/reference/benchmark_b6ca1929ef97b1f5 --progress
+uv run --no-sync pytest -q tests/test_reference.py
 ```
 
 - 两次独立的 T4 开发回合使用初态 0，均在第 77 步成功。预期 `same_video` 为真，`first_different_step` 为空。两份 `result.json` 保留各自的运行编号和耗时。可直接观看[第一次](../smolvla_libero_spatial_s42_20261214T153544449552Z/episode.mp4)和[第二次](../smolvla_libero_spatial_s42_20261214T153657015265Z/episode.mp4)回放。
