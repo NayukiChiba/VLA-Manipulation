@@ -25,7 +25,7 @@ search: false
 
 | 评分项 | 复核动作 | 写入报告前还要检查 |
 | --- | --- | --- |
-| 环境与基线复现 15 分 | 从[环境验证](./plan/environment.md)找 T4 的两次独立重放，再看[单任务实测](../project/results.md)与[完整基准表](./plan/baseline.md#table) | 单任务 28/30 只能说明 Spatial 任务 0，整套结果需核对四套件 1,200 项。T4 开发记录不并入正式结果 |
+| 环境与基线复现 15 分 | 从[环境验证](./plan/environment.md)找 T4 的两次独立重放，再看[单任务复算示例](../project/results.md)与[完整基准表](./plan/baseline.md#table) | 完整评测进行中。复算示例只覆盖一个任务，基准需核对四套件 1,200 项。T4 开发记录不并入正式结果 |
 | 改进方法 25 分 | 从[论文索引](./requirements/references.md)定位依据，按[控制原理](../project/control.md)和[指令、动作两个组件](../project/improvement.md)逐项核对源码及参数 | 为何设置约束、何时拒绝改写、何时缩短前缀。说明权重是否更新，并核对[只改推理的条款](./requirements/faq.md#finetune) |
 | 实验验证 25 分 | [检查点选择](../project/act.md#选择规则) → [五组配对](../project/protocol.md#五组对照) → [消融与冻结](./plan/experiments.md#pairs) | 保存各个种子的分母、正向与反向变化、均值和样本方差。校验 60 个完整配对块 |
 | 演示材料 10 分 | 从[原始回合](../project/evidence.md)找到首末帧和夹爪时刻，再按[素材索引](./reports.md#verify)核验选取的图表与短片 | [网页并排回放](../project/results.md#compare)使用两个不同初态，不能作为同初态改进证据。原始回放也没有交付用的字幕和时间戳 |

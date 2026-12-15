@@ -6,7 +6,7 @@
 
 | 你现在在哪里 | 依次阅读 | 最后能核验什么 |
 | --- | --- | --- |
-| Mac 或普通电脑 | [无卡验收](#offline) → [示例回放](../project/quickstart.md#offline) → [复算结果](../project/results.md#recompute) | 两条预实验轨迹、单任务分种子统计和命令测试 |
+| Mac 或普通电脑 | [无卡验收](#offline) → [示例回放](../project/quickstart.md#offline) → [复算样本](../project/results.md#recompute) | 两条预实验轨迹、单任务分种子统计和命令测试 |
 | 自有 Linux 训练机 | [主机自检](./local-gpu.md#preflight) → [依赖与资源](#resources) → [批量命令](../project/batch-commands.md) | GPU、双相机渲染、权重和示范均可用 |
 | AutoDL 数据盘 | [按提交部署](./autodl.md#checkout) → [检查原卡](./autodl.md#preflight) → [观察日志](./autodl.md#monitor) → [备份](./autodl.md#backup) | 认出正在写入的进程，核对批次和独立备份 |
 | Colab 运行时 | [连接](./colab/connect-gpu.md) → [挂载](./colab/mount-drive.md) → [运行](./colab/robot-training.md) → [回读](./colab/resume-training.md) | 确认挂载位置和能跨会话保留的文件 |

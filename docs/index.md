@@ -15,8 +15,8 @@ hero:
       text: 命令速查
       link: /project/commands
 features:
-  - title: 为什么同一条指令会超时？
-    details: Spatial 任务 0 的 30 个初态中，SmolVLA 成功 28 次。同步查看成功和超时回放，比较夹爪第一次闭合的时刻。
+  - title: 如何对照两段回放？
+    details: 用同一任务的两个初态练习逐帧定位，比较夹爪何时闭合。完整评测仍在进行。
     link: /project/results
   - title: 第 42 步用的是哪一帧？
     details: 打开真实回合包，从动作块查到第 40 帧，逐项复算 83 个控制步、9 次推理与 84 帧视频。

@@ -8,7 +8,7 @@
 
 ## 从一个任务开始看 {#example}
 
-**已有观测。** 在这个任务的 30 个不同初态上，SmolVLA 用原句成功 28 次。两条超时轨迹里夹爪控制量分别切换了 15 次和 14 次。可以从[分种子底表](./results.md#sample)复算，再跟着[第 42 步闭合的例子](./evidence.md#gripper)定位到模型做决定的观测帧。
+**完整评测进行中。** 这两段回放来自一个任务的标准工况。可以从[单任务示例](./results.md#sample)学习如何统计超时，再跟着[第 42 步闭合的例子](./evidence.md#gripper)定位到模型做决定的观测帧。
 
 **要检验的问题。** 只换说法，机械臂还能否选对碗？对照原句和 [`controlled.yaml`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/configs/controlled.yaml) 中的第一条改写。
 
@@ -31,7 +31,7 @@ uv run --no-sync pytest -q tests/test_reference.py
 uv run --no-sync python main.py reproduce --plan
 ```
 
-第一项检查覆盖文件摘要、两次独立重放、一个完整基准包和 30 条任务摘要。第二项打印计划，默认正式规模为 1,200 和 900，训练预算为 8,000 步。想自己算出 28/30，继续执行[结果页里的 Python 示例](./results.md#recompute)。
+第一项检查覆盖文件摘要、两次独立重放、一个完整基准包和 30 条任务摘要。第二项打印计划，默认正式规模为 1,200 和 900，训练预算为 8,000 步。想自己核对分母，继续执行[单任务的 Python 示例](./results.md#recompute)。
 
 ## 按问题查阅文档 {#guide}
 
@@ -44,7 +44,7 @@ uv run --no-sync python main.py reproduce --plan
 | 从一条指令到一次真实运行 | [SmolVLA 基线](./baseline.md) · [逐帧核对](./evidence.md) | 查相机、模型、限幅、夹爪命令、视频和终止标记 |
 | 训练用哪些示范，如何选模型 | [数据划分](./dataset.md) · [ACT 训练](./act.md) | 核对数据，重建采样，恢复训练，加载入选权重 |
 | 两项改进各自有什么作用 | [干预实现](./improvement.md) · [五组协议](./protocol.md) | 区分措辞、光照和动作前缀，核对同初态对照 |
-| 已有记录能支持哪些结论 | [实测结果](./results.md) · [SwanLab 指标](../deployment/tracking.md) | 读懂分母，区分训练损失、累计进度与最终评测 |
+| 已有记录能支持哪些结论 | [单任务复算示例](./results.md) · [SwanLab 指标](../deployment/tracking.md) | 读懂分母，区分训练损失、累计进度与最终评测 |
 | 我准备改代码 | [架构和 API](./architecture.md) · [配置生效顺序](./configuration.md#overrides) | 从用户命令定位函数，找到对应配置与测试 |
 | 方法和数据从哪里来 | [论文对照](./reading.md) · [研究依据与版本](./references.md) | 区分上游方法与项目实现，查模型、仿真和数据修订 |
 
