@@ -18,22 +18,21 @@ def _device_digest() -> bytes:
     return sha256(ids[0].encode()).hexdigest().encode()
 
 
-def autodl_root(disk: Path, *, initialize: bool = False) -> Path:
+def autodl_root(paths, *, initialize: bool = False) -> Path:
     """在独立数据盘中绑定本次实验的唯一设备。
 
     Args:
-        disk: 已解析的 AutoDL 数据盘挂载路径。
+        paths: 已解析的数据盘和独立归档路径。
         initialize: 只允许在空的专用目录首次写入设备标记。
 
     Raises:
         RuntimeError: 数据盘或标志不符，存在跨设备恢复风险。
     """
-    from configs import paths
-
-    root = disk / paths.autodl_archive.relative_to(paths.autodl_disk)
+    disk, root = paths.autodl_disk, paths.autodl_archive
     marker = root / ".vla-device.sha256"
     if (
-        root == disk
+        not root.is_relative_to(disk)
+        or root == disk
         or not disk.is_dir()
         or root.resolve() != root
         or marker.is_symlink()
@@ -66,6 +65,6 @@ def configure(paths, *, initialize: bool) -> None:
         or paths.archive_dir.resolve() != paths.archive_dir
     ):
         raise ValueError("请在数据盘上分开存放仓库与实验归档")
-    autodl_root(disk, initialize=initialize)
+    autodl_root(paths, initialize=initialize)
     os.environ.setdefault("HF_HOME", str(paths.autodl_hf))
     os.environ.setdefault("TORCH_HOME", str(paths.autodl_torch))

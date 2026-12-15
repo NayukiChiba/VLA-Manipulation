@@ -5,22 +5,20 @@ import subprocess
 from pathlib import Path
 
 from src.vla_manipulation.launchers.args import parser
+from src.vla_manipulation.launchers.download import configure_runtime, install_training
 
 
-def main(configure_platform=None) -> None:
+def main() -> None:
     """解析命令并显示运行摘要，错误时返回非零状态。"""
     cli = parser()
 
     args = cli.parse_args()
     try:
         if args.command == "download":
-            from src.vla_manipulation.launchers.bootstrap import install_training
-
             install_training(
                 dry_run=args.dry_run,
                 deps_only=args.deps_only,
                 require_gpu=args.training,
-                configure_platform=configure_platform,
             )
             return
         preview = getattr(args, "plan", False) or getattr(args, "step", None) in {
@@ -28,8 +26,8 @@ def main(configure_platform=None) -> None:
             "describe",
             "verify",
         }
-        if configure_platform and not preview:
-            configure_platform()
+        if not preview:
+            configure_runtime()
         from src.vla_manipulation.api import (
             ablate,
             check_act,
