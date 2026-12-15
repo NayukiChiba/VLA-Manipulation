@@ -52,6 +52,8 @@ def _check_case(settings: ExperimentSettings, row: dict, case) -> None:
 def _matrix(settings: ExperimentSettings, name: str, data: dict):
     development = name.startswith(("pilot_", "curve_"))
     cases, protocol = design(settings, development)
+    # 核验使用归档的并行度，不能要求复核机启用同样多的进程。
+    protocol.pop("parallel", None)
     prefix = "pilot" if development else "controlled"
     act = data["act"]
     if name.startswith("curve_"):
@@ -80,6 +82,15 @@ def inspect_study(
     plan = directory.plan()
     digest = sha256(plan).hexdigest()
     data = json.loads(plan)
+    parallel = data.get("parallel")
+    if "parallel" in data and (
+        not isinstance(parallel, dict)
+        or parallel.keys() != {"enabled", "workers"}
+        or parallel["enabled"] is not True
+        or type(parallel["workers"]) is not int
+        or parallel["workers"] < 2
+    ):
+        raise ValueError("清单中的并行设置无效")
     if not directory.name.startswith(("benchmark_", "controlled_", "pilot_", "curve_")):
         raise ValueError("未知实验目录")
     paired = not directory.name.startswith("benchmark_")
@@ -108,6 +119,7 @@ def inspect_study(
         effective.update({k: v for k, v in asdict(case).items() if k in effective})
         if (
             config["commit"] != data["commit"]
+            or config.get("parallel") != parallel
             or config["case"] != asdict(case)
             or config["model"] != data["act" if case.group == "act" else "model"]
             or config["evaluation"] != effective
@@ -124,6 +136,7 @@ def inspect_study(
         rows.append(row)
     status = {
         "signature": digest,
+        **({"parallel": parallel} if parallel else {}),
         "commit": data["commit"],
         "verified": len(rows),
         "total": len(cases),

@@ -50,6 +50,7 @@ def _curve(studies: Path, protocol: dict, record: dict, read_study):
             if (
                 data["act"] == act
                 and data["commit"] == protocol["commit"]
+                and data.get("parallel") == protocol.get("parallel")
                 and data["stats"] == protocol["stats"]
             ):
                 matches.append(folder)
@@ -84,9 +85,12 @@ def render_figures(root: Path, study: str, *, read_study, baseline_plan) -> dict
         signature = reproduction_config["benchmark_signature"]
         training_version = reproduction_config["training"]
     else:
-        signature = sha256(
-            canonical({**baseline_plan(), "commit": version})
-        ).hexdigest()
+        # 复算时从受控清单取并行度，避免把另一种并行度的时延当作基准。
+        baseline = {**baseline_plan(), "commit": version}
+        baseline.pop("parallel", None)
+        if "parallel" in protocol:
+            baseline["parallel"] = protocol["parallel"]
+        signature = sha256(canonical(baseline)).hexdigest()
         training_version = version
     base, original = read_study(source / ("benchmark_" + signature[:16]))
     if base["signature"] != signature or protocol["act"]["commit"] != training_version:
