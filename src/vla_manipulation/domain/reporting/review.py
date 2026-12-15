@@ -1,4 +1,4 @@
-"""由匿名回合数值重算论文中的基准与配对差异。"""
+"""由逐回合指标重算基准与配对差异。"""
 
 from dataclasses import asdict
 
@@ -50,7 +50,7 @@ def recalculate(
     """
     expected = {case.key: case for case in cases}
     if len(expected) != len(rows) or set(expected) != {r["key"] for r in rows}:
-        raise ValueError("复核包缺少样本或有重复")
+        raise ValueError("评测记录缺少样本或有重复")
     for row in rows:
         case = expected[row["key"]]
         if (

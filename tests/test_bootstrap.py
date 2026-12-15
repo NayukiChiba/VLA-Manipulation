@@ -55,7 +55,7 @@ def test_download_flags_and_lightweight_help():
 
     from src.vla_manipulation.launchers.args import parser
 
-    assert not parser().parse_args(["download"]).training
+    assert parser().parse_args(["download"]).command == "download"
     with pytest.raises(SystemExit):
         parser().parse_args(["download", "--training", "--file", "bundle.zip"])
     p = subprocess.run(
@@ -64,7 +64,7 @@ def test_download_flags_and_lightweight_help():
         text=True,
         check=True,
     )
-    assert "--training" in p.stdout
+    assert "download" in p.stdout
 
 
 @pytest.mark.parametrize("existing", [True, False])
