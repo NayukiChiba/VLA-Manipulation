@@ -392,6 +392,7 @@ debug/
 release/
 
 /configs/snapshots/
+/configs/paths.local.yaml
 /.cache/
 
 # 独立私有仓库与本地身份文件

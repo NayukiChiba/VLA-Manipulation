@@ -15,6 +15,6 @@ def prepare_data(check: bool = False) -> dict:
     )
 
     if check:
-        return verify_cache(dict(dataset_config), paths.cache_dir / "dataset")
+        return verify_cache(dict(dataset_config), paths.dataset_dir)
 
-    return prepare(dict(dataset_config), paths.cache_dir / "dataset")
+    return prepare(dict(dataset_config), paths.dataset_dir)

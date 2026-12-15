@@ -20,7 +20,8 @@ class Paths(NamedTuple):
         output_dir: 运行产物根目录。
         snapshots_dir: 逐次配置归档。
         archive_dir: 独立训练和评测归档。
-        cache_dir: 可重建的示范和仿真缓存。
+        cache_dir: 可重建的仿真缓存。
+        dataset_dir: 已解码的示范缓存。
     """
 
     config_dir: Path
@@ -29,6 +30,7 @@ class Paths(NamedTuple):
     snapshots_dir: Path
     archive_dir: Path
     cache_dir: Path
+    dataset_dir: Path
 
 
 def _read(path: Path) -> dict:
@@ -38,11 +40,27 @@ def _read(path: Path) -> dict:
     return data
 
 
-def load_paths() -> Paths:
-    """从引导文件解析配置与产物目录。"""
-    data = _read(Path(__file__).with_name("paths.yaml"))
-    data["archive_dir"] = os.environ.get("VLA_ARCHIVE_DIR", data["archive_dir"])
-    return Paths(**{key: (ROOT / value).resolve() for key, value in data.items()})
+def load_paths(root: Path = ROOT) -> Paths:
+    """合并路径默认值、机器覆盖与进程参数，统一解析仓库相对路径。"""
+    directory = root / "configs"
+    data = _read(directory / "paths.yaml")
+    local = directory / "paths.local.yaml"
+    if local.exists():
+        data.update(_read(local))
+    unknown = data.keys() - set(Paths._fields)
+    if unknown:
+        raise ValueError(f"未知路径字段 {sorted(unknown)}")
+    values = {}
+    for key in Paths._fields:
+        raw = os.environ.get(f"VLA_{key.upper()}", data.get(key))
+        if raw is None and key in ("archive_dir", "dataset_dir"):
+            continue
+        if not isinstance(raw, str) or not raw.strip():
+            raise ValueError(f"{key} 需要非空路径")
+        values[key] = (root / Path(raw).expanduser()).resolve()
+    values.setdefault("archive_dir", values["output_dir"] / "runs")
+    values.setdefault("dataset_dir", values["cache_dir"] / "dataset")
+    return Paths(**values)
 
 
 def load_config(module: str, paths: Paths) -> MappingProxyType:

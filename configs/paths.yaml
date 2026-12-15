@@ -1,6 +1,9 @@
+# 相对路径从仓库根目录解析。机器专属值可写入不提交的 paths.local.yaml。
 config_dir: configs
 env_file: .env
 output_dir: outputs
 snapshots_dir: configs/snapshots
-archive_dir: outputs/runs
 cache_dir: .cache
+# 留空时跟随上面的输出和缓存根目录。
+archive_dir: null  # output_dir/runs
+dataset_dir: null  # cache_dir/dataset
