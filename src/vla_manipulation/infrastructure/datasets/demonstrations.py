@@ -11,9 +11,13 @@ import pyarrow.parquet as pq
 from huggingface_hub import snapshot_download
 
 from src.vla_manipulation.domain.learning.dataset import check_partition, split_demos
+from src.vla_manipulation.domain.policy.observation import (
+    ACTION_DIM,
+    CAMERAS,
+    RGB_SHAPE,
+    STATE_DIM,
+)
 from src.vla_manipulation.infrastructure.storage.study_store import canonical, publish
-
-CAMERAS = ("observation.images.image", "observation.images.image2")
 
 
 def _download(settings, patterns):
@@ -82,10 +86,10 @@ def _decode(file, requests, dest):
             tmp = name.with_suffix(".part")
             if i == lo:
                 writer = np.lib.format.open_memmap(
-                    tmp, mode="w+", dtype=np.uint8, shape=(hi - lo, 256, 256, 3)
+                    tmp, mode="w+", dtype=np.uint8, shape=(hi - lo, *RGB_SHAPE)
                 )
             rgb = frame.to_ndarray(format="rgb24")
-            if rgb.shape != (256, 256, 3) or not np.ptp(rgb):
+            if rgb.shape != RGB_SHAPE or not np.ptp(rgb):
                 raise ValueError(f"相机无效 {eid} {cam} {i}")
             writer[i - lo] = rgb
             if i + 1 == hi:
@@ -126,7 +130,10 @@ def prepare(settings: dict, output: Path) -> dict:
                 total += n
                 rows = table.slice(ep["dataset_from_index"], n)
                 arrays = []
-                for key, dim in (("observation.state", 8), ("action", 7)):
+                for key, dim in (
+                    ("observation.state", STATE_DIM),
+                    ("action", ACTION_DIM),
+                ):
                     arr = np.asarray(rows[key].to_pylist(), dtype=np.float32)
                     if arr.shape != (n, dim) or not np.isfinite(arr).all():
                         raise ValueError(f"状态或动作异常 {eid}")
@@ -195,9 +202,9 @@ def verify_cache(settings: dict, output: Path) -> dict:
     check_partition(manifest["groups"], manifest["lengths"])
     for eid, n in manifest["lengths"].items():
         for suffix, shape, dtype in (
-            ("", (n, 15), np.float32),
-            ("_0", (n, 256, 256, 3), np.uint8),
-            ("_1", (n, 256, 256, 3), np.uint8),
+            ("", (n, STATE_DIM + ACTION_DIM), np.float32),
+            ("_0", (n, *RGB_SHAPE), np.uint8),
+            ("_1", (n, *RGB_SHAPE), np.uint8),
         ):
             array = np.load(
                 path / f"{eid}{suffix}.npy", mmap_mode="r", allow_pickle=False

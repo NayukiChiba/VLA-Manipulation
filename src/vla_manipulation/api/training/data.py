@@ -9,7 +9,7 @@ def prepare_data(check: bool = False) -> dict:
     Args:
         check: 只检查现有清单和数组，不下载或解码。
     """
-    from src.vla_manipulation.infrastructure.training.demonstrations import (
+    from src.vla_manipulation.infrastructure.datasets.demonstrations import (
         prepare,
         verify_cache,
     )

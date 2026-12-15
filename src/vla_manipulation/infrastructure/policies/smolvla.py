@@ -5,7 +5,7 @@ from functools import partial
 import torch
 from huggingface_hub import snapshot_download
 
-from src.vla_manipulation.infrastructure.simulation.libero import CAMERAS
+from src.vla_manipulation.domain.policy.observation import ACTION_DIM, CAMERAS
 
 
 def load_predictor(settings: dict, device: str, task: str):
@@ -67,7 +67,7 @@ def load_policy(settings: dict, device: str):
         inputs = pre(batch)
         actions = policy.predict_action_chunk(inputs)
         if (
-            actions.shape != (1, cfg.chunk_size, 7)
+            actions.shape != (1, cfg.chunk_size, ACTION_DIM)
             or not 0 < cfg.n_action_steps <= cfg.chunk_size
         ):
             raise ValueError(f"动作块与模型配置不匹配 {actions.shape}")

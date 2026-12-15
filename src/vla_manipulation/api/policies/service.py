@@ -16,6 +16,7 @@ from src.vla_manipulation.api.policies.model import describe_model
 from src.vla_manipulation.api.training.bundle import verify_bundle
 from src.vla_manipulation.application.use_cases.policy.control import adapt
 from src.vla_manipulation.application.use_cases.policy.service import stream
+from src.vla_manipulation.domain.policy.observation import CAMERAS, RGB_SHAPE
 from src.vla_manipulation.infrastructure.policies.retrieval import (
     retriever,
     training_texts,
@@ -68,7 +69,7 @@ def serve(folder: Path, group: str, source: TextIO, sink: TextIO) -> None:
     """
     import numpy as np
 
-    from src.vla_manipulation.infrastructure.simulation.libero import CAMERAS, prepare
+    from src.vla_manipulation.infrastructure.simulation.libero import prepare
 
     prepare("cuda", evaluation_config["seed"], paths.output_dir / "libero")
     agent = load_agent(folder, group)
@@ -80,10 +81,10 @@ def serve(folder: Path, group: str, source: TextIO, sink: TextIO) -> None:
             return infer(
                 {
                     CAMERAS[0]: np.frombuffer(external, dtype=np.uint8)
-                    .reshape(256, 256, 3)
+                    .reshape(RGB_SHAPE)
                     .copy(),
                     CAMERAS[1]: np.frombuffer(wrist, dtype=np.uint8)
-                    .reshape(256, 256, 3)
+                    .reshape(RGB_SHAPE)
                     .copy(),
                     "observation.state": np.asarray(state, dtype=np.float32),
                 }

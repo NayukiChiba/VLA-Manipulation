@@ -13,7 +13,7 @@ import numpy as np
 import torch
 from huggingface_hub import snapshot_download
 
-CAMERAS = ("observation.images.image", "observation.images.image2")
+from src.vla_manipulation.domain.policy.observation import CAMERAS, RGB_SHAPE, STATE_DIM
 
 
 def prepare(device: str, seed: int, config_dir: Path) -> dict:
@@ -71,11 +71,11 @@ def _observation(raw: dict) -> dict:
 
     obs = canonical_observation(raw)
     state = obs["observation.state"]
-    if state.shape != (8,) or not np.isfinite(state).all():
+    if state.shape != (STATE_DIM,) or not np.isfinite(state).all():
         raise ValueError("observation.state 必须包含 8 个有限值")
     for key in CAMERAS:
         image = obs[key]
-        if image.shape != (256, 256, 3) or image.dtype != np.uint8 or not np.ptp(image):
+        if image.shape != RGB_SHAPE or image.dtype != np.uint8 or not np.ptp(image):
             raise ValueError(f"{key} 必须是非空的 256 × 256 RGB 图像")
     return obs
 
