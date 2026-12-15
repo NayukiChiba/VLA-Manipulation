@@ -7,9 +7,6 @@ def register(subs) -> None:
     check = subs.add_parser("check-schedule", help="使用开发记录诊断动作调度")
     check.add_argument("directory", help="开发清单目录")
     subs.add_parser("describe-model", help="从本地缓存核验基座权重和处理器")
-    save = subs.add_parser("save-model", help="按验证选择导出独立推理包")
-    save.add_argument("act_run")
-    save.add_argument("directory")
     server = subs.add_parser("serve", help="从标准输入读取单客户端仿真请求")
     server.add_argument("directory")
     server.add_argument(

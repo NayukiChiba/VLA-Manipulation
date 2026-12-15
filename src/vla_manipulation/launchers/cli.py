@@ -11,14 +11,12 @@ def main() -> None:
     """解析命令并显示运行摘要，错误时返回非零状态。"""
     cli = parser()
 
-    arguments = sys.argv[1:]
-    if arguments[:1] == ["export-model"]:
-        arguments[0] = "save-model"
-    args = cli.parse_args(arguments)
+    args = cli.parse_args()
     try:
         from src.vla_manipulation.api import (
             ablate,
             audit,
+            check_act,
             check_language,
             check_schedule,
             describe_model,
@@ -56,24 +54,36 @@ def main() -> None:
             with redirect_stdout(sys.stderr):
                 serve(Path(args.directory), args.group, sys.stdin, sink)
             return
-        elif args.command == "save-model":
-            result = export_model(args.act_run, Path(args.directory))
         elif args.command == "describe-model":
             result = describe_model()
         elif args.command == "ablate":
-            result = ablate(
-                args.act_run, args.development, args.limit, args.plan, args.curve
-            )
+            if args.step == "plan":
+                result = ablate(plan=True)
+            else:
+                result = ablate(
+                    args.act_run, development=args.step == "pilot", limit=args.limit
+                )
         elif args.command == "check-language":
             result = check_language()
         elif args.command == "check-schedule":
             result = check_schedule(Path(args.directory))
-        elif args.command == "train":
-            result = train(args.resume, args.until)
-        elif args.command == "prepare-data":
-            result = prepare_data(args.check)
-        elif args.command == "study":
-            result = study(args.development, args.limit, args.plan)
+        elif args.command == "act":
+            if args.step in {"train", "resume"}:
+                result = train(resume=args.step == "resume", until=args.until)
+            elif args.step == "check":
+                result = check_act(args.act_run)
+            elif args.step == "curve":
+                result = ablate(args.act_run, development=True, curve=True)
+            else:
+                result = export_model(args.act_run, Path(args.directory))
+        elif args.command == "data":
+            result = prepare_data(check=args.step == "check")
+        elif args.command == "baseline":
+            result = study(
+                development=args.step == "dev",
+                limit=args.limit,
+                plan=args.step == "plan",
+            )
         elif args.command == "audit":
             result = audit(Path(args.directory), args.progress)
         elif args.command == "verify":
