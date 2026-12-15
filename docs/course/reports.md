@@ -57,15 +57,15 @@ uv sync --locked --inexact --extra analysis
 
 本次单卡评测的基准与受控批次来自不同提交。在首次导入配置前，按[已登记归档](../project/usage/reproduction.md#paired-archive)选择 `VLA_EXPERIMENT=paired_archive`。复算自己新跑的同版本批次时沿用实际配置。制图前按[图表的读法与字体](../project/control/architecture.md#图表的读法与字体)核对中文字体。图内保留实际输入的英文指令，图注另写工况、样本量、单位和统计方法。
 
-确认 `paths.archive_dir` 指向含 `studies/` 和 `training/` 的归档根。若从云端复制，先按[迁移说明](../project/usage/reproduction.md)核对目录与清单签名。下例列出可选目录，在提示处输入本轮登记的完整 `controlled_…` 目录名。它应与[冻结记录](./plan/experiments.md#freeze)一致。
+确认 `paths.archive_dir` 指向含 `eval/` 和 `training/` 的归档根。若从云端复制，先按[迁移说明](../project/usage/reproduction.md)核对目录与清单签名。下例列出可选目录，在提示处输入本轮登记的完整 `controlled_…` 目录名。它应与[冻结记录](./plan/experiments.md#freeze)一致。
 
 ```python
 from configs import paths
 from src.vla_manipulation.api import audit, figures, media
 
 root = paths.archive_dir
-studies = root / "studies"
-available = {p.name: p for p in studies.glob("controlled_*") if p.is_dir()}
+eval_dir = root / "eval"
+available = {p.name: p for p in eval_dir.glob("controlled_*") if p.is_dir()}
 print(root, sorted(available))
 study = input("受控清单目录名 ").strip()
 source = available[study]
@@ -83,10 +83,10 @@ assert status["complete_blocks"] == 60
 
 | 相对于 `root` 的输入 | 检查内容 |
 | --- | --- |
-| `studies/controlled_…/` | 900 个回合与完整配对，读取选定 ACT 的运行编号、训练签名与统计量 |
-| `studies/benchmark_…/` | 对应版本的 1,200 个基准回合，完整签名与执行提交匹配 |
+| `eval/controlled_…/` | 900 个回合与完整配对，读取选定 ACT 的运行编号、训练签名与统计量 |
+| `eval/benchmark_…/` | 对应版本的 1,200 个基准回合，完整签名与执行提交匹配 |
 | `training/act_…/` | `plan.json`、`step_08000.json`、`result.json` 的签名、训练历史、验证记录、选模结果一致 |
-| `studies/curve_2000_…/` 等 | 2,000 至 8,000 步每隔 2,000 步各有一份匹配的开发清单。每份有 4 个 ACT 回合，`pilot_…` 不能替代 |
+| `eval/curve_2000_…/` 等 | 2,000 至 8,000 步每隔 2,000 步各有一份匹配的开发清单。每份有 4 个 ACT 回合，`pilot_…` 不能替代 |
 
 接续[选定归档](#inputs)的会话执行。打印输出目录、已选训练编号、统计文件名，保留 `figures.json` 作为索引。
 
@@ -132,7 +132,7 @@ if not summary["matched_improvement"]:
 
 关键帧每行独立取首帧、约三分之一、约三分之二和末帧。先看标注步号，两行同一列的仿真时刻可能不同。视频保留全部帧，以 1280×800 画布叠加原始指令和仿真时间。编码器会回读校验 H.264、尺寸、帧率与帧数。仍需人工播放，确认字幕可读、动作明确、单段不超过 30 秒。
 
-仅预览基线开发回合时，将 `studies/dev_…` 目录作为 `Path` 传给 `media`，并设 `development=True`。该目录应含初态 46 的四个套件回放。此入口不接受 `pilot_…`，也不会输出正式对照。开发预览含四张双视角图和 Object 视频。以 280 步超时为例，含第 0 帧共 281 帧，在 20 Hz 下时长为 14.05 秒，末帧标记 14.00 秒。
+仅预览基线开发回合时，将 `eval/dev_…` 目录作为 `Path` 传给 `media`，并设 `development=True`。该目录应含初态 46 的四个套件回放。此入口不接受 `pilot_…`，也不会输出正式对照。开发预览含四张双视角图和 Object 视频。以 280 步超时为例，含第 0 帧共 281 帧，在 20 Hz 下时长为 14.05 秒，末帧标记 14.00 秒。
 
 ### 基座对指令措辞的敏感性 {#wording}
 
