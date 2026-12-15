@@ -26,7 +26,7 @@ def train(resume: bool = False, until: int | None = None) -> dict:
         key = "act_" + sha256(canonical(protocol)).hexdigest()[:16]
         return fit(
             protocol,
-            paths.cache_dir / "dataset" / protocol["dataset"]["cache"],
+            paths.dataset_dir / protocol["dataset"]["cache"],
             archive_root() / "training" / key,
             restore,
             stop,

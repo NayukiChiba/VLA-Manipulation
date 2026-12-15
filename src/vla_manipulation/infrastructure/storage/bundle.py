@@ -55,7 +55,7 @@ def export_model(run: str, folder: Path) -> dict:
     if sha256(weights).hexdigest() != ref["sha256"]:
         raise ValueError("训练权重摘要错误")
     key = sha256(canonical(dict(dataset_config))).hexdigest()[:16]
-    file = paths.cache_dir / "dataset" / key / "manifest.json"
+    file = paths.dataset_dir / key / "manifest.json"
     training_texts(file, training_config["dataset_sha256"])
     if json.loads(file.read_bytes())["stats"] != stats:
         raise ValueError("训练统计与示范不匹配")

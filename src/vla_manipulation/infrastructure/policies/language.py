@@ -21,7 +21,7 @@ from src.vla_manipulation.infrastructure.storage.study_store import canonical, p
 def make_retriever():
     """加载已锁定的训练指令与编码器。"""
     key = sha256(canonical(dict(dataset_config))).hexdigest()[:16]
-    file = paths.cache_dir / "dataset" / key / "manifest.json"
+    file = paths.dataset_dir / key / "manifest.json"
     return retriever(
         training_texts(file, training_config["dataset_sha256"]), language_config
     )
