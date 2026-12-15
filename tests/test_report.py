@@ -50,3 +50,25 @@ def test_no_partial_report(tmp_path):
         figures(tmp_path, "controlled_../../data")
     with pytest.raises(FileNotFoundError):
         figures(tmp_path, "controlled_missing")
+
+
+def test_curve_matches_controlled_worker_count(tmp_path):
+    import json
+
+    from src.vla_manipulation.infrastructure.reporting.figures import _curve
+
+    record = {"validation": [{"step": 2000}]}
+    base = {"commit": "f" * 40, "act": {"step": 2000}, "stats": {}}
+    for count in (1, 2, 3):
+        plan = dict(base)
+        if count > 1:
+            plan["parallel"] = {"enabled": True, "workers": count}
+        folder = tmp_path / f"curve_2000_{count}"
+        folder.mkdir()
+        (folder / "plan.json").write_text(json.dumps(plan))
+
+    def read_study(_):
+        return {"development": {"act_standard": {}}}, []
+
+    assert _curve(tmp_path, base, record, read_study)[0]["study"] == "curve_2000_1"
+    assert _curve(tmp_path, plan, record, read_study)[0]["study"] == "curve_2000_3"
