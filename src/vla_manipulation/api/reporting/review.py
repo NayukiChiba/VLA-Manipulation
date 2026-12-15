@@ -11,8 +11,8 @@ from configs import (
     study_config,
     training_config,
 )
-from src.vla_manipulation.api.bundle import verify_bundle
-from src.vla_manipulation.api.controlled import design
+from src.vla_manipulation.api.evaluation.controlled import design
+from src.vla_manipulation.api.training.bundle import verify_bundle
 from src.vla_manipulation.application.training.optimization import choose_checkpoint
 from src.vla_manipulation.domain.evaluation.study import benchmark
 from src.vla_manipulation.domain.reporting.report import evaluation

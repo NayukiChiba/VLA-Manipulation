@@ -7,10 +7,10 @@ from configs import (
     storage_config,
     training_config,
 )
-from src.vla_manipulation.api._wiring import run
-from src.vla_manipulation.api.data import prepare_data
-from src.vla_manipulation.api.language import check_language
-from src.vla_manipulation.api.model import describe_model
+from src.vla_manipulation.api.evaluation.episode import run
+from src.vla_manipulation.api.policies.language import check_language
+from src.vla_manipulation.api.policies.model import describe_model
+from src.vla_manipulation.api.training.data import prepare_data
 from src.vla_manipulation.infrastructure.runtime.preflight import cache_backbone, probe
 from src.vla_manipulation.infrastructure.storage.study_store import (
     autodl_root,

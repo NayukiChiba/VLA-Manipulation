@@ -46,7 +46,7 @@ def test_reject_leakage():
 
 
 def test_default_design_is_offline():
-    from src.vla_manipulation.api.controlled import design
+    from src.vla_manipulation.api.evaluation.controlled import design
 
     cases, protocol = design()
     assert len(cases) == len(protocol["cases"]) == 900

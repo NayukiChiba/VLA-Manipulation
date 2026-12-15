@@ -6,7 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from configs import evaluation_config, paths
-from src.vla_manipulation.api.service import load_agent
+from src.vla_manipulation.api.policies.service import load_agent
 from src.vla_manipulation.application.evaluation.episode import run_episode
 from src.vla_manipulation.domain.evaluation.metrics import seed_metrics
 
