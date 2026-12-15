@@ -191,6 +191,28 @@ def test_benchmark_launch_and_restart(pinned, tmp_path, monkeypatch):
         run()
 
 
+@pytest.mark.parametrize("pinned", [False, True])
+def test_missing_act_data_uses_checkout_command(pinned, tmp_path, monkeypatch):
+    from unittest.mock import Mock, call
+
+    from src.vla_manipulation.infrastructure.runtime import pipeline
+
+    folder = tmp_path if pinned else pipeline.paths.root
+    version = reproduction_config["training"] if pinned else "a" * 40
+    command = ("prepare-data",) if pinned else ("act", "data", "prepare")
+    execute = Mock()
+    # 准备完重新校验，摘要不符必须在启动训练前停止。
+    verify = Mock(side_effect=[FileNotFoundError(), {"sha256": "wrong"}])
+    monkeypatch.setattr(pipeline, "_dataset", lambda folder: None)
+    monkeypatch.setattr(pipeline, "prepare_data", verify)
+    monkeypatch.setattr(pipeline, "execute_cli", execute)
+
+    with pytest.raises(ValueError, match="示范数据摘要不符"):
+        pipeline._training(folder, tmp_path, version)
+    execute.assert_called_once_with(folder, *command, revision=version)
+    assert verify.call_args_list == [call(check=True), call(check=True)]
+
+
 def test_only_unstaged_platform_choice_is_allowed(tmp_path):
     import subprocess
 
