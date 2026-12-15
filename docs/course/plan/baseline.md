@@ -45,7 +45,7 @@ python main.py reproduce --through benchmark
 已有正在运行的批次时，直接查进度，避免启动第二个进程。先核对执行提交、设备、权重版本和 `study=benchmark_…`。旧批次在原检出继续，切换版本前阅读[复跑与恢复](../../project/usage/reproduction.md)。换版本产生的新清单单独统计。
 
 1. 对照[初态表](../../project/experiments/protocol.md#初态怎样分配)核对种子 42、43、44。每套件 10 个任务，每任务每种子 10 个初态，每套件共 300 个回合。
-2. 在 `paths.archive_dir/studies/benchmark_…/` 找到 `plan.json` 和以回合键命名的 ZIP。按[归档与异常](../../project/experiments/protocol.md#归档与异常)检查缺项和异常尝试。保留 `errors/` 便于解释补跑。
+2. 在 `paths.archive_dir/eval/benchmark_…/` 找到 `plan.json` 和以回合键命名的 ZIP。按[归档与异常](../../project/experiments/protocol.md#归档与异常)检查缺项和异常尝试。保留 `errors/` 便于解释补跑。
 3. 抽查一个成功和一个失败样本。在 `config.json` 的 `case` 中确认任务、种子与初态，查看 `result.json` 的 `language.input`、`success`、`reason` 和 `steps`，再对照 `steps.jsonl` 与 `episode.mp4`。若某类样本没有出现，按实际记录。
 
 ## 2　把归档变成基线表 {#table}
@@ -56,7 +56,7 @@ python main.py reproduce --through benchmark
 from configs import paths
 from src.vla_manipulation.api import audit
 
-for folder in sorted((paths.archive_dir / "studies").glob("benchmark_*")):
+for folder in sorted((paths.archive_dir / "eval").glob("benchmark_*")):
     progress = audit(folder, progress=True)
     print(folder.name, progress)
     if progress["verified"] != progress["total"]:

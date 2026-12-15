@@ -47,7 +47,7 @@ python main.py reproduce --through controlled
 from configs import paths
 from src.vla_manipulation.api import audit
 
-for folder in sorted((paths.archive_dir / "studies").glob("controlled_*")):
+for folder in sorted((paths.archive_dir / "eval").glob("controlled_*")):
     status = audit(folder, progress=True)
     print(folder.name, status)
     if status["verified"] != 900 or status["complete_blocks"] != 60:
@@ -74,9 +74,9 @@ for folder in sorted((paths.archive_dir / "studies").glob("controlled_*")):
 
 | 保留对象 | 最少要能复查什么 |
 | --- | --- |
-| `studies/benchmark_…`、`studies/controlled_…` | 各自的 `plan.json`、完整 SHA-256、执行提交、设备和全部回合 ZIP。分别核对 1,200 与 900，保留异常记录与补跑说明 |
+| `eval/benchmark_…`、`eval/controlled_…` | 各自的 `plan.json`、完整 SHA-256、执行提交、设备和全部回合 ZIP。分别核对 1,200 与 900，保留异常记录与补跑说明 |
 | `training/act_…`、示范清单 | 计划、原始损失、验证历史、检查点索引与状态、候选权重、选模结果及示范摘要。见[断点恢复](../../project/control/act.md#resume) |
-| `studies/curve_…`、`studies/pilot_…` | 四份开发曲线清单和一份联调清单。开发回合另列。保留用于方案的开发素材 |
+| `eval/curve_…`、`eval/pilot_…` | 四份开发曲线清单和一份联调清单。开发回合另列。保留用于方案的开发素材 |
 | `paths.figures_dir/<受控清单名>/` | `figures.json`、逐回合表、未舍入统计、训练日志、单页评测和统计图 |
 | `paths.media_dir/<受控清单名>/` | `media.json`、候选表、关键帧、视频和[措辞诊断](../reports.md#wording)。核对同指令的失败与成功是否真实存在 |
 
