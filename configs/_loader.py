@@ -130,6 +130,7 @@ def load_config(module: str, paths: Paths) -> MappingProxyType:
             "evaluation",
             "study",
             "parallel",
+            "act_loader",
             "dataset",
             "training",
             "language",
@@ -152,12 +153,26 @@ def load_config(module: str, paths: Paths) -> MappingProxyType:
         if (
             isinstance(value, str)
             and type(default) in (int, float, dict, list, bool)
-            and (name in env or module != "parallel")
+            and (name in env or module not in {"parallel", "act_loader"})
         ):
             value = yaml.safe_load(value)
         if type(value) is not type(default):
             raise ValueError(f"{name} 类型与默认值不一致")
         data[key] = value
+    if module == "act_loader":
+        if data.keys() != {"workers", "candidates", "warmup", "steps"}:
+            raise ValueError(
+                "act_loader.yaml 需要 workers、candidates、warmup 和 steps"
+            )
+        counts = data["candidates"]
+        if (
+            not isinstance(counts, list)
+            or not counts
+            or any(type(n) is not int or n < 0 for n in [data["workers"], *counts])
+            or len(set(counts)) != len(counts)
+            or any(type(data[k]) is not int or data[k] < 1 for k in ("warmup", "steps"))
+        ):
+            raise ValueError("ACT 加载进程数须为非负整数，候选不能重复，测速步数须为正")
     if module == "parallel":
         if data.keys() != {"enabled", "workers"}:
             raise ValueError("parallel.yaml 需要且只接受 enabled 和 workers")

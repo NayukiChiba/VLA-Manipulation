@@ -200,3 +200,23 @@ def test_platform_defaults_and_priority(tmp_path, monkeypatch):
     monkeypatch.setenv("VLA_PLATFORM", "other")
     with pytest.raises(ValueError, match="platform"):
         load_paths(tmp_path)
+
+
+def test_act_loader_controls(parallel_paths, monkeypatch):
+    path = parallel_paths.config_dir / "act_loader.yaml"
+    path.write_text("workers: 0\ncandidates: [0, 1, 2]\nwarmup: 20\nsteps: 100")
+    monkeypatch.delenv("VLA_ACT_LOADER_WORKERS", raising=False)
+    assert load_config("act_loader", parallel_paths)["workers"] == 0
+    monkeypatch.setenv("VLA_ACT_LOADER_WORKERS", "4")
+    assert load_config("act_loader", parallel_paths)["workers"] == 4
+    for field, value in (
+        ("WORKERS", "-1"),
+        ("CANDIDATES", "[2, 2]"),
+        ("CANDIDATES", "[0, true]"),
+        ("WARMUP", "0"),
+        ("STEPS", "-1"),
+    ):
+        with monkeypatch.context() as m:
+            m.setenv("VLA_ACT_LOADER_" + field, value)
+            with pytest.raises(ValueError):
+                load_config("act_loader", parallel_paths)

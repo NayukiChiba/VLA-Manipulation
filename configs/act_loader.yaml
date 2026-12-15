@@ -1,0 +1,10 @@
+# ACT 训练数据加载。与 parallel.yaml 的仿真回合并行开关相互独立。
+# 0 表示训练主进程同步读数据。正整数表示额外的 CPU 加载进程数，每进程预取两批。
+# 同一张卡始终由一个训练进程按顺序更新模型。临时设置可用 VLA_ACT_LOADER_WORKERS。
+workers: 0
+
+# python main.py act benchmark 顺序试跑各组。0 是同步参照，不创建正式权重或断点。
+# 先核对 CPU 配额、可用内存和共享内存。更多进程不一定更快。
+candidates: [0, 1, 2, 4, 8]
+warmup: 20  # 每组先执行这些更新，让加载器、CUDA 和优化器进入稳定状态
+steps: 100  # 每组随后计时的更新数。正式训练总步数仍由 training.yaml 控制
