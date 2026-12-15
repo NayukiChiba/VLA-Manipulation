@@ -25,17 +25,15 @@ def installs(monkeypatch, tmp_path):
 
 def test_development_without_gpu(installs, capsys, tmp_path):
     bootstrap.install_training()
-    assert len(installs) == 4
+    assert len(installs) == 3
     assert all(
         cmd[:3] == ["uv", "sync", "--locked"] and "--inexact" in cmd
         for cmd, _ in installs
     )
     assert "--no-dev" not in installs[1][0]
     assert installs[2][0][-2:] == ["--extra", "simulation"]
-    assert installs[3][0][-2:] == ["--extra", "tracking"]
     targets = [kw["env"]["UV_PROJECT_ENVIRONMENT"] for _, kw in installs]
-    assert targets[:3] == [str(tmp_path / "dev machine")] * 3
-    assert targets[3] == str(tmp_path / "dev machine-tracking")
+    assert targets == [str(tmp_path / "dev machine")] * 3
     assert "GPU 训练不可用" in capsys.readouterr().out
 
 
@@ -59,11 +57,10 @@ def test_fallback(installs, monkeypatch, capsys, gpu):
         "data",
         "physics",
         "policies",
-        "tracking",
     ]
     result = capsys.readouterr().out
     assert "未完成 开发工具" in result and "未完成 物理引擎" in result
-    assert "已安装 策略" in result and "已安装 SwanLab" in result
+    assert "已安装 策略" in result and "SwanLab 与离线核验" in result
     with pytest.raises(RuntimeError, match="仿真依赖未就绪" if gpu else "GPU"):
         bootstrap.install_training(require_gpu=True)
 
@@ -94,11 +91,11 @@ def test_driver_required(monkeypatch, driver):
 def test_locked_environment(monkeypatch, tmp_path, installs, mode):
     monkeypatch.setattr(bootstrap, "check_host", lambda: None)
     bootstrap.install_training(**({mode: True} if mode != "auto" else {}))
-    assert all(("--dry-run" in cmd) == (mode == "dry_run") for cmd, _ in installs[:4])
+    assert all(("--dry-run" in cmd) == (mode == "dry_run") for cmd, _ in installs[:3])
     if mode in {"dry_run", "deps_only"}:
-        assert len(installs) == 4
+        assert len(installs) == 3
     else:
-        assert len(installs) == 5
+        assert len(installs) == 4
         assert installs[-1][0][-2:] == ["main.py", "prepare"]
         assert (tmp_path / "dev machine") in Path(installs[-1][0][0]).parents
     assert all(c[1]["check"] for c in installs)

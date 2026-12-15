@@ -77,13 +77,12 @@ def install_training(
     target = Path(os.environ.get("UV_PROJECT_ENVIRONMENT", root / ".venv")).expanduser()
     if not target.is_absolute():
         target = root / target
-    tracker = target.with_name(target.name + "-tracking")
     status = "计划可解析" if dry_run else "已安装"
     results = []
 
-    def attempt(label, extra=None, *, development=False, folder=target):
+    def attempt(label, extra=None, *, development=False):
         try:
-            _sync(root, folder, extra, development=development, dry_run=dry_run)
+            _sync(root, target, extra, development=development, dry_run=dry_run)
         except subprocess.CalledProcessError as exc:
             results.append(
                 f"未完成 {label}，uv 退出码 {exc.returncode}，具体包名与原因见上方 uv 输出"
@@ -92,7 +91,7 @@ def install_training(
         results.append(f"{status} {label}")
         return True
 
-    if not attempt("核心配置与离线核验"):
+    if not attempt("核心配置、SwanLab 与离线核验"):
         raise RuntimeError(
             "核心依赖安装失败，请根据 uv 输出检查 Python 3.12、锁文件和包源"
         )
@@ -103,7 +102,6 @@ def install_training(
     if not complete:
         for key, label in FALLBACKS.items():
             attempt(label, key)
-    attempt(f"SwanLab（独立环境 {tracker}）", "tracking", folder=tracker)
     print("\n依赖检查" if dry_run else "\n依赖安装结果", flush=True)
     for line in results:
         print(f"  {line}", flush=True)

@@ -20,7 +20,7 @@ uv run --no-project --python 3.12 main.py download
 source .venv/bin/activate
 ```
 
-- **无 GPU 开发机**会安装基础依赖和开发工具，尝试安装完整仿真组。完整组失败时，继续分别尝试图表、数据、物理引擎和策略依赖。终端逐组列出成功项和失败项。SwanLab 独立安装到 `.venv-tracking`。无需下载权重和示范。
+- **无 GPU 开发机**会安装基础依赖和开发工具，尝试安装完整仿真组。完整组失败时，继续分别尝试图表、数据、物理引擎和策略依赖。终端逐组列出成功项和失败项。SwanLab 和训练代码共用项目环境。无需下载权重和示范。
 - **训练机**使用 Linux x86_64、单张 NVIDIA GPU、580 或更新的驱动及 NVIDIA EGL。满足条件时，默认继续下载模型和示范，用一个预留回合检查渲染和推理。只想装依赖可用 `download --deps-only`，之后用 `prepare` 单独准备资源。
 - **只改代码或离线复核**可直接跳到[本地测试](#本地测试)，用轻量环境测试。Windows PowerShell 用 `.\.venv\Scripts\Activate.ps1` 激活环境。
 
@@ -122,7 +122,7 @@ python main.py verify-model outputs/runs/model --group combined
 | `serve MODEL_DIR [--group GROUP]` | 从标准输入逐行读取观测，返回动作块 | GPU，[请求格式](docs/project/policy.md) |
 | `figures ROOT STUDY` | 生成六张统计图、逐回合表和评测清单 | 已完成基准、训练、曲线和对照 |
 | `media DIR [--development]` | 生成关键帧和视频，开发模式只预览开发回合 | 已有回放，须安装媒体依赖 |
-| `track KIND SOURCE [--online]` | 生成指标序列，默认离线，显式指定后上传 | [独立 SwanLab 环境](docs/deployment/tracking.md) |
+| `track KIND SOURCE [--online]` | 生成指标序列，默认离线，显式指定后上传 | [SwanLab 记录](docs/deployment/tracking.md) |
 
 - `FIRST` 和 `SECOND` 是 `baseline eval` 打印的运行编号。`ACT_RUN` 是 `act train` 返回的 `act_…` 编号。`MODEL_DIR` 是自行指定的推理目录。
 - `ROOT` 默认为 `outputs/runs`，包含 `studies/` 和 `training/`。`STUDY` 是 `controlled_…` 目录名。`DIR` 是包含 `plan.json` 的完整实验目录路径。
