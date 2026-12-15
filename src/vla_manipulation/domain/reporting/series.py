@@ -18,18 +18,18 @@ METRICS = (
 def experiment_name(platform: str, kind: str, digest: str) -> str:
     """按原始运行平台、策略和阶段命名，区分现场记录和归档统计。"""
     labels = {
-        "act": "ACT · 训练",
-        "training": "ACT · 训练复算",
-        "language": "SmolVLA · 指令检索验证",
-        "benchmark": "SmolVLA · 基准评测（按种子汇总）",
-        "controlled": "SmolVLA + ACT · 对照评测（按种子汇总）",
+        "act": "ACT-Train",
+        "training": "ACT-TrainReplay",
+        "language": "SmolVLA-Retrieval",
+        "benchmark": "SmolVLA-BenchmarkSummary",
+        "controlled": "SmolVLAvsACT-AblationSummary",
     }
     platform = platform.strip()
-    if not platform or not all(c.isalnum() or c in " -_" for c in platform):
-        raise ValueError("实验平台请使用简短的公开名称")
+    if not platform.isascii() or not platform.isalnum():
+        raise ValueError("实验平台名只能包含英文字母和数字")
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
         raise ValueError("需要完整的 SHA-256 摘要")
-    return f"{platform} · {labels[kind]} · {digest[:8]}"
+    return f"{platform}-{labels[kind]}-{digest[:8]}"
 
 
 def numeric(row: dict, keys: tuple, prefix: str) -> dict:
