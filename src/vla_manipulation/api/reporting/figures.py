@@ -6,8 +6,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from configs import paths, reproduction_config, training_config
-from src.vla_manipulation.api.evaluation.audit import read_study
-from src.vla_manipulation.api.evaluation.study import study as baseline_plan
+from src.vla_manipulation.api._wiring import read_study
+from src.vla_manipulation.api._wiring import study as baseline_plan
 from src.vla_manipulation.application.use_cases.training.optimization import (
     choose_checkpoint,
 )

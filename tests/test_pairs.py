@@ -4,7 +4,7 @@ from dataclasses import asdict
 
 import pytest
 
-from src.vla_manipulation.api.evaluation.controlled import design
+from src.vla_manipulation.api._wiring import design
 from src.vla_manipulation.domain.evaluation.pairs import compare, pair_rows
 
 

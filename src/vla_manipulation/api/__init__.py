@@ -1,8 +1,6 @@
 """公开训练、推理、统计与复核入口。"""
 
-from src.vla_manipulation.api.evaluation.audit import audit
-from src.vla_manipulation.api.evaluation.controlled import ablate
-from src.vla_manipulation.api.evaluation.study import study
+from src.vla_manipulation.api._wiring import ablate, audit, study
 from src.vla_manipulation.api.reporting.figures import figures
 from src.vla_manipulation.api.reporting.media import media
 from src.vla_manipulation.api.reporting.tracking import track

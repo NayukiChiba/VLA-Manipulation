@@ -6,9 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from configs import paths, reproduction_config, training_config
-from src.vla_manipulation.api.evaluation.audit import audit
-from src.vla_manipulation.api.evaluation.controlled import design
-from src.vla_manipulation.api.evaluation.study import study
+from src.vla_manipulation.api._wiring import audit, design, study
 from src.vla_manipulation.application.use_cases.execution.reproduction import (
     STAGES,
     sequence,
