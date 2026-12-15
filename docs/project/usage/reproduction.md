@@ -4,7 +4,7 @@
 
 ## 从头执行 {#start}
 
-以下是手动分段操作。若已使用一键复现，无需重复执行。先激活 `download` 打印的解释器，确认 Git 没有其他修改。默认允许 `configs/platform.yaml` 是唯一的未暂存改动。把当次实际配置、命令、终端日志与版本号一起保留。要分步执行，请按[批量实验命令](./batch-commands.md#manual)操作。本页重点说明同一批次如何保存、恢复和迁移。
+以下是手动分段操作。若已使用一键复现，无需重复执行。先激活 `download` 打印的解释器，确认 Git 工作区干净。`configs/platform.yaml` 和 `configs/parallel.yaml` 可单独或同时保留未暂存的修改。把当次实际配置、命令、终端日志与版本号一起保留。要分步执行，请按[批量实验命令](./batch-commands.md#manual)操作。本页重点说明同一批次如何保存、恢复和迁移。
 
 ```bash
 git rev-parse HEAD
@@ -29,6 +29,7 @@ python main.py reproduce --plan
 
 - `>>>` 后是即将启动的子进程所在目录名和参数。父进程使用自己的 Python 解释器，等待子进程退出后才进入下一项。
 - `study=<批次> commit=<提交>` 是批次标识。批量命令每发布一个回合，打印回合键、终止原因、控制步数和本回合耗时秒数。它包含场景准备和视频编码，不能当成推理延迟。
+- `batch_seconds` 是本次评测的实际耗时，`episodes_per_min` 是每分钟新增回合数。并行时多个回合的耗时会重叠，比较[并行效果](../control/configuration.md#parallel)时直接看这两个值。`act curve` 合计所有候选的新增量，完全复用归档时不输出吞吐量。
 - 训练看到 `checkpoint 1000 …` 后，第一段已保存。默认完整流程会新开进程恢复到 8,000 步，便于验证真实断点链路。训练日志中 `start` 是已经完成的更新数。
 - 阶段核验会写 `paths.audits_dir/<批次>.json`。最终控制台汇总按阶段分组。直接执行 `baseline run` 仅报告本次处理情况，全量核验需单独执行或交给 `reproduce`。
 
@@ -114,6 +115,7 @@ print("benchmark_" + digest[:16])
 ```
 
 - 修改提交，即使只改了文档，也会改变新运行的基准编号。接续旧版时不要在运行目录直接拉取新代码。
+- [并行评测](../control/configuration.md#parallel)的开关和启用中的工作进程数影响评测签名。接续时保持原设置，ACT 训练编号不受影响。
 - `--limit` 控制扫描中允许新增的回合数，`--until` 控制本段训练停止的步号，均不进入计划签名。
 - 训练另用 `commit`、`training` 和 `dataset` 组成计划。五组受控清单还要绑定已选 ACT、统计量、实际指令和调度设置。不能只凭任务、种子相同就合并实验。
 
@@ -152,7 +154,7 @@ archive_dir: "../shared experiments/runs"
 dataset_dir: "../shared experiments/dataset"
 ```
 
-`archive_dir` 指向含 `studies` 和 `training` 的上一级，`dataset_dir` 下直接放数据配置摘要目录。多套检出读取同一份数据时只允许一个进程写入。除核对上文的批次摘要外，按[示范步骤](../control/dataset.md#check)核对数组和清单，按[训练步骤](../control/act.md#run-id)核对实际状态。
+`archive_dir` 指向含 `studies` 和 `training` 的上一级，`dataset_dir` 下直接放数据配置摘要目录。多套检出读取同一份数据时只允许一条命令写入。除核对上文的批次摘要外，按[示范步骤](../control/dataset.md#check)核对数组和清单，按[训练步骤](../control/act.md#run-id)核对实际状态。
 
 ## 旧入口迁移 {#legacy}
 

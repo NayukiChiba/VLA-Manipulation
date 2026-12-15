@@ -54,11 +54,11 @@ python main.py ablate run --help
 | `baseline eval` | 在 setup 条件上增加模型及骨干 | 额外执行一个预留回合，记录逐步动作和 MP4。每次生成新编号 |
 | `baseline verify FIRST SECOND` | `runs_dir` 下两份独立的 eval 记录 | 比较首次轨迹差异、初态和视频，不执行推理 |
 | `baseline plan` | 核心配置 | 打印默认 1,200 项计划，未读取完成进度 |
-| `baseline dev` | CUDA、20 Hz、干净检出 | 独立开发批次，每套任务 0、初态 46 共 4 项 |
+| `baseline dev` | CUDA、20 Hz、[通过工作区检查](./batch-commands.md#automatic) | 独立开发批次，每套任务 0、初态 46 共 4 项 |
 | `baseline run` | 同上 | 正式四套件基准，共 1,200 项。相同版本和设置下可接续 |
 
 - `setup` 与 `eval` 支持 `--device cuda` 和 `--device cpu`。省略时用 `model.yaml` 的 `device`，默认 `cuda`。显式选 CPU 仍需要仿真、资产与适配的渲染环境。普通开发机直接用 `verify`。
-- `dev` 和 `run` 支持 `--limit N`，N 为正整数，默认无上限。设为 1 最多新增一个回合。单回合的控制步上限由配置决定。
+- `dev` 和 `run` 支持 `--limit N`，N 为正整数，默认无上限。[并行评测](../control/configuration.md#parallel)时所有进程共享额度，设为 1 最多新增一个回合。单回合的控制步上限由配置决定。
 - 选项与位置参数见 `launchers/args/evaluation/baseline.py`。先看[第一个回合](../control/baseline.md)，再看[初态与种子分配](../experiments/protocol.md#初态怎样分配)。
 
 ## act　示范、训练与选模 {#act}

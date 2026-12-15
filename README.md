@@ -21,6 +21,8 @@ uv run --no-project main.py reproduce --setup
 
 自动安装依赖、准备模型和示范、自检并执行实验。默认跑 1,200 个基准回合、8,000 步 ACT 训练和 900 个受控回合，会长时间占用 GPU。中断后在同一版本、设备和归档上重跑这条命令即可[续跑](./docs/project/usage/reproduction.md#resume)。
 
+默认串行评测。要在单卡上并行跑回合，启动前把 [configs/parallel.yaml](configs/parallel.yaml) 的 `enabled` 改为 `true`，建议先用 [2 个进程试跑](./docs/project/control/configuration.md#parallel)。
+
 **Mac 或无 GPU 电脑**只核对仓库样本。下列命令自动准备测试环境，使用 CPU，不启动仿真。
 
 ```bash

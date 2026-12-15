@@ -11,7 +11,7 @@ cd VLA-Manipulation
 
 ## 一键复现 {#gpu}
 
-在 [Linux 单卡主机](../../deployment/local-gpu.md#preflight)上运行。普通服务器保留 `platform: local`。[AutoDL](../../deployment/autodl.md) 在数据盘上使用 `platform: autodl`。[Colab](../../deployment/colab.md) 先挂载 Drive，使用 `platform: colab`。只需修改 `configs/platform.yaml`。
+在 [Linux 单卡主机](../../deployment/local-gpu.md#preflight)上运行。普通服务器保留 `platform: local`。[AutoDL](../../deployment/autodl.md) 在数据盘上使用 `platform: autodl`。[Colab](../../deployment/colab.md) 先挂载 Drive，使用 `platform: colab`。平台在 `configs/platform.yaml` 中选择。默认串行，按需开启[单卡并行评测](../control/configuration.md#parallel)。
 
 <span id="run"></span>
 
