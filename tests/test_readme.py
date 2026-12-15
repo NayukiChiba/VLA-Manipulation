@@ -9,8 +9,15 @@ from src.vla_manipulation.launchers.args import parser
 
 def test_command_index():
     readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
-    table = readme.split("## 命令速查")[1].split("\n## ")[0]
-    commands = re.findall(r"^\| `([a-z-]+(?: [a-z-]+)?)(?: [^`]+)?` \|", table, re.M)
+    examples = re.findall(r"\bmain\.py ([^`\n]+)", readme)
+    cli = parser()
+    commands = set()
+    for example in examples:
+        if example.endswith("--help"):
+            continue
+        args = cli.parse_args(example.split())
+        step = getattr(args, "step", "")
+        commands.add(f"{args.command} {step}".strip())
 
     def leaves(cli, prefix=""):
         sub = next((a for a in cli._actions if isinstance(a, _SubParsersAction)), None)
@@ -20,12 +27,4 @@ def test_command_index():
             for name, nested in sub.choices.items():
                 yield from leaves(nested, prefix + name + " ")
 
-    assert sorted(commands) == sorted(leaves(parser()))
-
-
-def test_command_examples():
-    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
-    cli = parser()
-    for line in re.findall(r"^.*?python main(?:\.py)? (.+)$", readme, re.M):
-        if "`" not in line:
-            cli.parse_args(line.split())
+    assert commands == set(leaves(cli))
