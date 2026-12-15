@@ -7,7 +7,7 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
-from configs import paths
+from configs import parallel_config, paths
 
 
 @contextmanager
@@ -72,11 +72,16 @@ def execute_cli(folder: Path, *args: str, revision: str | None = None) -> list[s
         TOKENIZERS_PARALLELISM="false",
     )
     # 冻结版本只识别此存储选项，不能将当前实验配置透传给旧版。
-    if "VLA_STORAGE_BACKEND" in os.environ:
+    if os.environ.get("VLA_STORAGE_BACKEND"):
         env["VLA_STORAGE_BACKEND"] = os.environ["VLA_STORAGE_BACKEND"]
     elif revision:
         # 普通训练与父进程共用同一套路径和训练配置。
         env.update({k: v for k, v in os.environ.items() if k.startswith("VLA_")})
+        # 长任务中即使用户为下次运行编辑了 YAML，本次各阶段仍使用同一并行度。
+        env.update(
+            VLA_PARALLEL_ENABLED=str(parallel_config["enabled"]).lower(),
+            VLA_PARALLEL_WORKERS=str(parallel_config["workers"]),
+        )
         if args[:2] in (("act", "train"), ("act", "resume")):
             for key in ("SWANLAB_API_KEY", "WHU_SWANLAB_WORKSPACE"):
                 if key in os.environ:
