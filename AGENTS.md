@@ -28,7 +28,8 @@
 ```text
 main.py                       # 唯一业务入口
 src/vla_manipulation/
-├── launchers/args/           # 安装、基线、数据、训练、消融和复跑命令
+├── launchers/                # cli.py 分派，args/ 分级注册命令
+│   └── download.py           # uv 安装、依赖回退和 GPU 资源自检
 ├── api/                      # __init__.py 公开导出，_wiring.py 组装依赖
 ├── application/              # ports 定义接口，use_cases 组织步骤
 ├── domain/                   # learning、evaluation、policy、reporting 规则
@@ -36,7 +37,7 @@ src/vla_manipulation/
 configs/                      # 统一路径、模块 YAML 和实验差异
 data/libero/                  # 本机生成的训练示范，默认不提交
 data/simulator/               # 本机仿真配置，默认不提交
-scripts/                      # 平台环境与持久化适配
+scripts/                      # AutoDL、Colab 专有检查和 Drive 同步
 docs/project/                 # 选型、协议、运行、迁移
 docs/deployment/              # 安装、设备与实验记录
 notebooks/colab/              # 交互验证
@@ -52,6 +53,7 @@ outputs/figures/              # 分析图表和回放
 
 - 运行参数按职责分别写入模块 YAML。字段和非敏感默认值在 YAML 中维护。给现有模块新增字段时编辑对应的 YAML。
 - `configs/__init__.py` 负责加载和公开导出。调用方直接使用 `from configs import paths` 或导入对应模块的 `*_config`。
+- 只在 `configs/platform.yaml` 选择 `local`、`autodl` 或 `colab`。默认保留 local。测试和部署可用进程变量 `VLA_PLATFORM` 临时覆盖。切换设备不修改模型、数据和训练参数。
 - 配置目录、dotenv 文件和公共路径由 `configs/paths.yaml` 管理，相对路径基于仓库根目录解析。机器覆盖写入被忽略的 `configs/paths.local.yaml`。业务代码与平台脚本使用 `paths.root` 和相应字段，不推断目录层级，不散落机器路径。
 - 模块参数按默认 YAML、选定的实验 YAML、`.env`、进程环境变量和显式启动参数的顺序覆盖。个人账号和 API Key 等凭据由环境或被 Git 忽略的 `.env` 提供。
 
@@ -66,6 +68,7 @@ outputs/figures/              # 分析图表和回放
 
 ## 开发与验证
 
+- 完整安装使用 `uv run --no-project --python 3.12 main.py download`。安装逻辑在源码中维护。平台适配器只处理环境、设备与归档，避免重复安装入口。
 - 在仓库根目录用 `uv sync --locked --inexact` 同步开发依赖。仿真和 SwanLab 共用同一个虚拟环境。基础依赖、仿真与分组可选依赖、开发工具分别维护在 `pyproject.toml` 的 `[project].dependencies`、`[project.optional-dependencies]` 和 `[dependency-groups].dev`。
 - Python 导入使用仓库根目录下的绝对路径，如 `from src.vla_manipulation.api import study` 与 `from configs import paths`。测试、notebook 和文档示例遵循相同规则。
 - 新功能同步更新测试和说明。运行 `uv run --no-sync ruff check .`、`uv run --no-sync ruff format --check .`，运行 `uv run --no-sync pytest`。检查 Python、notebook 和 Markdown 中的 Python 示例。
