@@ -2,4 +2,5 @@ config_dir: configs
 env_file: .env
 output_dir: outputs
 snapshots_dir: configs/snapshots
-archive_dir: outputs
+archive_dir: outputs/runs
+cache_dir: .cache

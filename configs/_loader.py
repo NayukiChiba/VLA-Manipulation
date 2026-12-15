@@ -20,6 +20,7 @@ class Paths(NamedTuple):
         output_dir: 运行产物根目录。
         snapshots_dir: 逐次配置归档。
         archive_dir: 独立训练和评测归档。
+        cache_dir: 可重建的示范和仿真缓存。
     """
 
     config_dir: Path
@@ -27,6 +28,7 @@ class Paths(NamedTuple):
     output_dir: Path
     snapshots_dir: Path
     archive_dir: Path
+    cache_dir: Path
 
 
 def _read(path: Path) -> dict:

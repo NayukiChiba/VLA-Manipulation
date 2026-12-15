@@ -67,5 +67,7 @@ def check_schedule(directory: Path) -> dict:
     }
     data = canonical({**info, "records": records})
     digest = sha256(data).hexdigest()
-    publish(paths.output_dir / "schedule" / f"{digest}.json", data)
+    publish(
+        paths.output_dir / "runs/diagnostics/action_chunks" / f"{digest}.json", data
+    )
     return {"sha256": digest, **info}

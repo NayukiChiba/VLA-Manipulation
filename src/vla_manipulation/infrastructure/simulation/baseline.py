@@ -74,9 +74,7 @@ def run(command: str, device: str | None = None) -> dict:
         )
 
         stage = "device"
-        runtime = prepare(
-            model["device"], settings["seed"], paths.output_dir / "libero"
-        )
+        runtime = prepare(model["device"], settings["seed"], paths.cache_dir / "libero")
         result["runtime"] = runtime
         write_json(snapshot / "config.json", result)
         stage = "environment"

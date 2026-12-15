@@ -81,7 +81,7 @@ def media(source: Path, development: bool = False) -> dict:
         "figures": [],
         "videos": [],
     }
-    folder = paths.output_dir / "media" / source.name
+    folder = paths.output_dir / "figures/media" / source.name
     if not development:
         publish(folder / "candidates.json", canonical(options))
     with TemporaryDirectory() as tmp:

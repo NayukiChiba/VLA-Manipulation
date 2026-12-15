@@ -30,7 +30,7 @@ def smoke(folder: Path, group: str) -> dict:
     )
 
     settings = dict(evaluation_config, initial_state=47)
-    runtime = prepare("cuda", settings["seed"], paths.output_dir / "libero")
+    runtime = prepare("cuda", settings["seed"], paths.cache_dir / "libero")
     agent = load_agent(folder, group)
     run = f"smoke_{group}_{uuid4().hex}"
     output = paths.output_dir / "runs" / run

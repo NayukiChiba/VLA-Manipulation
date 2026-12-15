@@ -28,7 +28,7 @@ from src.vla_manipulation.infrastructure.storage.study_store import (
 
 
 def _dataset(folder: Path):
-    target = paths.output_dir / "dataset"
+    target = paths.cache_dir / "dataset"
     target.mkdir(parents=True, exist_ok=True)
     link = folder / "outputs/dataset"
     link.parent.mkdir(exist_ok=True)
@@ -62,7 +62,7 @@ def _training(folder: Path, root: Path) -> dict:
     if sha256((path / ref["file"]).read_bytes()).hexdigest() != ref["sha256"]:
         raise ValueError("选定训练权重损坏")
     manifest = json.loads(
-        (paths.output_dir / "dataset" / info["cache"] / "manifest.json").read_bytes()
+        (paths.cache_dir / "dataset" / info["cache"] / "manifest.json").read_bytes()
     )
     if stats != manifest["stats"]:
         raise ValueError("训练统计不一致")
@@ -105,7 +105,7 @@ def reproduce(through: str = "controlled", plan: bool = False) -> dict:
         result = audit(folder)
         if result["commit"] != version:
             raise ValueError("评测版本与登记不符")
-        publish(paths.output_dir / "audits" / (name + ".json"), canonical(result))
+        publish(paths.output_dir / "runs/audits" / (name + ".json"), canonical(result))
         return {
             "study": name,
             "verified": result["verified"],
@@ -114,7 +114,7 @@ def reproduce(through: str = "controlled", plan: bool = False) -> dict:
 
     def perform(stage, done):
         version = cfg[stage if stage in ("benchmark", "training") else "controlled"]
-        folder = checkout(repo, version, paths.output_dir / "reproduction")
+        folder = checkout(repo, version, paths.output_dir / "runs/worktrees")
         if stage == "benchmark":
             expected = "benchmark_" + cfg["benchmark_signature"][:16]
             path = root / "studies" / expected

@@ -69,7 +69,7 @@ def track(kind: str, source: Path, online: bool = False) -> dict:
         settings["mode"] = "online"
     if settings["mode"] not in ("offline", "online"):
         raise ValueError("无效的记录模式")
-    directory = paths.output_dir / "tracking" / f"{kind}_{digest}"
+    directory = paths.output_dir / "runs/tracking" / f"{kind}_{digest}"
     publish(directory / "series.json", canonical(points))
     receipt = directory / (settings["mode"] + ".json")
     if receipt.exists():
