@@ -1,7 +1,6 @@
 """按绝对更新步编排训练、验证与恢复点。"""
 
-from collections.abc import Callable
-
+from src.vla_manipulation.application.ports.training import TrainingStep
 from src.vla_manipulation.domain.learning.training import validate_budget
 
 
@@ -10,9 +9,9 @@ def train_segment(
     start: int,
     stop: int,
     *,
-    update: Callable,
-    validate: Callable,
-    save: Callable,
+    update: TrainingStep,
+    validate: TrainingStep,
+    save: TrainingStep,
 ) -> int:
     """仅在规定的恢复点结束，确保后续批次和验证时间不受分段影响。
 

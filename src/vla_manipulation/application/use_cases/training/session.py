@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 
+from src.vla_manipulation.application.ports.training import TrainingBackend
 from src.vla_manipulation.domain.learning.training import validate_budget
 
 
@@ -12,7 +13,7 @@ def train_session(
     *,
     dataset: Callable[[], dict],
     revision: Callable[[], str],
-    fit: Callable[[dict, bool, int], dict],
+    fit: TrainingBackend,
 ) -> dict:
     """将运行条件冻结到训练协议后执行一次训练或恢复。
 
