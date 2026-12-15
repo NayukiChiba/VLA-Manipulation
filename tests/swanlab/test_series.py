@@ -1,5 +1,7 @@
 """检查敏感信息隔离和缺失数据拒绝。"""
 
+import json
+
 import pytest
 
 from src.vla_manipulation.domain.reporting.series import (
@@ -88,6 +90,11 @@ def test_track_once(tmp_path, monkeypatch):
     for online in (False, False, True, True):
         assert track("language", tmp_path, online) == {"points": 1}
     assert calls == ["offline", "online"]
+    directory = tmp_path / "swanlab" / ("language_" + "a" * 64)
+    assert set(tmp_path.iterdir()) == {directory.parent}
+    assert json.loads((directory / "series.json").read_bytes()) == [[1, {"a": 1}]]
+    for mode in ("offline", "online"):
+        assert json.loads((directory / f"{mode}.json").read_bytes()) == {"points": 1}
 
 
 def test_project_isolation(tmp_path):
