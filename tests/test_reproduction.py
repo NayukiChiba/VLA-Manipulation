@@ -81,15 +81,15 @@ def test_print_plan(monkeypatch, capsys):
     assert data["pilot"] == 60 and data["curve"] == 16 and data["training"] == 8000
 
 
-def test_pass_only_autodl_storage(tmp_path, monkeypatch):
+def test_pass_only_storage(tmp_path, monkeypatch):
     from src.vla_manipulation.infrastructure.runtime import runner
 
-    monkeypatch.setattr(runner, "storage_config", {"backend": "autodl"})
-    monkeypatch.setenv("VLA_EXPERIMENT", "autodl")
+    monkeypatch.setenv("VLA_STORAGE_BACKEND", "fixture")
+    monkeypatch.setenv("VLA_EXPERIMENT", "test_run")
     monkeypatch.setenv("VLA_TRAINING_SEED", "89")
     monkeypatch.setenv("SWANLAB_API_KEY", "fixture")
     script = """import os
-assert os.environ['VLA_STORAGE_BACKEND'] == 'autodl'
+assert os.environ['VLA_STORAGE_BACKEND'] == 'fixture'
 assert not any(k in os.environ for k in ('VLA_EXPERIMENT','VLA_TRAINING_SEED','SWANLAB_API_KEY'))
 """
     (tmp_path / "main.py").write_text(script)

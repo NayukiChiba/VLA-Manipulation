@@ -1,10 +1,11 @@
 """使用冻结的工程版本顺序复现两类正式实验。"""
 
 import json
+import os
 from hashlib import sha256
 from pathlib import Path
 
-from configs import paths, reproduction_config, storage_config, training_config
+from configs import paths, reproduction_config, training_config
 from src.vla_manipulation.api.evaluation.audit import audit
 from src.vla_manipulation.api.evaluation.controlled import checkpoint, design
 from src.vla_manipulation.api.evaluation.study import study
@@ -19,8 +20,8 @@ from src.vla_manipulation.infrastructure.runtime.runner import (
     execute_cli,
 )
 from src.vla_manipulation.infrastructure.storage.study_store import (
+    archive_root,
     canonical,
-    drive_root,
     publish,
 )
 
@@ -72,7 +73,7 @@ def reproduce(through: str = "controlled", plan: bool = False) -> dict:
 
     Args:
         through: 最后执行的阶段，之前的阶段先验证原有记录。
-        plan: 只复算清单及输出版本，不访问 Drive 和设备。
+        plan: 只复算清单及输出版本，不访问归档和设备。
     """
     cfg = dict(reproduction_config)
     benchmark = {**study(plan=True), "commit": cfg["benchmark"]}
@@ -90,21 +91,13 @@ def reproduce(through: str = "controlled", plan: bool = False) -> dict:
             "pilot": len(design(True)[0]),
             "controlled": len(design()[0]),
         }
-    root = drive_root() / "outputs"
+    root = archive_root()
     repo = paths.config_dir.parent
-    lock = Path("/content/vla-manipulation.lock")
-    if storage_config["backend"] == "autodl":
-        if (
-            not repo.is_relative_to(paths.autodl_disk)
-            or repo.is_relative_to(root.parent)
-            or root.parent.is_relative_to(repo)
-        ):
-            raise ValueError("请在 AutoDL 数据盘上分开存放仓库与实验归档")
-        lock = root.parent / ".reproduce.lock"
-    elif not repo.is_relative_to(Path("/content")) or repo.is_relative_to(
-        Path("/content/drive")
-    ):
-        raise ValueError("请从 Colab 临时磁盘上的仓库运行")
+    if not os.environ.get("VLA_STORAGE_BACKEND"):
+        raise ValueError(
+            "固定版本使用专用归档。请从对应平台脚本启动，或直接执行 study、train 和 ablate"
+        )
+    lock = Path(os.environ.get("VLA_RUN_LOCK", root.parent / ".reproduce.lock"))
 
     def verify(name, version):
         folder = root / "studies" / name

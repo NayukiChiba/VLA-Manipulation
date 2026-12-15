@@ -1,7 +1,6 @@
 """将命令行参数传给应用入口。"""
 
 import json
-import os
 from pathlib import Path
 
 from src.vla_manipulation.launchers.args import parser
@@ -12,29 +11,8 @@ def main() -> None:
     cli = parser()
     args = cli.parse_args()
     try:
-        from configs import paths, storage_config
-
-        if storage_config["backend"] == "autodl":
-            os.environ.update(
-                MUJOCO_GL="egl",
-                MPLBACKEND="Agg",
-                TOKENIZERS_PARALLELISM="false",
-                __EGL_VENDOR_LIBRARY_FILENAMES=str(
-                    paths.config_dir / "nvidia-egl.json"
-                ),
-                OMP_NUM_THREADS="1",
-                OPENBLAS_NUM_THREADS="1",
-            )
-            os.environ.setdefault(
-                "HF_HOME", str(paths.autodl_disk / ".cache/vla/huggingface")
-            )
-            os.environ.setdefault(
-                "TORCH_HOME", str(paths.autodl_disk / ".cache/vla/torch")
-            )
-
         from src.vla_manipulation.api import (
             ablate,
-            archive,
             audit,
             check_language,
             check_schedule,
@@ -92,8 +70,6 @@ def main() -> None:
             result = prepare_data(args.check)
         elif args.command == "study":
             result = study(args.development, args.limit, args.plan)
-        elif args.command == "archive":
-            result = archive(args.first, args.second, args.restore)
         elif args.command == "audit":
             result = audit(Path(args.directory), args.progress)
         elif args.command == "verify":

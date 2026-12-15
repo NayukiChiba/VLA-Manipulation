@@ -19,13 +19,14 @@ class Paths(NamedTuple):
         env_file: 可选的本地环境文件。
         output_dir: 运行产物根目录。
         snapshots_dir: 逐次配置归档。
+        archive_dir: 独立训练和评测归档。
     """
 
     config_dir: Path
     env_file: Path
     output_dir: Path
     snapshots_dir: Path
-    autodl_disk: Path
+    archive_dir: Path
 
 
 def _read(path: Path) -> dict:
@@ -38,6 +39,7 @@ def _read(path: Path) -> dict:
 def load_paths() -> Paths:
     """从引导文件解析配置与产物目录。"""
     data = _read(Path(__file__).with_name("paths.yaml"))
+    data["archive_dir"] = os.environ.get("VLA_ARCHIVE_DIR", data["archive_dir"])
     return Paths(**{key: (ROOT / value).resolve() for key, value in data.items()})
 
 
@@ -67,7 +69,6 @@ def load_config(module: str, paths: Paths) -> MappingProxyType:
             "controlled",
             "swanlab",
             "reproduction",
-            "storage",
         }:
             raise ValueError("实验文件包含未知模块")
         overrides = sections.get(module, {})

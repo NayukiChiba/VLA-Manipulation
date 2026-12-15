@@ -1,11 +1,13 @@
 """检查锁定环境是否能在目标 NVIDIA 设备执行算子、渲染和初始化视觉骨干。"""
 
 import hashlib
+import os
 from pathlib import Path
 
 
 def probe() -> dict:
     """在下载大文件前验证实际 CUDA 运算和离屏渲染器。"""
+    os.environ.setdefault("MUJOCO_GL", "egl")
     import mujoco
     import torch
     from OpenGL import GL

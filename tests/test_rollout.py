@@ -36,7 +36,7 @@ def test_instruction_isolation():
 
 
 def test_archive_sessions(tmp_path, monkeypatch):
-    monkeypatch.setattr(studies, "drive_root", lambda: tmp_path / "remote")
+    monkeypatch.setattr(studies, "archive_root", lambda: tmp_path / "remote")
     protocol = {"commit": "abc", "model": {}, "evaluation": {}}
 
     def open_archive():

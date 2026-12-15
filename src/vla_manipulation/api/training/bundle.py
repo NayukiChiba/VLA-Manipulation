@@ -15,8 +15,8 @@ from src.vla_manipulation.api.evaluation.controlled import checkpoint
 from src.vla_manipulation.api.policies.model import describe_model
 from src.vla_manipulation.infrastructure.policies.retrieval import training_texts
 from src.vla_manipulation.infrastructure.storage.study_store import (
+    archive_root,
     canonical,
-    drive_root,
     publish,
 )
 
@@ -51,7 +51,7 @@ def export_model(run: str, folder: Path) -> dict:
         folder: 导出目录，已存在且内容不同的文件拒绝覆盖。
     """
     ref, stats = checkpoint(run)
-    weights = (drive_root() / "outputs/training" / run / ref["file"]).read_bytes()
+    weights = (archive_root() / "training" / run / ref["file"]).read_bytes()
     if sha256(weights).hexdigest() != ref["sha256"]:
         raise ValueError("训练权重摘要错误")
     key = sha256(canonical(dict(dataset_config))).hexdigest()[:16]

@@ -19,7 +19,7 @@ from src.vla_manipulation.application.use_cases.training.optimization import (
     choose_checkpoint,
 )
 from src.vla_manipulation.domain.evaluation.controlled import controlled
-from src.vla_manipulation.infrastructure.storage.study_store import drive_root
+from src.vla_manipulation.infrastructure.storage.study_store import archive_root
 
 
 def design(development: bool = False):
@@ -49,7 +49,7 @@ def checkpoint(run: str, step: int | None = None) -> tuple[dict, dict]:
     """核验训练与验证选择，指定步号只供开发曲线。"""
     if not run or not run.startswith("act_") or not run.isidentifier():
         raise ValueError("请提供已完成的 ACT 训练编号")
-    folder = drive_root() / "outputs/training" / run
+    folder = archive_root() / "training" / run
     data = (folder / "plan.json").read_bytes()
     plan = json.loads(data)
     signature = sha256(data).hexdigest()

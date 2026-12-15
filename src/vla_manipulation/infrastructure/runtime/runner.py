@@ -7,8 +7,6 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
-from configs import storage_config
-
 
 @contextmanager
 def exclusive(file: Path):
@@ -71,8 +69,9 @@ def execute_cli(folder: Path, *args: str) -> list[str]:
         MPLBACKEND="Agg",
         TOKENIZERS_PARALLELISM="false",
     )
-    if storage_config["backend"] == "autodl":
-        env["VLA_STORAGE_BACKEND"] = "autodl"
+    # 冻结版本只识别此存储选项，不能将当前实验配置透传给旧版。
+    if "VLA_STORAGE_BACKEND" in os.environ:
+        env["VLA_STORAGE_BACKEND"] = os.environ["VLA_STORAGE_BACKEND"]
     names = []
     print(">>>", folder.name, *args, flush=True)
     with subprocess.Popen(

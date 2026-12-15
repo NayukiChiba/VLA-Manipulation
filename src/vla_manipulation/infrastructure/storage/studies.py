@@ -7,8 +7,8 @@ from uuid import uuid4
 
 from src.vla_manipulation.domain.evaluation.study import Case
 from src.vla_manipulation.infrastructure.storage.study_store import (
+    archive_root,
     canonical,
-    drive_root,
     pack,
     publish,
     unpack,
@@ -31,7 +31,7 @@ class StudyArchive:
         data = canonical(protocol)
         signature = sha256(data).hexdigest()
         name = prefix + "_" + signature[:16]
-        root = drive_root() / "outputs" / "studies" / name
+        root = archive_root() / "studies" / name
         local = output / "studies" / name
         print(f"study={name} commit={protocol['commit']}", flush=True)
         publish(root / "plan.json", data)
