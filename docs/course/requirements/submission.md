@@ -35,7 +35,7 @@ search: false
 3. **规范性。** 工程目录分层清晰。第三方代码、权重和数据集注明出处与许可证。
 4. **最小验证。** 第 4.1 节建议提供最小验证脚本，加载最终权重，跑 1 个评测 episode 并输出核心指标。[第九章自查清单](../checklist.md#self-check)也明确列出这项检查。
 
-原件建议按 `configs / data / train / eval / policy_server / logs` 划分职责。下表将这些职责对应到本项目的[目标架构](../../project/architecture.md)，用于后续核对实现。
+原件建议按 `configs / data / train / eval / policy_server / logs` 划分职责。下表将这些职责对应到本项目的[目标架构](../../project/control/architecture.md)，用于后续核对实现。
 
 | 建议职责 | 本项目计划对应的位置或操作 |
 | --- | --- |

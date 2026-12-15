@@ -70,7 +70,7 @@ for cases, positions in (
 
 ## 2　按阶段运行或一次运行 {#automatic}
 
-下面开始需要[验收过的 GPU 环境](../deployment/index.md#resources)。先记录 `git rev-parse HEAD`、`git status --short` 和归档位置。只有 `configs/platform.yaml` 可保留为未暂存的本机改动。不要让两个进程同时写同一个批次。
+下面开始需要[验收过的 GPU 环境](../../deployment/index.md#resources)。先记录 `git rev-parse HEAD`、`git status --short` 和归档位置。只有 `configs/platform.yaml` 可保留为未暂存的本机改动。不要让两个进程同时写同一个批次。
 
 **自动执行**时按本次预算选择一行。想先完成基准、训练和小规模联调就选第四行。下次直接运行最后一行，程序会复核前序工作再补齐正式评测。
 
@@ -90,7 +90,7 @@ python main.py reproduce
 | `pilot` | 绑定验证误差最低的 ACT，使用开发表达与初态 | 60 项完整，回合符合清单和配对条件 |
 | `controlled` | 保持先前入选权重及相同统计，改用正式表达和正式初态 | 900 项完整、60 个块，再复算各条件和组间差值 |
 
-自动流程在 `paths.audits_dir` 下写入核验 JSON。父进程的输出中，`>>>` 后面是新启动的子进程。任何一阶段抛错，后续阶段停止。源码从 [sequence](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/application/use_cases/execution/reproduction.py) 进入 [run_pipeline](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/runtime/pipeline.py)。既有历史批次沿用[原检出的执行入口](../deployment/local-gpu.md#frozen)。
+自动流程在 `paths.audits_dir` 下写入核验 JSON。父进程的输出中，`>>>` 后面是新启动的子进程。任何一阶段抛错，后续阶段停止。源码从 [sequence](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/application/use_cases/execution/reproduction.py) 进入 [run_pipeline](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/runtime/pipeline.py)。既有历史批次沿用[原检出的执行入口](../../deployment/local-gpu.md#frozen)。
 
 ## 3　手动调试时怎样限制开销 {#manual}
 
@@ -120,7 +120,7 @@ python main.py baseline run --limit 1
 
 ### 从一份训练结果进入五组比较 {#matrix}
 
-先按[ACT 训练与选模](./act.md#train)得到 `ACT_RUN`。逐条执行，每一步确认输出再继续。
+先按[ACT 训练与选模](../control/act.md#train)得到 `ACT_RUN`。逐条执行，每一步确认输出再继续。
 
 ```bash
 python main.py act check ACT_RUN
@@ -132,13 +132,13 @@ python main.py ablate run ACT_RUN
 
 1. `act check` 报告入选步号和权重摘要。`act curve` 依次回放所有候选，只使用标准工况的 ACT。开发回放用于观察学习过程，不能替代留出集选模。
 2. 首次联调从空目录增加 15 条时，会覆盖 Spatial 的一个完整块。中断恢复时额度按**新增回合数**计算。比如已有 8 条，想补齐第一块且没有其他缺项，应让本次增加 7 条。
-3. 去掉 `--limit` 补齐其余联调项。核对 `complete_blocks` 为 4，再看[每组收到的文本和光照检查](./protocol.md#三类条件)。最后一行使用正式清单，开销最大。
+3. 去掉 `--limit` 补齐其余联调项。核对 `complete_blocks` 为 4，再看[每组收到的文本和光照检查](../experiments/protocol.md#三类条件)。最后一行使用正式清单，开销最大。
 
 `--until 2000` 用于 ACT 训练的**绝对更新终点**。`--limit 15` 用于评测的**本次新增额度**。`--through pilot` 用于全流程的**阶段终点**。`act curve` 和 `reproduce` 都不接受 `--limit`。
 
 ## 4　确认一次调用到底留下了什么 {#audit}
 
-把终端的 `study=` 后的编号抄下来。先用仓库自带的小样本运行下例，随后可以用自己的 `paths.archive_dir / "studies" / "批次目录名"` 替换 `folder`。仅对 `benchmark_`、`curve_`、`pilot_`、`controlled_` 批次使用。`dev_` 走[开发轨迹诊断](./improvement.md#开发回放与冻结判据)。
+把终端的 `study=` 后的编号抄下来。先用仓库自带的小样本运行下例，随后可以用自己的 `paths.archive_dir / "studies" / "批次目录名"` 替换 `folder`。仅对 `benchmark_`、`curve_`、`pilot_`、`controlled_` 批次使用。`dev_` 走[开发轨迹诊断](../experiments/improvement.md#开发回放与冻结判据)。
 
 ```python
 from configs import paths
@@ -159,7 +159,7 @@ if status["verified"] == status["total"]:
 smolvla_standard_libero_spatial_t0_s42_i2
 ```
 
-仓库只随附第 1 个原始包。即使[单任务复算示例](./results.md)另附 30 条摘要，这个目录仍只有 1 个可按 ZIP 核验的回合。`next` 是清单中最早缺失的一项。`errors` 是异常尝试的记录数，不能用它从分母里扣掉任务失败。已损坏的 ZIP 会先抛出异常。
+仓库只随附第 1 个原始包。即使[单任务复算示例](../experiments/sample.md)另附 30 条摘要，这个目录仍只有 1 个可按 ZIP 核验的回合。`next` 是清单中最早缺失的一项。`errors` 是异常尝试的记录数，不能用它从分母里扣掉任务失败。已损坏的 ZIP 会先抛出异常。
 
 ## 5　从异常定位到下一步 {#errors}
 
@@ -169,4 +169,4 @@ smolvla_standard_libero_spatial_t0_s42_i2
 | 训练目录已有文件，仍要从头训练 | `plan.json` 里的提交号、数据摘要与 `archive_dir` | 按[同版本恢复](./reproduction.md#resume)查找原计划。先确认上一个进程已退出 |
 | 只有零散文件，没有完整包 | 批次内的 `errors/` 和单回合日志 | 保留故障证据。修复原因后用原命令重试，散文件不能计算为完成 |
 | 联调够 15 条，完整块数仍为零 | 核对回合键、初态、条件和策略 | 补同一计划下缺失项。不同初态的片段无法组成一块 |
-| 成功数差了几个，想知道具体场景 | 核对 `gained`、`lost` 和逐回合表 | 按[配对公式](./protocol.md#如何读配对差值)对照两组，再回到视频和动作记录 |
+| 成功数差了几个，想知道具体场景 | 核对 `gained`、`lost` 和逐回合表 | 按[配对公式](../experiments/protocol.md#如何读配对差值)对照两组，再回到视频和动作记录 |

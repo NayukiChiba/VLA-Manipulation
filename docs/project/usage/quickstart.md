@@ -11,7 +11,7 @@ cd VLA-Manipulation
 
 ## 一键复现 {#gpu}
 
-在 [Linux 单卡主机](../deployment/local-gpu.md#preflight)上运行。普通服务器保留 `platform: local`。[AutoDL](../deployment/autodl.md) 在数据盘上使用 `platform: autodl`。[Colab](../deployment/colab.md) 先挂载 Drive，使用 `platform: colab`。只需修改 `configs/platform.yaml`。
+在 [Linux 单卡主机](../../deployment/local-gpu.md#preflight)上运行。普通服务器保留 `platform: local`。[AutoDL](../../deployment/autodl.md) 在数据盘上使用 `platform: autodl`。[Colab](../../deployment/colab.md) 先挂载 Drive，使用 `platform: colab`。只需修改 `configs/platform.yaml`。
 
 <span id="run"></span>
 
@@ -33,6 +33,6 @@ uv run --no-project main.py reproduce --setup
 uv run --locked pytest -q tests/test_reference.py
 ```
 
-出现 `4 passed` 表示仓库中的[两次开发回放](./baseline.md#replay)、基准样本和[单任务摘要](./results.md)通过核验。首次安装依赖需要联网。验证只读现有记录，不下载模型、不训练。
+出现 `4 passed` 表示仓库中的[两次开发回放](../control/baseline.md#replay)、基准样本和[单任务摘要](../experiments/sample.md)通过核验。首次安装依赖需要联网。验证只读现有记录，不下载模型、不训练。
 
-如需运行其他页面的 Python 示例，用 `source .venv/bin/activate` 激活本地环境。查看[命令速查](./commands.md)或返回[项目目录](./index.md#guide)。
+如需运行其他页面的 Python 示例，用 `source .venv/bin/activate` 激活本地环境。查看[命令速查](./commands.md)或返回[项目目录](../index.md#guide)。

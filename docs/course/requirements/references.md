@@ -8,7 +8,7 @@ search: false
 
 [通用里程碑](#general) · [架构与数据](#architecture) · [腿足与四足](#legged) · [人形全身控制](#humanoid) · [近期进展](#frontier)
 
-[项目的论文对照表](../../project/reading.md)在上述 36 项之外另选了 9 项基础研究。未取得完整论文库目录，补充条目不代表原目录。
+[项目的论文对照表](../../project/experiments/reading.md)在上述 36 项之外另选了 9 项基础研究。未取得完整论文库目录，补充条目不代表原目录。
 
 ## 四份讲义与论文库 {#lectures}
 
@@ -92,7 +92,7 @@ search: false
 
 ## 项目精读顺序
 
-先读 SmolVLA 的模型和执行流程，再读 Hi Robot 的上下层分工，最后用 TraceVLA 对照视觉历史如何参与动作决策。三篇分别对应本项目的基座、分层改进和可比较的其他技术路线。具体采用的论文、权重与软件另见[项目研究依据](../../project/references.md)。
+先读 SmolVLA 的模型和执行流程，再读 Hi Robot 的上下层分工，最后用 TraceVLA 对照视觉历史如何参与动作决策。三篇分别对应本项目的基座、分层改进和可比较的其他技术路线。具体采用的论文、权重与软件另见[项目研究依据](../../project/experiments/references.md)。
 
 | 记录项 | 精读时需要回答的问题 |
 | --- | --- |

@@ -41,7 +41,7 @@ python main.py baseline describe
 
 `infrastructure/policies/snapshot.py` 只查找当前进程能访问的本地快照。`model_card.inspect_snapshot` 读取分词设置、归一化表和文件 SHA-256，按张量名统计磁盘元素数。`serialized_elements` 受权重共享与序列化布局影响，不能直接当作独立可训练参数量。
 
-若平台把模型放在独立数据盘，而新终端的 `baseline describe` 找不到已下载的文件，可在同一 Python 进程中先载入平台环境。这个命令在 CLI 中属于只读预览，默认跳过设备与目录绑定。在已完成[平台初始化](../deployment/index.md)的原训练机运行下列代码。
+若平台把模型放在独立数据盘，而新终端的 `baseline describe` 找不到已下载的文件，可在同一 Python 进程中先载入平台环境。这个命令在 CLI 中属于只读预览，默认跳过设备与目录绑定。在已完成[平台初始化](../../deployment/index.md)的原训练机运行下列代码。
 
 ```python
 from src.vla_manipulation.api import describe_model
@@ -76,9 +76,9 @@ for key, values in info["stats"].items():
 
 1. `num_steps=10` 是 SmolVLA 内部生成动作时的积分步数。LeRobot 的 `predict_action_chunk` 整理输入，`sample_actions` 根据视觉、文本和状态形成上下文，从噪声出发用动作专家迭代更新连续动作。此时仿真尚未向前推进。
 2. `chunk_size=50` 是一次返回的动作序列长度。两个策略适配器都检查形状为 `(1, 50, 7)`，依次代表批量、预测步数和动作维度。
-3. `n_action_steps=10` 是默认保留的前缀长度。SmolVLA 对前 10 步做后处理，ACT 用训练统计恢复前 10 步。启用[动作调度](./improvement.md#阈值与边界)时，进一步决定本次执行 3–10 步。剩余动作丢弃，再用当前观测重新推理。
+3. `n_action_steps=10` 是默认保留的前缀长度。SmolVLA 对前 10 步做后处理，ACT 用训练统计恢复前 10 步。启用[动作调度](../experiments/improvement.md#阈值与边界)时，进一步决定本次执行 3–10 步。剩余动作丢弃，再用当前观测重新推理。
 
-20 Hz 仿真中，一个控制步推进 0.05 秒。固定前缀执行完后过去了 0.5 秒仿真时间，若执行 3 步则为 0.15 秒。模型计算和渲染另占墙钟时间，实际吞吐量按[统计口径](./protocol.md#统计口径)计算。
+20 Hz 仿真中，一个控制步推进 0.05 秒。固定前缀执行完后过去了 0.5 秒仿真时间，若执行 3 步则为 0.15 秒。模型计算和渲染另占墙钟时间，实际吞吐量按[统计口径](../experiments/protocol.md#统计口径)计算。
 
 ### 七维动作怎样进入控制器
 
@@ -128,7 +128,7 @@ print(len(rows), clipped, rows[-1]["reason"])
 
 ### 第一步，核验并导出所选权重
 
-在已完成 [ACT 训练](./act.md) 和 [GPU 环境准备](../deployment/index.md)的机器上，将 `ACT_RUN` 换成训练返回的完整编号。确保训练归档仍在 `paths.archive_dir/training/`，示范清单尚在，公开基座快照可读。以下保存路径是显式传给 `act save` 的目标目录，可换成其他空目录。
+在已完成 [ACT 训练](./act.md) 和 [GPU 环境准备](../../deployment/index.md)的机器上，将 `ACT_RUN` 换成训练返回的完整编号。确保训练归档仍在 `paths.archive_dir/training/`，示范清单尚在，公开基座快照可读。以下保存路径是显式传给 `act save` 的目标目录，可换成其他空目录。
 
 ```bash
 python main.py act check ACT_RUN
@@ -143,7 +143,7 @@ python main.py act save ACT_RUN outputs/runs/model
 | `manifest.json` | 示范划分、任务原句和归一化统计。组合组从这里取得已核验的候选库 |
 | `policy.json` | `act` 引用、`stats`、`training`、`language`、`schedule` 和 `smolvla` 快照描述 |
 
-复制整个目录即可携带 ACT 参数和处理信息。调用 `smolvla` 或 `combined` 时还需要能访问锁定的公开模型文件，组合组另需 MiniLM。推理包不含示范视频、优化器、SmolVLA 或 MiniLM 权重。恢复训练见[断点说明](./reproduction.md)。
+复制整个目录即可携带 ACT 参数和处理信息。调用 `smolvla` 或 `combined` 时还需要能访问锁定的公开模型文件，组合组另需 MiniLM。推理包不含示范视频、优化器、SmolVLA 或 MiniLM 权重。恢复训练见[断点说明](../usage/reproduction.md)。
 
 ### 第二步，在 GPU 上跑预留初态
 

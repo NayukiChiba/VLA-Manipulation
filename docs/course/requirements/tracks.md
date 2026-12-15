@@ -61,7 +61,7 @@ search: false
 [人形全身 VLA 与控制论文](./references.md#humanoid)
 
 ::: info 本项目选择
-选择赛道 A，采用 SmolVLA 与 LIBERO。研究指令改写和动作调度，并加入无语言 ACT 对照。详见[项目选型](../../project/index.md)和[改进方案](../../project/improvement.md)。这些是本项目的实施选择。
+选择赛道 A，采用 SmolVLA 与 LIBERO。研究指令改写和动作调度，并加入无语言 ACT 对照。详见[项目选型](../../project/index.md)和[改进方案](../../project/experiments/improvement.md)。这些是本项目的实施选择。
 :::
 
 [返回基本要求](./index.md#requirements) · [继续阅读技术路线](./technical.md)

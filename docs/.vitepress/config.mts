@@ -1,3 +1,5 @@
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
@@ -5,10 +7,24 @@ export default defineConfig({
   description: '在 LIBERO 复现 SmolVLA、训练 ACT，按控制步和回合记录核对结果。',
   lang: 'zh-CN',
   base: process.env.DOCS_BASE || '/',
+  // 分目录前已发布的链接仍需保留查询参数和章节锚点。
+  async buildEnd({ outDir, pages }) {
+    for (const page of pages) {
+      const match = /^project\/(usage|control|experiments)\/([a-z-]+)\.md$/.exec(page)
+      if (!match || match[2] === 'index') continue
+      const [, group, name] = match
+      const old = name === 'sample' ? 'results' : name
+      const target = `${group}/${name}.html`
+      await writeFile(join(outDir, 'project', old + '.html'),
+        `<!doctype html><meta charset="utf-8"><title>文档已迁移</title>` +
+        `<script>location.replace('${target}' + location.search + location.hash)</script>` +
+        `<a href="${target}">打开新页面</a>`)
+    }
+  },
   themeConfig: {
     nav: [
-      { text: '项目文档', link: '/project/', activeMatch: '^/project/(?!commands|batch-commands)' },
-      { text: '命令速查', link: '/project/commands', activeMatch: '^/project/(commands|batch-commands)' },
+      { text: '项目文档', link: '/project/', activeMatch: '^/project/(?!usage/(commands|batch-commands))' },
+      { text: '命令速查', link: '/project/usage/commands', activeMatch: '^/project/usage/(commands|batch-commands)' },
       { text: '环境部署', link: '/deployment/', activeMatch: '^/deployment/' },
       { text: '课程资料', link: '/course/', activeMatch: '^/course/' }
     ],

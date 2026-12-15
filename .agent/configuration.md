@@ -40,4 +40,4 @@ output_dir = paths.output_dir
 archive_dir = paths.archive_dir
 ```
 
-`dataset_dir` 保存 ACT 训练输入。`runs_dir` 保存单回合、诊断与运行日志。`archive_dir` 保存批量清单、回合包和训练检查点。归档内的文件名属于读写协议，保持版本兼容。SwanLab 不承担训练状态备份。详见[迁移与恢复](../docs/project/reproduction.md)与[实验记录](../docs/deployment/tracking.md)。
+`dataset_dir` 保存 ACT 训练输入。`runs_dir` 保存单回合、诊断与运行日志。`archive_dir` 保存批量清单、回合包和训练检查点。归档内的文件名属于读写协议，保持版本兼容。SwanLab 不承担训练状态备份。详见[迁移与恢复](../docs/project/usage/reproduction.md)与[实验记录](../docs/deployment/tracking.md)。

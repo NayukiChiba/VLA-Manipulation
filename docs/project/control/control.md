@@ -4,13 +4,13 @@
 
 ## 从一句话得到一个可检查的目标 {#goal}
 
-[第一次运行](./quickstart.md#offline)里的 LIBERO Spatial 任务 0 使用这条指令。
+[第一次运行](../usage/quickstart.md#offline)里的 LIBERO Spatial 任务 0 使用这条指令。
 
 > pick up the black bowl between the plate and the ramekin and place it on the plate
 
 前半句里的 `between the plate and the ramekin` 用于定位**初始场景**中的目标碗。后半句里的 `on the plate` 指定**操作结束**时应当满足的关系。碗被拿起来之后，仍然要跟踪同一只碗。
 
-[LIBERO](./references.md) 用 BDDL 文件描述场景和目标。在 `hf-libero 0.1.6` 随附的 `bddl_files/libero_spatial/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.bddl` 中，可以读到以下对象和关系。
+[LIBERO](../experiments/references.md) 用 BDDL 文件描述场景和目标。在 `hf-libero 0.1.6` 随附的 `bddl_files/libero_spatial/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.bddl` 中，可以读到以下对象和关系。
 
 | 任务定义 | 对操作的含义 |
 | --- | --- |
@@ -35,9 +35,9 @@
 | 本回合生效的英语指令 | SmolVLA | 把空间关系、目标物体和放置位置与图像对应起来 |
 | 物体编号、目标谓词、接触真值 | 环境与判分逻辑 | 评测器通过 `info["is_success"]` 取得布尔结果。这些真值不进入策略 |
 
-[指令处理](./improvement.md#假设一-先确认物体与空间关系)发生在回合开始时。环境任务始终由场景定义。受控实验中的改写只改变策略收到的文字。回合记录中的 `task` 是环境原句，`language.input` 是当前工况的表述，`language.instruction` 是实际送入策略的文本。ACT 的最后一项为 `null`。
+[指令处理](../experiments/improvement.md#假设一-先确认物体与空间关系)发生在回合开始时。环境任务始终由场景定义。受控实验中的改写只改变策略收到的文字。回合记录中的 `task` 是环境原句，`language.input` 是当前工况的表述，`language.instruction` 是实际送入策略的文本。ACT 的最后一项为 `null`。
 
-如果把同一画面的两只碗分别指定为目标，视觉和本体状态可以完全相同。SmolVLA 还能用文本区分两次请求。无语言 ACT 只能根据画面和示范中学到的规律选择动作。它在熟悉布局中成功，可能说明布局已经提供足够的线索。两个模型的规模和训练数据也不同，因此要隔离措辞的影响，应在同一个冻结模型上比较[同初态的原句与改写](./protocol.md#三类条件)。
+如果把同一画面的两只碗分别指定为目标，视觉和本体状态可以完全相同。SmolVLA 还能用文本区分两次请求。无语言 ACT 只能根据画面和示范中学到的规律选择动作。它在熟悉布局中成功，可能说明布局已经提供足够的线索。两个模型的规模和训练数据也不同，因此要隔离措辞的影响，应在同一个冻结模型上比较[同初态的原句与改写](../experiments/protocol.md#三类条件)。
 
 ## 两个模型分别学什么 {#objectives}
 
@@ -77,7 +77,7 @@
 从 [LIBERO 适配器](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/simulation/libero.py) 到 [回合循环](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/application/use_cases/evaluation/episode.py)，每次重置与执行遵循以下顺序。
 
 1. **重置。** 选定套件、任务、初态和种子。LeRobot 在重置时执行 10 次空动作，让物体稳定。取稳定后的两路图像与本体状态作为初始观测。等待步不计入策略步数。
-2. **产生一段计划。** 两种模型都预测 50 个七维动作，默认保留前 10 个。启用[动作调度](./improvement.md#阈值与边界)时，根据平移幅度和夹爪符号选择其中的 3 至 10 步。
+2. **产生一段计划。** 两种模型都预测 50 个七维动作，默认保留前 10 个。启用[动作调度](../experiments/improvement.md#阈值与边界)时，根据平移幅度和夹爪符号选择其中的 3 至 10 步。
 3. **发送一步。** 取下一个解归一化动作 `raw`。检查七个分量均有限，再逐维限制到 `[−1, 1]`。环境接收限幅后的 `action`。当步有多个分量越界时，`clipped_steps` 只增加 1。
 4. **推进物理状态。** 相对位姿控制器根据当前状态设置末端目标，底层控制器在物理子步中更新驱动。MuJoCo 求解运动与接触，环境返回新观测和结束标志。
 5. **判断是否继续。** 每一步都记录新观测中的状态并检查目标。一旦结束，丢弃全部剩余动作。尚未结束且当前执行段耗尽时，用最新观测返回第 2 步。
@@ -99,13 +99,13 @@
 
 一次预测覆盖 `50 / 20 = 2.5` 秒的动作，但默认只执行前 0.5 秒。假设物体在执行第 2 步之后滑动，固定前缀要到第 10 步之后才用最新画面，期间仍有 8 步，即 0.40 秒。若同一块的调度规则选择只执行 3 步，则等待缩短到 1 步，即 0.05 秒。调度器只检查预测动作，它无法直接感知物体滑动。
 
-以 Spatial 任务的 280 步上限为例，走满时共推进 14 秒仿真时间，对应 7,000 个物理步。固定 10 步执行段需要 28 次模型调用。若每块都在 3 步后重规划，则需 `⌈280 / 3⌉ = 94` 次，最后一块只执行 1 步。更新更勤会增加推理开销。实际吞吐量用[总控制步数除以控制循环墙钟秒数](./protocol.md#统计口径)衡量。
+以 Spatial 任务的 280 步上限为例，走满时共推进 14 秒仿真时间，对应 7,000 个物理步。固定 10 步执行段需要 28 次模型调用。若每块都在 3 步后重规划，则需 `⌈280 / 3⌉ = 94` 次，最后一块只执行 1 步。更新更勤会增加推理开销。实际吞吐量用[总控制步数除以控制循环墙钟秒数](../experiments/protocol.md#统计口径)衡量。
 
 ## 在开发机上验证反馈时机 {#example}
 
 用一个一维算例复现上述延迟。假设夹爪从 0 mm 出发，每步最多向目标移动 5 mm。目标起初在 40 mm，第 2 步后滑到 5 mm。限时 6 步，位置对齐就结束。这个例子用项目的 `run_episode` 和 `adapt`，用整数位置代替物理仿真，用简单的直线动作代替模型预测。它只检查回合控制逻辑，不能作为策略成绩。
 
-从仓库根目录进入[轻量环境](./quickstart.md#offline)，在 Python 中执行下例。无需 GPU、模型权重或联网。
+从仓库根目录进入[轻量环境](../usage/quickstart.md#offline)，在 Python 中执行下例。无需 GPU、模型权重或联网。
 
 ```python
 from configs import schedule_config
@@ -165,7 +165,7 @@ print(trial(True))
 | 未成功、未终止，环境截断或用完预算 | `timeout` | 有效失败回合。Spatial、Object 各 280 步，Goal 300 步，Long 520 步 |
 | 以上都未发生 | `null` | 继续执行 |
 
-空动作块、非有限动作、错误维度或渲染失败会抛出异常。批量流程单独记录异常并停止。该项缺失时先按[恢复步骤](./reproduction.md#resume)处理，不能把这次尝试补成一个超时失败。
+空动作块、非有限动作、错误维度或渲染失败会抛出异常。批量流程单独记录异常并停止。该项缺失时先按[恢复步骤](../usage/reproduction.md#resume)处理，不能把这次尝试补成一个超时失败。
 
 排查时先确定回合编号、初态和首帧，再沿着第一次偏差的位置往后看。
 
@@ -176,4 +176,4 @@ print(trial(True))
 | 碗看起来已经在盘中却超时 | 确认目标碗身份、终止原因和最后几步的画面 | 常规日志缺少物体间接触及完整物体坐标，仅凭录像无法精确复算 3 cm 判据 |
 | 动作方向正确却进展很慢 | 检查实际位移、限幅分量、推理次数与 `loop_seconds` | 同一控制预算内动作推进不足，和模型生成一块动作花费过长，需要分别定位 |
 
-可以先[核对两次相同指令的轨迹](./baseline.md#replay)，再从[真实回合的第 42 步](./evidence.md#gripper)回查策略作出闭合决定时看到的画面。想比较调度的净效果，使用[五组对照](./protocol.md#五组对照)中同一条件、同一初态的 `adaptive` 与 `smolvla` 两项。
+可以先[核对两次相同指令的轨迹](./baseline.md#replay)，再从[真实回合的第 42 步](../experiments/evidence.md#gripper)回查策略作出闭合决定时看到的画面。想比较调度的净效果，使用[五组对照](../experiments/protocol.md#五组对照)中同一条件、同一初态的 `adaptive` 与 `smolvla` 两项。

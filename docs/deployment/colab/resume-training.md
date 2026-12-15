@@ -100,7 +100,7 @@ print(status["verified"], status["total"], status["errors"], status["next"])
 PY
 ```
 
-`verified` 是通过核验的回合数，`total` 是清单预算，`errors` 统计保留的异常记录，`next` 指向清单中首个缺失的回合。补测后早先的异常记录仍可保留。核验受控、候选和联调批次时，按[对应的批次编号](../../project/protocol.md#读取自己的归档)读取。
+`verified` 是通过核验的回合数，`total` 是清单预算，`errors` 统计保留的异常记录，`next` 指向清单中首个缺失的回合。补测后早先的异常记录仍可保留。核验受控、候选和联调批次时，按[对应的批次编号](../../project/experiments/protocol.md#读取自己的归档)读取。
 
 | 上次执行到哪里 | 核对完成后采用的命令 |
 | --- | --- |
@@ -108,7 +108,7 @@ PY
 | 五组对照 | `python main.py ablate run ACT_RUN --limit 15`，换成原训练编号。上限只限定新增数量，起点可能在配对块中间 |
 | 自动流程 | 再次执行原来的 `python main.py reproduce` 或保留原来的 `--through` 终点 |
 
-[`StudyArchive.existing()`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/storage/studies.py) 检查归档的 ZIP 与清单归属，缺失的回合从原初态重新执行。若包损坏，保留原件，按[归档与异常处理](../../project/protocol.md#归档与异常)查清问题后再补测。核对目标是 Drive 上的完整 ZIP，仅有临时盘里的 `plan.json` 或 `.part` 文件无法证明回合完成。
+[`StudyArchive.existing()`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/storage/studies.py) 检查归档的 ZIP 与清单归属，缺失的回合从原初态重新执行。若包损坏，保留原件，按[归档与异常处理](../../project/experiments/protocol.md#归档与异常)查清问题后再补测。核对目标是 Drive 上的完整 ZIP，仅有临时盘里的 `plan.json` 或 `.part` 文件无法证明回合完成。
 
 ## 核对 ACT 状态并续训 {#act}
 
@@ -162,5 +162,5 @@ python main.py act resume --until 2000
 
 1. 确认写进程已经结束，保存提交号、路径覆盖、设备核对信息、运行编号和最新的已验证步号或回合数。
 2. 单回合查 14 文件同步结果。批量任务核对项目盘中的计划与 ZIP，ACT 核对索引、状态及所有验证候选。保留失败回合和异常记录。
-3. 若要保留临时盘的核验结果、图表或离线 SDK 日志，逐项检查后另行备份。查看[迁移清单](../../project/reproduction.md#move)及 [SwanLab 记录说明](../tracking.md)。不要复制全部环境或密钥。
+3. 若要保留临时盘的核验结果、图表或离线 SDK 日志，逐项检查后另行备份。查看[迁移清单](../../project/usage/reproduction.md#move)及 [SwanLab 记录说明](../tracking.md)。不要复制全部环境或密钥。
 4. 确认需要的资料可以在项目盘读回后，再按使用计划决定是否保留运行时。

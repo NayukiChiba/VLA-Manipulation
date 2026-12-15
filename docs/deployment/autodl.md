@@ -1,6 +1,6 @@
 # AutoDL 单卡运行与接续
 
-在数据盘新建实验并设好平台后，可以[一键复现](../project/quickstart.md#gpu)。已有实验先核对版本和归档，避免启动第二个进程。
+在数据盘新建实验并设好平台后，可以[一键复现](../project/usage/quickstart.md#gpu)。已有实验先核对版本和归档，避免启动第二个进程。
 
 同一台实例上可能同时留着源码、单回合试跑、早期批次和正在执行的正式实验。接手时先找出**哪个进程在写、使用哪个提交、写到哪个目录**。看到 SSH 断开或 SwanLab 暂时没有新点，先保留现场。
 
@@ -89,7 +89,7 @@ PY
 autodl_archive: "{autodl_disk}/VLA-Manipulation-archive-b"
 ```
 
-默认的 `archive_dir` 与 `run_lock` 会跟随该根目录。若原来单独覆盖过这两项，按[路径解析规则](../project/configuration.md#paths)重新检查。换卡时给整批实验另起记录，不拼接旧回合或继承原设备标记。
+默认的 `archive_dir` 与 `run_lock` 会跟随该根目录。若原来单独覆盖过这两项，按[路径解析规则](../project/control/configuration.md#paths)重新检查。换卡时给整批实验另起记录，不拼接旧回合或继承原设备标记。
 
 继续原实验前先看 `git status --short`，允许为空或仅有未暂存的 ` M configs/platform.yaml`。当前版本可执行以下两项检查。
 
@@ -99,7 +99,7 @@ python main.py act data check
 ```
 
 - 新实验记录 `versions.benchmark`、`versions.training` 和 `versions.benchmark_signature`。清单签名的前 16 位决定 `benchmark_…` 目录名。计划预览不会读取完成进度。
-- 准备 ACT 时核对 165 条示范、26,944 帧和完整数据摘要。缺数组时先查路径，再按[示范准备](../project/dataset.md#prepare)补齐，不要对正在读取的目录重建数组。
+- 准备 ACT 时核对 165 条示范、26,944 帧和完整数据摘要。缺数组时先查路径，再按[示范准备](../project/control/dataset.md#prepare)补齐，不要对正在读取的目录重建数组。
 - 如果原始记录为 `benchmark_b6ca1929ef97b1f5`、执行提交 `db4129c`，使用[冻结批次预览与接续](./local-gpu.md#frozen)。主线检出负责调度，实际执行提交在受管工作区内。不能仅凭主线的 HEAD 判断冻结版本是否一致。
 
 ## 给回放和断点留出空间 {#capacity}
@@ -216,12 +216,12 @@ PY
 | 中断位置 | 当前版本的处理方式 |
 | --- | --- |
 | 手动运行基准或五组对照 | 重新执行原来的 `baseline run` 或 `ablate run ACT_RUN`。已完整发布的包会被校验并跳过，未完成的回合从初态开始 |
-| ACT 训练 | 先[核对训练计划与最新索引](../project/act.md#run-id)。若最后完整索引为 `step_03000.json`，中断于 3,450 步，执行 `python main.py act resume --until 4000` 时从第 3,001 步重新计算 |
+| ACT 训练 | 先[核对训练计划与最新索引](../project/control/act.md#run-id)。若最后完整索引为 `step_03000.json`，中断于 3,450 步，执行 `python main.py act resume --until 4000` 时从第 3,001 步重新计算 |
 | 训练只有 `plan.json` | 完整计划与当前配置逐字节相符时，`act resume` 会从第 1 步开始。已有计划时不要再用 `act train` |
 | 自动流程 | 再次运行原来的 `reproduce`，保留原平台、实验参数与 `--through` 终点。若是历史批次，按[冻结命令](./local-gpu.md#frozen)执行 |
 | ZIP 或最新训练索引引用的状态损坏 | 保留损坏副本，先查备份。不要编辑计划、跳过索引或把另一次训练的权重填进来 |
 
-训练恢复会比对状态摘要、训练签名和步号。仅有 `.safetensors` 或 SwanLab 曲线时，无法恢复优化器与随机数状态。默认 8,000 步完成后再用 `act check ACT_RUN` 检查入选权重。详细选模与恢复规则见 [ACT](../project/act.md#resume)。
+训练恢复会比对状态摘要、训练签名和步号。仅有 `.safetensors` 或 SwanLab 曲线时，无法恢复优化器与随机数状态。默认 8,000 步完成后再用 `act check ACT_RUN` 检查入选权重。详细选模与恢复规则见 [ACT](../project/control/act.md#resume)。
 
 ## 复制到独立磁盘并回读 {#backup}
 
@@ -242,7 +242,7 @@ rsync -rcni --exclude='.env*' --exclude='.reproduce.lock' \
   "$host:$remote/" "$backup/archive/"
 ```
 
-远端路径末尾的 `/` 会复制该目录内的内容，包括原始设备标记。第二次 `rsync` 只比较内容，不写文件。确认退出成功且没有待传输项，随后在本机对 `$backup/archive/outputs/studies/<批次>` 做[只读核验](../project/reproduction.md#inspect)，比较两侧的签名和已验证数。传输中断时复用已打印的 `backup` 目录，重新执行复制与比较两步。不要使用删除选项，也不要在另一张卡重写标记。
+远端路径末尾的 `/` 会复制该目录内的内容，包括原始设备标记。第二次 `rsync` 只比较内容，不写文件。确认退出成功且没有待传输项，随后在本机对 `$backup/archive/outputs/studies/<批次>` 做[只读核验](../project/usage/reproduction.md#inspect)，比较两侧的签名和已验证数。传输中断时复用已打印的 `backup` 目录，重新执行复制与比较两步。不要使用删除选项，也不要在另一张卡重写标记。
 
 **独立归档以外的资料要另存。** 在同一个本机终端中，可按需复制已经核对过的运行日志。下例假设此前使用了本页的日志目录。
 

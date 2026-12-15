@@ -6,7 +6,7 @@ ACT（Action Chunking with Transformers）学习从当前观测预测一段连�
 
 ## 训练输入
 
-在已通过[资源自检](../deployment/local-gpu.md)的单卡 Linux 训练机上，进入仓库根目录并激活项目环境。首次准备需要联网获取示范及 ResNet18 初始权重。确认没有其他进程在同一归档写入，训练期间避免并行做推理计时。
+在已通过[资源自检](../../deployment/local-gpu.md)的单卡 Linux 训练机上，进入仓库根目录并激活项目环境。首次准备需要联网获取示范及 ResNet18 初始权重。确认没有其他进程在同一归档写入，训练期间避免并行做推理计时。
 
 ```bash
 git status --short
@@ -16,9 +16,9 @@ python main.py act data check
 ```
 
 1. 保留提交号。训练要求工作区干净，允许唯一例外是未暂存的 `configs/platform.yaml`。修改代码或超参数会改变训练计划。
-2. 核对两处路径。训练从 `dataset_dir` 读取示范，向 `archive_dir/training/` 写状态与权重。云端归档可能位于仓库之外，见[目录与迁移](./reproduction.md)。
+2. 核对两处路径。训练从 `dataset_dir` 读取示范，向 `archive_dir/training/` 写状态与权重。云端归档可能位于仓库之外，见[目录与迁移](../usage/reproduction.md)。
 3. 对照[四任务示范](./dataset.md#check)。清单应为 165 条轨迹、26,944 帧，摘要与 `configs/training.yaml` 的 `dataset_sha256` 完全一致。训练入口还会再校验一次。缺文件先回到[下载与解码](./dataset.md#prepare)。
-4. 若需在线记录，开训前按 [SwanLab 指南](../deployment/tracking.md)检查凭据。默认 `training_mode: auto` 在缺少凭据时使用离线日志。模型、优化器和随机数状态由训练归档保存。
+4. 若需在线记录，开训前按 [SwanLab 指南](../../deployment/tracking.md)检查凭据。默认 `training_mode: auto` 在缺少凭据时使用离线日志。模型、优化器和随机数状态由训练归档保存。
 
 ## 分段与恢复
 
@@ -115,7 +115,7 @@ python main.py act save ACT_RUN outputs/runs/model
 | `curve` | 需要 GPU、仿真环境和全部候选。每个候选都用原句条件、开发初态 46 在四个套件的任务 0 执行闭环评测 | 共 4 × 4 = 16 个开发回合。查看返回的 `checkpoints` 及 `archive_dir/studies/curve_<步号>_<摘要>/`。已核验的同名回合会跳过 |
 | `save` | 除入选权重外，还需与训练匹配的示范清单和本机已有的 SmolVLA 快照。指定新的输出目录，已有同名异内容文件会被拒绝覆盖 | 生成入选 `.safetensors`、`manifest.json`、`policy.json`。后者包含训练、检索、调度、归一化信息和基座引用。见[加载与单回合验证](./policy.md#推理包与最小验证) |
 
-评测五组策略时继续使用原始 `ACT_RUN`。按[实验协议](./protocol.md)先运行 `python main.py ablate pilot ACT_RUN`，核对 60 个联调回合，随后运行 `python main.py ablate run ACT_RUN`。这两条命令读取训练归档，无需提前导出推理包。
+评测五组策略时继续使用原始 `ACT_RUN`。按[实验协议](../experiments/protocol.md)先运行 `python main.py ablate pilot ACT_RUN`，核对 60 个联调回合，随后运行 `python main.py ablate run ACT_RUN`。这两条命令读取训练归档，无需提前导出推理包。
 
 ## 从轨迹到训练批次 {#batch}
 
@@ -173,7 +173,7 @@ print(window(255, manifest["lengths"]["8"], cfg["chunk_size"]))
 
 ### 在开发机上重演一次断点恢复 {#trace}
 
-下面调用真实的 `train_segment`，把优化、验证、落盘和上报换成只记顺序的函数。使用默认训练配置，从已完成的第 1,000 步继续到第 2,000 步。这个例子只需[轻量环境](./quickstart.md#offline)，没有模型更新、文件写入或网络请求。
+下面调用真实的 `train_segment`，把优化、验证、落盘和上报换成只记顺序的函数。使用默认训练配置，从已完成的第 1,000 步继续到第 2,000 步。这个例子只需[轻量环境](../usage/quickstart.md#offline)，没有模型更新、文件写入或网络请求。
 
 ```python
 from configs import training_config
@@ -206,7 +206,7 @@ print(events[-4:])
 
 ::: details 展开实际的分段循环和选模函数
 
-<<< ../../src/vla_manipulation/application/use_cases/training/optimization.py
+<<< ../../../src/vla_manipulation/application/use_cases/training/optimization.py
 
 :::
 
@@ -237,7 +237,7 @@ print(events[-4:])
 | --- | --- |
 | 训练终点不在预算内，或分段不能回退 | 用绝对步号。默认已到 3,000 步，再跑 1,000 步应指定 `act resume --until 4000` |
 | 已存在同配置训练 | 先查归档。未完成用 `resume`，已完成用 `check`。独立重跑应使用分开的归档根目录 |
-| 没有完全匹配的恢复计划 | 比较 `git rev-parse HEAD`、`plan.json`、`act data check` 和生效的 `archive_dir`。旧实验按[冻结版本说明](../deployment/local-gpu.md#reproduce)恢复 |
+| 没有完全匹配的恢复计划 | 比较 `git rev-parse HEAD`、`plan.json`、`act data check` 和生效的 `archive_dir`。旧实验按[冻结版本说明](../../deployment/local-gpu.md#reproduce)恢复 |
 | 训练中断后 `act check` 找不到结果 | 先查 `step_*.json` 确定进度。确认未在写入后恢复到完整预算，检查生成的 `result.json` |
 | 非有限损失或梯度 | 保留报错步号，利用采样示例复建当步轨迹和帧号，检查原数组有限性、训练统计与上次断点 |
 | 导出找不到基座文件 | 在同一环境先运行 `python main.py baseline describe`。确认本机已有对应修订的 SmolVLA 文件，再执行 `act save` |

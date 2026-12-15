@@ -4,7 +4,7 @@
 
 | 第 0 帧 · 0.00 秒 | 第 83 帧 · 4.15 秒 |
 | --- | --- |
-| ![重置后，黑碗在盘子与小瓷碗之间。左侧为外部相机，右侧为腕部相机](./figures/initial.png) | ![环境报告成功时，左侧可见机械臂位于盘子上方，右侧可见碗和盘沿](./figures/terminal.png) |
+| ![重置后，黑碗在盘子与小瓷碗之间。左侧为外部相机，右侧为腕部相机](../figures/initial.png) | ![环境报告成功时，左侧可见机械臂位于盘子上方，右侧可见碗和盘沿](../figures/terminal.png) |
 
 两张图直接取自同一个 ZIP 的 `initial.png` 和 `terminal.png`。每张左半为外部相机，右半为腕部相机，各 256 × 256 像素。右侧画面会随机械臂一起移动。
 
@@ -12,7 +12,7 @@
 
 ## 1　找到原始包并确认身份 {#files}
 
-从仓库根目录打开[已提交的参考目录](https://github.com/NayukiChiba/VLA-Manipulation/tree/main/outputs/runs/reference/benchmark_b6ca1929ef97b1f5)。按[开发机离线步骤](./quickstart.md#offline)准备 Python 3.12 环境。下列代码块均可独立运行，只读仓库内的样本。除视频解码外，全部使用项目基础依赖和 Python 标准库。
+从仓库根目录打开[已提交的参考目录](https://github.com/NayukiChiba/VLA-Manipulation/tree/main/outputs/runs/reference/benchmark_b6ca1929ef97b1f5)。按[开发机离线步骤](../usage/quickstart.md#offline)准备 Python 3.12 环境。下列代码块均可独立运行，只读仓库内的样本。除视频解码外，全部使用项目基础依赖和 Python 标准库。
 
 ```text
 outputs/runs/reference/
@@ -22,7 +22,7 @@ outputs/runs/reference/
     └── smolvla_standard_libero_spatial_t0_s42_i1.zip
 ```
 
-文件名中的 `smolvla_standard` 表示原始策略与标准工况，`libero_spatial_t0` 表示 Spatial 套件任务 0，`s42_i1` 表示评测种子 42、初态 1。[两次 77 步的开发回放](./baseline.md#replay)用初态 0。找对应视频时要对齐完整回合名。
+文件名中的 `smolvla_standard` 表示原始策略与标准工况，`libero_spatial_t0` 表示 Spatial 套件任务 0，`s42_i1` 表示评测种子 42、初态 1。[两次 77 步的开发回放](../control/baseline.md#replay)用初态 0。找对应视频时要对齐完整回合名。
 
 | 想查什么 | 打开哪个文件 | 读取位置 |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ pick up the black bowl between the plate and the ramekin and place it on the pla
 | 第 41、42 帧，2.05、2.10 秒 | `rows[40]`、`rows[41]` | 分别执行第 5 块的第 1、2 个动作。两帧之间没有新的模型调用 |
 | 第 83 帧，4.15 秒 | `rows[82]` | 最后一个动作后的状态。环境报告成功，停止执行 |
 
-`state` 有 8 维，依次为末端位置（米）、三维轴角（弧度）、两指各自的关节位置（米）。视频每帧都记录双路画面。模型只在取新动作块时读取当前观测，录像中相邻的两帧可能共用同一次预测。详见[观测字段](./policy.md#模型看到了什么)与[动作前缀](./policy.md#预测与执行)。
+`state` 有 8 维，依次为末端位置（米）、三维轴角（弧度）、两指各自的关节位置（米）。视频每帧都记录双路画面。模型只在取新动作块时读取当前观测，录像中相邻的两帧可能共用同一次预测。详见[观测字段](../control/policy.md#模型看到了什么)与[动作前缀](../control/policy.md#预测与执行)。
 
 ## 3　第 42 步的闭合命令来自哪一帧 {#gripper}
 
@@ -179,7 +179,7 @@ print(after["step"], round(after["raw"][2], 4), command_mm, round(moved_mm, 2))
 
 本回合有 48 步发生限幅。其中 47 次在索引 6 的夹爪命令上，另一次在索引 2 的 z 平移命令上。若同一步多维越界，`clipped_steps` 仍只加一。
 
-第 26 步的 z 命令从 −1.0205 限到 −1。按[相对控制器的缩放](./policy.md#七维动作怎样进入控制器)，目标增量为 −50 mm。第 26 帧和第 25 帧的末端高度相减得到 −12.06 mm。统计实际运动距离应从相邻状态取差，直接累加命令会把目标增量误当成测量值。
+第 26 步的 z 命令从 −1.0205 限到 −1。按[相对控制器的缩放](../control/policy.md#七维动作怎样进入控制器)，目标增量为 −50 mm。第 26 帧和第 25 帧的末端高度相减得到 −12.06 mm。统计实际运动距离应从相邻状态取差，直接累加命令会把目标增量误当成测量值。
 
 ## 5　逐帧查看原视频 {#video}
 

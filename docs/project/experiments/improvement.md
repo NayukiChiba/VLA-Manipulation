@@ -25,7 +25,7 @@
 
 ### 候选库与相似度
 
-1. `training_texts` 读取 `paths.dataset_dir/<数据配置摘要前缀>/manifest.json`。默认子目录是 `9351c75956afdefb`，由数据配置生成。先将清单原始字节的摘要与 `configs/training.yaml` 的 `dataset_sha256` 比对，再检查轨迹划分。只保留存在训练轨迹的任务原句，去重检查后排序。默认有 [4 条候选](./dataset.md)，不使用正式改写、真实任务编号或相机画面挑选答案。
+1. `training_texts` 读取 `paths.dataset_dir/<数据配置摘要前缀>/manifest.json`。默认子目录是 `9351c75956afdefb`，由数据配置生成。先将清单原始字节的摘要与 `configs/training.yaml` 的 `dataset_sha256` 比对，再检查轨迹划分。只保留存在训练轨迹的任务原句，去重检查后排序。默认有 [4 条候选](../control/dataset.md)，不使用正式改写、真实任务编号或相机画面挑选答案。
 2. `infrastructure/policies/retrieval.py` 加载 `configs/language.yaml` 中固定的 [all-MiniLM-L6-v2 修订](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41)（Apache-2.0）。在 CPU 上推理，最多 96 个 token。按注意力掩码排除填充位置后，对最后一层序列特征取平均，再按 L2 范数归一化。
 3. 候选向量只在创建检索器时计算一次。每回合把输入编码为一个 384 维向量，`bank @ query` 产生四个余弦相似度。`score` 是第一名得分，`margin` 是第一名减第二名。`retrieval_ms` 从编码输入开始计时，包含排名与约束检查，不含加载模型和构造候选库。
 
@@ -77,7 +77,7 @@ for row in rows:
 python -m pytest -q tests/test_language.py
 ```
 
-要重新计算句向量，在训练机准备好[示范](./dataset.md)和依赖。`download --training` 的资源自检已调用 `check_language`，会在正例未全部命中或负例发生误替换时停止。只需复查指令时，在独立 Python 进程中调用以下接口。平台配置要在加载模型前生效。
+要重新计算句向量，在训练机准备好[示范](../control/dataset.md)和依赖。`download --training` 的资源自检已调用 `check_language`，会在正例未全部命中或负例发生误替换时停止。只需复查指令时，在独立 Python 进程中调用以下接口。平台配置要在加载模型前生效。
 
 ```python
 from configs import paths
@@ -94,7 +94,7 @@ print(paths.instructions_dir / f"{report['sha256']}.json")
 
 ## 假设二　抓取时更快更新动作
 
-基座预测 50 步，默认只把前 10 步交给控制循环。调度器在这 10 步里找出首个需要提前观察的时刻。它不读取目标坐标、接触真值、任务编号或成功判据。判断只依赖解归一化后的七维动作，最终传给环境时才逐轴限幅。详见[动作接口](./policy.md#预测与执行)。
+基座预测 50 步，默认只把前 10 步交给控制循环。调度器在这 10 步里找出首个需要提前观察的时刻。它不读取目标坐标、接触真值、任务编号或成功判据。判断只依赖解归一化后的七维动作，最终传给环境时才逐轴限幅。详见[动作接口](../control/policy.md#预测与执行)。
 
 ### 阈值与边界
 

@@ -1,5 +1,5 @@
 <script setup>
-import EpisodeComparison from '../.vitepress/components/EpisodeComparison.vue'
+import EpisodeComparison from '../../.vitepress/components/EpisodeComparison.vue'
 </script>
 
 # 单任务回放与复算示例
@@ -55,7 +55,7 @@ import EpisodeComparison from '../.vitepress/components/EpisodeComparison.vue'
 
 ## 用仓库内的底表复算 {#recompute}
 
-按[轻量环境步骤](./quickstart.md#offline)准备 Python，在仓库根目录执行。这里读取[30 条匿名摘要](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/docs/project/figures/spatial-task0.json)。每行只保留回合键、种子、初态、终止、步数、计时、夹爪变号步及原 ZIP 和视频的摘要。原始大批量归档独立保存。
+按[轻量环境步骤](../usage/quickstart.md#offline)准备 Python，在仓库根目录执行。这里读取[30 条匿名摘要](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/docs/project/figures/spatial-task0.json)。每行只保留回合键、种子、初态、终止、步数、计时、夹爪变号步及原 ZIP 和视频的摘要。原始大批量归档独立保存。
 
 `summarize` 是项目内部的纯统计函数。下面特意只把一个任务的行交给它，并检查清单正好覆盖该任务的 30 个位置。完整基准需要走[全量核验](./protocol.md#读取自己的归档)。
 
@@ -143,9 +143,9 @@ print(verified, "/", len(rows))
 
 | 手头证据 | 能回答的问题 | 还缺什么 |
 | --- | --- | --- |
-| [两次 T4 重放](./baseline.md#verify)，同一预留初态均在第 77 步成功 | 相同条件下动作记录和视频能否复现 | 不同初态上的任务成功率 |
+| [两次 T4 重放](../control/baseline.md#verify)，同一预留初态均在第 77 步成功 | 相同条件下动作记录和视频能否复现 | 不同初态上的任务成功率 |
 | 本页 30 条原句记录 | 一个固定任务、固定策略下的表现与超时现象 | 另外 39 个任务，及改写、光照和其他策略 |
 | [指令开发集](./improvement.md#指令开发验证)的 12 条正例与 16 条负例 | 是否选对候选或保留原文 | 指令进入闭环后是否改善抓取 |
 | [四条开发轨迹](./improvement.md#开发回放与冻结判据)中 75 个动作块有 21 个可缩短 | 规则会在什么情况下触发 | 提前观察后重新生成的动作、成功率和计算代价 |
 
-完成受控批次后，按[配对差值](./protocol.md#如何读配对差值)分别比较三种条件。每个条件下先看 60 个初态的改善数和退步数，再检查两个单项与组合。如果组合成功率上升却明显降低有效频率，报告时应同时给出代价。ACT 的入选依据单独看[固定验证集误差](./act.md#选择规则)，避免用测试表现重新选模。
+完成受控批次后，按[配对差值](./protocol.md#如何读配对差值)分别比较三种条件。每个条件下先看 60 个初态的改善数和退步数，再检查两个单项与组合。如果组合成功率上升却明显降低有效频率，报告时应同时给出代价。ACT 的入选依据单独看[固定验证集误差](../control/act.md#选择规则)，避免用测试表现重新选模。

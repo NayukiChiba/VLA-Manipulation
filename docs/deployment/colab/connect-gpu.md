@@ -65,7 +65,7 @@ df -h /content /content/drive
 
 1. `uname` 应显示 Linux x86_64。`nvidia-smi` 应只输出一行设备信息，记录型号、驱动版本和显存。项目锁定的 CUDA 13.x 在 [`check_host()`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/launchers/download.py) 中要求驱动主版本至少 580。分到 T4 后也要看驱动。
 2. `mountpoint` 失败时立即停下，按[挂载说明](./mount-drive.md#authorize)核对会话和授权。没有 GPU 时检查是否连到了本机内核、CPU 运行时或另一个会话。
-3. 检查临时盘能否容纳 Python、模型、上游数据和约 9.87 GiB 的[解码示范](../../project/dataset.md#paths)。Drive 还要给多份训练状态与视频留出空间。两处可用容量分别检查。
+3. 检查临时盘能否容纳 Python、模型、上游数据和约 9.87 GiB 的[解码示范](../../project/control/dataset.md#paths)。Drive 还要给多份训练状态与视频留出空间。两处可用容量分别检查。
 
 若准备分段运行，可以在**原设备上**计算 GPU 身份摘要，私下保存输出。重连后再次执行并比较，避免把相同型号误当作同一块卡。以下代码只读取设备标识，终端只显示摘要。不要把设备标识或摘要提交到公开仓库。
 

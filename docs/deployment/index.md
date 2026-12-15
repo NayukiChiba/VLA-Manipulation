@@ -1,6 +1,6 @@
 # 环境与验收
 
-已选好平台的训练机可以直接[一键复现](../project/quickstart.md#gpu)。下面按步骤说明平台、安装和自检。
+已选好平台的训练机可以直接[一键复现](../project/usage/quickstart.md#gpu)。下面按步骤说明平台、安装和自检。
 
 如果只想改代码或核对已有实验，普通电脑就可以完成[离线验收](#offline)。要让机械臂在仿真中执行动作，先选一台可运行 CUDA 和 NVIDIA EGL 的 Linux GPU 主机。两种工作都从仓库根目录的 `main.py` 开始。
 
@@ -8,11 +8,11 @@
 
 | 你现在在哪里 | 依次阅读 | 最后能核验什么 |
 | --- | --- | --- |
-| Mac 或普通电脑 | [无卡验收](#offline) → [示例回放](../project/baseline.md#replay) → [复算样本](../project/results.md#recompute) | 两条预实验轨迹、单任务分种子统计和命令测试 |
-| 自有 Linux 训练机 | [主机自检](./local-gpu.md#preflight) → [依赖与资源](#resources) → [批量命令](../project/batch-commands.md) | GPU、双相机渲染、权重和示范均可用 |
+| Mac 或普通电脑 | [无卡验收](#offline) → [示例回放](../project/control/baseline.md#replay) → [复算样本](../project/experiments/sample.md#recompute) | 两条预实验轨迹、单任务分种子统计和命令测试 |
+| 自有 Linux 训练机 | [主机自检](./local-gpu.md#preflight) → [依赖与资源](#resources) → [批量命令](../project/usage/batch-commands.md) | GPU、双相机渲染、权重和示范均可用 |
 | AutoDL 数据盘 | [按提交部署](./autodl.md#checkout) → [检查原卡](./autodl.md#preflight) → [观察日志](./autodl.md#monitor) → [备份](./autodl.md#backup) | 认出正在写入的进程，核对批次和独立备份 |
 | Colab 运行时 | [连接](./colab/connect-gpu.md) → [挂载](./colab/mount-drive.md) → [运行](./colab/robot-training.md) → [回读](./colab/resume-training.md) | 确认挂载位置和能跨会话保留的文件 |
-| 已有实验记录 | [SwanLab](./tracking.md) → [归档核验](../project/reproduction.md#inspect) → [迁移](../project/reproduction.md#move) | 分清在线曲线、原始回合与训练断点 |
+| 已有实验记录 | [SwanLab](./tracking.md) → [归档核验](../project/usage/reproduction.md#inspect) → [迁移](../project/usage/reproduction.md#move) | 分清在线曲线、原始回合与训练断点 |
 
 ## 1　按工作选择环境 {#platform}
 
@@ -56,7 +56,7 @@ venv=/root/autodl-tmp/VLA-Manipulation/.venv
 archive=/root/autodl-tmp/VLA-Manipulation-archive/outputs
 ```
 
-如果输出与选项不一致，先查终端是否已有 `VLA_PLATFORM`、`UV_PROJECT_ENVIRONMENT` 或 `VLA_ARCHIVE_DIR`，再查机器上的 `configs/paths.local.yaml`。路径在读取 `.env` 前解析。详见[配置与覆盖顺序](../project/configuration.md)。
+如果输出与选项不一致，先查终端是否已有 `VLA_PLATFORM`、`UV_PROJECT_ENVIRONMENT` 或 `VLA_ARCHIVE_DIR`，再查机器上的 `configs/paths.local.yaml`。路径在读取 `.env` 前解析。详见[配置与覆盖顺序](../project/control/configuration.md)。
 
 接下来按需求选**一条**安装命令。`--dry-run`、`--deps-only`、`--training` 三个参数互斥。
 
@@ -103,7 +103,7 @@ python -m pytest -q tests/test_download.py tests/test_platforms.py tests/test_re
 - `--plan` 只读取代码版本和配置。默认预算是 1,200 个基准回合、8,000 次 ACT 更新、16 个候选权重回放、60 个联调回合和 900 个正式对照回合。这个输出不表示已完成训练。
 - 测试使用模拟设备和随仓库提交的记录。`test_reference.py` 核对文件摘要、两次回放和一个批量评测样本。无需下载示范、设置云端凭据或启动 MuJoCo。
 
-想看真实运行样本，可按[两次抓取的回放示例](../project/baseline.md#replay)验证视频与动作轨迹。如果改变过输出目录，下面的代码可以核对每一种记录究竟会去哪里。在仓库根目录执行 `python` 进入解释器，粘贴以下代码。它只读取配置，不创建目录。
+想看真实运行样本，可按[两次抓取的回放示例](../project/control/baseline.md#replay)验证视频与动作轨迹。如果改变过输出目录，下面的代码可以核对每一种记录究竟会去哪里。在仓库根目录执行 `python` 进入解释器，粘贴以下代码。它只读取配置，不创建目录。
 
 ```python
 from configs import paths
@@ -116,7 +116,7 @@ print("批量评测", paths.archive_dir / "studies")
 print("训练断点", paths.archive_dir / "training")
 ```
 
-**只在本地开发时，到这里即可。** 需要改训练代码时，先读[工程架构](../project/architecture.md)，在本地完成测试，再将已提交的版本部署至 GPU 主机。
+**只在本地开发时，到这里即可。** 需要改训练代码时，先读[工程架构](../project/control/architecture.md)，在本地完成测试，再将已提交的版本部署至 GPU 主机。
 
 ## 4　在 GPU 上核对资源 {#resources}
 
@@ -145,4 +145,4 @@ python main.py baseline eval
 2. 分别记下两个 `eval` 的 `run_id`。默认执行 Spatial 任务 0、种子 42、初态 0，最多 280 步。打开各自的 `episode.mp4`，对照 `result.json`、`steps.jsonl` 和 `configs/snapshots/<run_id>/config.json`。
 3. 用 `python main.py baseline verify FIRST SECOND` 核对两个回合。将 `FIRST`、`SECOND` 换成编号，不含目录。命令会检查输入条件、步号和视频摘要，再报告首次差异步。终止原因 `timeout` 是一次有效的任务失败。程序写出 `error.json` 时，按 [GPU 排错表](./local-gpu.md#troubleshooting) 查找出错阶段。
 
-下一步可读[基线评测](../project/baseline.md)、[训练数据](../project/dataset.md)、[ACT 训练](../project/act.md)和[批量复跑](../project/reproduction.md)。需要在线曲线时先按 [SwanLab 记录说明](./tracking.md) 配置项目环境，同时保留原始回合和训练状态。
+下一步可读[基线评测](../project/control/baseline.md)、[训练数据](../project/control/dataset.md)、[ACT 训练](../project/control/act.md)和[批量复跑](../project/usage/reproduction.md)。需要在线曲线时先按 [SwanLab 记录说明](./tracking.md) 配置项目环境，同时保留原始回合和训练状态。
