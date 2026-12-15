@@ -62,9 +62,9 @@ def test_mirror_isolated_and_idempotent(tmp_path):
     local = tmp_path / "a"
     dest = tmp_path / "b"
     names = ("smolvla_first", "smolvla_second")
-    (local / "outputs/runs").mkdir(parents=True)
+    (local / "outputs/runs/episodes").mkdir(parents=True)
     for name in names:
-        folder = _sample(local / "outputs/runs" / name)
+        folder = _sample(local / "outputs/runs/episodes" / name)
         for f in ("initial.json", "initial.png", "terminal.png", ".env"):
             (folder / f).write_bytes(b"fixture")
         snapshot = local / "configs/snapshots" / name
@@ -75,7 +75,7 @@ def test_mirror_isolated_and_idempotent(tmp_path):
     assert mirror(*names, local, dest)["verified_files"] == 14
     assert not list(dest.rglob(".env"))
     assert mirror(*names, dest, local)["same_video"]
-    terminal = dest / "outputs/runs" / names[0] / "terminal.png"
+    terminal = dest / "outputs/runs/episodes" / names[0] / "terminal.png"
     terminal.write_bytes(b"conflict")
     with pytest.raises(ValueError, match="冲突"):
         mirror(*names, local, dest)
@@ -83,3 +83,27 @@ def test_mirror_isolated_and_idempotent(tmp_path):
     terminal.symlink_to(tmp_path / "outside")
     with pytest.raises(ValueError, match="链接"):
         mirror(*names, local, dest)
+
+
+def test_setup_failure_records_only_in_episodes(tmp_path, monkeypatch):
+    """在依赖加载阶段中止，验证真实的建目录与异常记录路径。"""
+    import sys
+
+    from configs import paths
+    from src.vla_manipulation.infrastructure.simulation import baseline
+
+    runs = tmp_path / "runs"
+    locations = paths._replace(
+        runs_dir=runs,
+        episodes_dir=runs / "episodes",
+        snapshots_dir=tmp_path / "snapshots",
+    )
+    monkeypatch.setattr(baseline, "paths", locations)
+    monkeypatch.setitem(sys.modules, "torch", None)
+    with pytest.raises(RuntimeError, match="dependencies") as error:
+        baseline.run("setup")
+    assert set(runs.iterdir()) == {locations.episodes_dir}
+    (record,) = locations.episodes_dir.glob("smolvla_*/error.json")
+    assert str(record) in str(error.value)
+    assert json.loads(record.read_bytes())["run_id"] == record.parent.name
+    assert (locations.snapshots_dir / record.parent.name).is_dir()

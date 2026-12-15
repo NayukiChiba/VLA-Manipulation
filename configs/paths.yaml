@@ -20,6 +20,7 @@ snapshots_dir: "{config_dir}/snapshots"
 # 本地运行、持久化和分析目录
 output_dir: outputs
 runs_dir: "{output_dir}/runs"
+episodes_dir: "{runs_dir}/episodes"
 archive_dir: "{runs_dir}"
 run_lock: "{archive_dir}/.reproduce.lock"
 audits_dir: "{runs_dir}/audits"

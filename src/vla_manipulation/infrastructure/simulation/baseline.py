@@ -38,7 +38,7 @@ def run(command: str, device: str | None = None) -> dict:
         raise ValueError("max_steps 和 control_hz 必须为正")
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     run_id = f"smolvla_{settings['suite']}_s{settings['seed']}_{stamp}"
-    directory = paths.runs_dir / run_id
+    directory = paths.episodes_dir / run_id
     directory.mkdir(parents=True)
     snapshot = paths.snapshots_dir / run_id
     snapshot.mkdir(parents=True)
@@ -130,7 +130,7 @@ def run(command: str, device: str | None = None) -> dict:
             "video": "检查视频编码器和剩余空间",
         }
         raise RuntimeError(
-            f"{stage} 失败 ({type(exc).__name__})，{hints[stage]}。记录见 outputs/runs/{run_id}/error.json"
+            f"{stage} 失败 ({type(exc).__name__})，{hints[stage]}。记录见 {directory / 'error.json'}"
         ) from exc
 
 
@@ -143,7 +143,7 @@ def verify(first: str, second: str) -> dict:
     """
     from src.vla_manipulation.infrastructure.storage.compare import compare
 
-    runs = paths.runs_dir
+    runs = paths.episodes_dir
     if not all(name.isidentifier() for name in (first, second)):
         raise ValueError("请提供两个运行编号，不能包含路径")
     return compare(runs / first, runs / second)

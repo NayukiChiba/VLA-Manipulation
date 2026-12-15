@@ -27,6 +27,7 @@ class Paths(NamedTuple):
     snapshots_dir: Path
     output_dir: Path
     runs_dir: Path
+    episodes_dir: Path
     archive_dir: Path
     run_lock: Path
     audits_dir: Path
