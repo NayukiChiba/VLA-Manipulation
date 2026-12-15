@@ -2,16 +2,16 @@ version = 1
 revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
-    "sys_platform == 'linux' and extra != 'extra-16-vla-manipulation-m1' and extra == 'extra-16-vla-manipulation-tracking'",
-    "sys_platform != 'linux' and extra != 'extra-16-vla-manipulation-m1' and extra == 'extra-16-vla-manipulation-tracking'",
-    "platform_machine == 'arm64' and sys_platform == 'darwin' and extra == 'extra-16-vla-manipulation-m1' and extra != 'extra-16-vla-manipulation-tracking' or (platform_machine == 'AMD64' or platform_machine == 'x86_64') and sys_platform == 'linux' and extra == 'extra-16-vla-manipulation-m1' and extra != 'extra-16-vla-manipulation-tracking'",
-    "(platform_machine == 'aarch64' or platform_machine == 'arm64') and sys_platform == 'linux' and extra == 'extra-16-vla-manipulation-m1' and extra != 'extra-16-vla-manipulation-tracking'",
-    "sys_platform == 'win32' and extra == 'extra-16-vla-manipulation-m1' and extra != 'extra-16-vla-manipulation-tracking'",
-    "(platform_machine != 'AMD64' and platform_machine != 'aarch64' and platform_machine != 'arm64' and platform_machine != 'x86_64' and sys_platform == 'linux' and extra == 'extra-16-vla-manipulation-m1' and extra != 'extra-16-vla-manipulation-tracking') or (platform_machine != 'arm64' and sys_platform == 'darwin' and extra == 'extra-16-vla-manipulation-m1' and extra != 'extra-16-vla-manipulation-tracking') or (sys_platform != 'darwin' and sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-16-vla-manipulation-m1' and extra != 'extra-16-vla-manipulation-tracking')",
-    "extra != 'extra-16-vla-manipulation-m1' and extra != 'extra-16-vla-manipulation-tracking'",
+    "sys_platform == 'linux' and extra != 'extra-16-vla-manipulation-simulation' and extra == 'extra-16-vla-manipulation-tracking'",
+    "sys_platform != 'linux' and extra != 'extra-16-vla-manipulation-simulation' and extra == 'extra-16-vla-manipulation-tracking'",
+    "platform_machine == 'arm64' and sys_platform == 'darwin' and extra == 'extra-16-vla-manipulation-simulation' and extra != 'extra-16-vla-manipulation-tracking' or (platform_machine == 'AMD64' or platform_machine == 'x86_64') and sys_platform == 'linux' and extra == 'extra-16-vla-manipulation-simulation' and extra != 'extra-16-vla-manipulation-tracking'",
+    "(platform_machine == 'aarch64' or platform_machine == 'arm64') and sys_platform == 'linux' and extra == 'extra-16-vla-manipulation-simulation' and extra != 'extra-16-vla-manipulation-tracking'",
+    "sys_platform == 'win32' and extra == 'extra-16-vla-manipulation-simulation' and extra != 'extra-16-vla-manipulation-tracking'",
+    "(platform_machine != 'AMD64' and platform_machine != 'aarch64' and platform_machine != 'arm64' and platform_machine != 'x86_64' and sys_platform == 'linux' and extra == 'extra-16-vla-manipulation-simulation' and extra != 'extra-16-vla-manipulation-tracking') or (platform_machine != 'arm64' and sys_platform == 'darwin' and extra == 'extra-16-vla-manipulation-simulation' and extra != 'extra-16-vla-manipulation-tracking') or (sys_platform != 'darwin' and sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-16-vla-manipulation-simulation' and extra != 'extra-16-vla-manipulation-tracking')",
+    "extra != 'extra-16-vla-manipulation-simulation' and extra != 'extra-16-vla-manipulation-tracking'",
 ]
 conflicts = [[
-    { package = "vla-manipulation", extra = "m1" },
+    { package = "vla-manipulation", extra = "simulation" },
     { package = "vla-manipulation", extra = "tracking" },
 ]]
 
@@ -147,7 +147,7 @@ name = "cffi"
 version = "2.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pycparser", marker = "implementation_name != 'PyPy' or (extra == 'extra-16-vla-manipulation-m1' and extra == 'extra-16-vla-manipulation-tracking')" },
+    { name = "pycparser", marker = "implementation_name != 'PyPy' or (extra == 'extra-16-vla-manipulation-simulation' and extra == 'extra-16-vla-manipulation-tracking')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz", hash = "sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be", size = 530807, upload-time = "2026-08-03T21:21:18.939Z" }
 wheels = [
@@ -840,9 +840,9 @@ dependencies = [
     { name = "ipython-pygments-lexers" },
     { name = "jedi" },
     { name = "matplotlib-inline" },
-    { name = "pexpect", marker = "(sys_platform != 'emscripten' and sys_platform != 'win32') or (extra == 'extra-16-vla-manipulation-m1' and extra == 'extra-16-vla-manipulation-tracking')" },
+    { name = "pexpect", marker = "(sys_platform != 'emscripten' and sys_platform != 'win32') or (extra == 'extra-16-vla-manipulation-simulation' and extra == 'extra-16-vla-manipulation-tracking')" },
     { name = "prompt-toolkit" },
-    { name = "psutil", marker = "(sys_platform != 'android' and sys_platform != 'cygwin' and sys_platform != 'emscripten') or (extra == 'extra-16-vla-manipulation-m1' and extra == 'extra-16-vla-manipulation-tracking')" },
+    { name = "psutil", marker = "(sys_platform != 'android' and sys_platform != 'cygwin' and sys_platform != 'emscripten') or (extra == 'extra-16-vla-manipulation-simulation' and extra == 'extra-16-vla-manipulation-tracking')" },
     { name = "pygments" },
     { name = "stack-data" },
     { name = "traitlets" },
@@ -881,7 +881,7 @@ name = "jinja2"
 version = "3.1.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "markupsafe", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "markupsafe", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz", hash = "sha256:0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d", size = 245115, upload-time = "2025-03-05T20:05:02.478Z" }
 wheels = [
@@ -1064,7 +1064,7 @@ name = "markdown-it-py"
 version = "4.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "mdurl", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "mdurl", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/16/fc/cee2c45553c9a9bf77d8b0c391560c556d7ed756b1f0bb35eb5d48db09ea/markdown_it_py-4.3.0.tar.gz", hash = "sha256:91a58fa5b72c71a40cf7177250fd767480d7a2bb3ac426ccfb76fb90305fdaaa", size = 242701, upload-time = "2026-11-10T16:18:30.467Z" }
 wheels = [
@@ -1177,7 +1177,7 @@ version = "3.3.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "absl-py" },
-    { name = "etils", extra = ["epath"], marker = "extra == 'extra-16-vla-manipulation-m1'" },
+    { name = "etils", extra = ["epath"], marker = "extra == 'extra-16-vla-manipulation-simulation'" },
     { name = "glfw" },
     { name = "numpy" },
     { name = "pyopengl" },
@@ -1673,7 +1673,7 @@ name = "pexpect"
 version = "4.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "ptyprocess", marker = "sys_platform != 'win32' or extra != 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "ptyprocess", marker = "sys_platform != 'win32' or extra != 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/42/92/cc564bf6381ff43ce1f4d06852fc19a2f11d180f23dc32d9588bee2f149d/pexpect-4.9.0.tar.gz", hash = "sha256:ee7d41123f3c9911050ea2c2dac107568dc43b2d3b0c7557a33212c398ead30f", size = 166450, upload-time = "2023-11-25T09:07:26.339Z" }
 wheels = [
@@ -1869,10 +1869,10 @@ name = "pydantic"
 version = "2.14.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "annotated-types", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
-    { name = "pydantic-core", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
-    { name = "typing-extensions", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
-    { name = "typing-inspection", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "annotated-types", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "pydantic-core", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "typing-extensions", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "typing-inspection", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/8e/25/3ec212432a6031b65f043eaca9c820ddf87c0d0aa330023e64f79fcb5db6/pydantic-2.14.4.tar.gz", hash = "sha256:7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba", size = 927354, upload-time = "2026-11-19T12:57:39.767Z" }
 wheels = [
@@ -1884,7 +1884,7 @@ name = "pydantic-core"
 version = "2.50.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "typing-extensions", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/fb/63/0ceb815a7762576027ce388544c573d440574f95afb1302a2496b96db548/pydantic_core-2.50.5.tar.gz", hash = "sha256:1e740886083ff95530d694e6a3f09ed914bcf92a496d16acd307c6c3484fc36d", size = 523285, upload-time = "2026-11-19T12:56:38.067Z" }
 wheels = [
@@ -2059,7 +2059,7 @@ name = "pyzmq"
 version = "27.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cffi", marker = "implementation_name == 'pypy' or (extra == 'extra-16-vla-manipulation-m1' and extra == 'extra-16-vla-manipulation-tracking')" },
+    { name = "cffi", marker = "implementation_name == 'pypy' or (extra == 'extra-16-vla-manipulation-simulation' and extra == 'extra-16-vla-manipulation-tracking')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e2/e1/ea46ab0d707219c098065a37d2add5b53d3b124241aa19429bcd0863e5b4/pyzmq-27.3.0.tar.gz", hash = "sha256:bbedb3d1d99babc625f1dd9d7438acefd442b36b75073fd6bc1ef7c0a4b96d56", size = 293249, upload-time = "2026-11-04T00:31:33.068Z" }
 wheels = [
@@ -2125,10 +2125,10 @@ name = "requests"
 version = "2.34.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "certifi", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
-    { name = "charset-normalizer", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
-    { name = "idna", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
-    { name = "urllib3", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "certifi", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "charset-normalizer", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "idna", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "urllib3", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz", hash = "sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed", size = 142856, upload-time = "2026-05-14T19:25:27.735Z" }
 wheels = [
@@ -2140,8 +2140,8 @@ name = "rich"
 version = "15.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "markdown-it-py", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
-    { name = "pygments", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "markdown-it-py", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "pygments", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c0/8f/0722ca900cc807c13a6a0c696dacf35430f72e0ec571c4275d2371fca3e9/rich-15.0.0.tar.gz", hash = "sha256:edd07a4824c6b40189fb7ac9bc4c52536e9780fbbfbddf6f1e2502c31b068c36", size = 230680, upload-time = "2026-04-12T08:24:00.75Z" }
 wheels = [
@@ -2437,7 +2437,7 @@ version = "2.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cuda-bindings", marker = "sys_platform == 'linux'" },
-    { name = "cuda-toolkit", extra = ["cublas", "cudart", "cufft", "cufile", "cupti", "cusolver", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "(sys_platform == 'linux' and extra == 'extra-16-vla-manipulation-m1') or (extra == 'extra-16-vla-manipulation-m1' and extra == 'extra-16-vla-manipulation-tracking')" },
+    { name = "cuda-toolkit", extra = ["cublas", "cudart", "cufft", "cufile", "cupti", "cusolver", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "(sys_platform == 'linux' and extra == 'extra-16-vla-manipulation-simulation') or (extra == 'extra-16-vla-manipulation-simulation' and extra == 'extra-16-vla-manipulation-tracking')" },
     { name = "filelock" },
     { name = "fsspec" },
     { name = "jinja2" },
@@ -2609,7 +2609,7 @@ name = "typing-inspection"
 version = "0.4.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "extra == 'extra-16-vla-manipulation-m1' or extra == 'extra-16-vla-manipulation-tracking'" },
+    { name = "typing-extensions", marker = "extra == 'extra-16-vla-manipulation-simulation' or extra == 'extra-16-vla-manipulation-tracking'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ff/50/0195198eb1d75bab716bb0a813abea4cc394bfa17a92a189f021a34859af/typing_inspection-0.4.5.tar.gz", hash = "sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7", size = 81194, upload-time = "2026-11-04T14:13:23.774Z" }
 wheels = [
@@ -2665,10 +2665,10 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
-m1 = [
+simulation = [
     { name = "hf-libero" },
     { name = "imageio-ffmpeg" },
-    { name = "lerobot", extra = ["libero", "smolvla"], marker = "extra == 'extra-16-vla-manipulation-m1'" },
+    { name = "lerobot", extra = ["libero", "smolvla"], marker = "extra == 'extra-16-vla-manipulation-simulation'" },
     { name = "mujoco" },
     { name = "protobuf", version = "7.37.0", source = { registry = "https://pypi.org/simple" } },
 ]
@@ -2687,19 +2687,19 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "hf-libero", marker = "extra == 'm1'", specifier = "==0.1.6" },
-    { name = "imageio-ffmpeg", marker = "extra == 'm1'", specifier = ">=0.6,<0.7" },
-    { name = "lerobot", extras = ["libero", "smolvla"], marker = "extra == 'm1'", specifier = "==0.7.1" },
-    { name = "mujoco", marker = "extra == 'm1'", specifier = "==3.3.7" },
+    { name = "hf-libero", marker = "extra == 'simulation'", specifier = "==0.1.6" },
+    { name = "imageio-ffmpeg", marker = "extra == 'simulation'", specifier = ">=0.6,<0.7" },
+    { name = "lerobot", extras = ["libero", "smolvla"], marker = "extra == 'simulation'", specifier = "==0.7.1" },
+    { name = "mujoco", marker = "extra == 'simulation'", specifier = "==3.3.7" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=4.6.0" },
-    { name = "protobuf", marker = "extra == 'm1'", specifier = "==7.37.0" },
+    { name = "protobuf", marker = "extra == 'simulation'", specifier = "==7.37.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.3" },
     { name = "python-dotenv", specifier = ">=1,<2" },
     { name = "pyyaml", specifier = ">=6,<7" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.15.12" },
     { name = "swanlab", marker = "extra == 'tracking'", specifier = "==0.10.7" },
 ]
-provides-extras = ["m1", "dev", "tracking"]
+provides-extras = ["simulation", "dev", "tracking"]
 
 [package.metadata.requires-dev]
 dev = [

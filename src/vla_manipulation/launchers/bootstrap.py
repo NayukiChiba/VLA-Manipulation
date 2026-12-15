@@ -51,7 +51,7 @@ def install_training() -> None:
             "--python",
             "3.12",
             "--extra",
-            "m1",
+            "simulation",
             "--no-dev",
         ],
         cwd=root,

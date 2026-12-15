@@ -42,7 +42,7 @@ def test_locked_environment(monkeypatch, tmp_path):
         "--python",
         "3.12",
         "--extra",
-        "m1",
+        "simulation",
         "--no-dev",
     ]
     assert calls[1][0][0] == str(tmp_path / "bin/python")
