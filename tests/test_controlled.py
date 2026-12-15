@@ -5,7 +5,7 @@ from collections import Counter
 import pytest
 
 from configs import controlled_config, dataset_config, language_dev_config, study_config
-from src.vla_manipulation.domain.controlled import controlled, instruction
+from src.vla_manipulation.domain.evaluation.controlled import controlled, instruction
 
 
 def test_pairing():
@@ -56,7 +56,7 @@ def test_default_design_is_offline():
 
 def test_adaptation_resets_history():
     from configs import schedule_config
-    from src.vla_manipulation.application.control import adapt
+    from src.vla_manipulation.application.policy.control import adapt
 
     def infer(obs):
         return [[1, 0, 0, 0, 0, 0, obs]] * 10

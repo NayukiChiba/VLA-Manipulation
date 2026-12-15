@@ -10,8 +10,11 @@ from time import perf_counter
 import torch
 from safetensors.torch import save
 
-from src.vla_manipulation.application.training import choose_checkpoint, train_segment
-from src.vla_manipulation.domain.training import indices, sample_batch
+from src.vla_manipulation.application.training.optimization import (
+    choose_checkpoint,
+    train_segment,
+)
+from src.vla_manipulation.domain.learning.training import indices, sample_batch
 from src.vla_manipulation.infrastructure.policies.act import (
     Demonstrations,
     Transform,

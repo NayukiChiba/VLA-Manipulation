@@ -15,10 +15,14 @@ from configs import (
     training_config,
 )
 from src.vla_manipulation.api.controlled import design
-from src.vla_manipulation.domain.controlled import CONDITIONS, GROUPS, instruction
-from src.vla_manipulation.domain.metrics import seed_metrics, summarize
-from src.vla_manipulation.domain.pairs import compare, pair_rows
-from src.vla_manipulation.domain.study import benchmark
+from src.vla_manipulation.domain.evaluation.controlled import (
+    CONDITIONS,
+    GROUPS,
+    instruction,
+)
+from src.vla_manipulation.domain.evaluation.metrics import seed_metrics, summarize
+from src.vla_manipulation.domain.evaluation.pairs import compare, pair_rows
+from src.vla_manipulation.domain.evaluation.study import benchmark
 from src.vla_manipulation.infrastructure.storage.study_store import unpack
 
 

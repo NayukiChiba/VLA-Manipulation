@@ -7,8 +7,8 @@ from uuid import uuid4
 
 from configs import evaluation_config, paths
 from src.vla_manipulation.api.service import load_agent
-from src.vla_manipulation.application.episode import run_episode
-from src.vla_manipulation.domain.metrics import seed_metrics
+from src.vla_manipulation.application.evaluation.episode import run_episode
+from src.vla_manipulation.domain.evaluation.metrics import seed_metrics
 
 
 def smoke(folder: Path, group: str) -> dict:

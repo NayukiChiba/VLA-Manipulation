@@ -15,8 +15,8 @@ from configs import (
     study_config,
     training_config,
 )
-from src.vla_manipulation.application.training import choose_checkpoint
-from src.vla_manipulation.domain.controlled import controlled
+from src.vla_manipulation.application.training.optimization import choose_checkpoint
+from src.vla_manipulation.domain.evaluation.controlled import controlled
 from src.vla_manipulation.infrastructure.storage.study_store import drive_root
 
 

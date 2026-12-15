@@ -3,7 +3,7 @@
 import pytest
 
 from configs import training_config
-from src.vla_manipulation.domain.training import (
+from src.vla_manipulation.domain.learning.training import (
     indices,
     sample_batch,
     validate_budget,
@@ -37,7 +37,7 @@ def test_budget():
 
 
 def test_resume_matches_single_segment():
-    from src.vla_manipulation.application.training import train_segment
+    from src.vla_manipulation.application.training.optimization import train_segment
 
     cfg = dict(training_config, steps=8, save_every=2, validate_every=4)
 
@@ -61,7 +61,7 @@ def test_resume_matches_single_segment():
 
 
 def test_choose_earliest_best():
-    from src.vla_manipulation.application.training import choose_checkpoint
+    from src.vla_manipulation.application.training.optimization import choose_checkpoint
 
     assert (
         choose_checkpoint(

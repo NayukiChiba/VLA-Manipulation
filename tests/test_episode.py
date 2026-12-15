@@ -2,8 +2,8 @@
 
 import pytest
 
-from src.vla_manipulation.application.episode import run_episode
-from src.vla_manipulation.domain.episode import bounded_action, end_reason
+from src.vla_manipulation.application.evaluation.episode import run_episode
+from src.vla_manipulation.domain.policy.episode import bounded_action, end_reason
 
 
 @pytest.mark.parametrize(

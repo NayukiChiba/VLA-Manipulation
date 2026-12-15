@@ -1,6 +1,6 @@
 """按配对初态分别比较策略变化和指令变化。"""
 
-from src.vla_manipulation.domain.controlled import CONDITIONS
+from src.vla_manipulation.domain.evaluation.controlled import CONDITIONS
 
 
 def frame_indices(steps: int) -> list[int]:

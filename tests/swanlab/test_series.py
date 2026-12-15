@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.vla_manipulation.domain.series import (
+from src.vla_manipulation.domain.reporting.series import (
     evaluation_points,
     numeric,
     training_points,

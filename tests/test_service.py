@@ -6,7 +6,7 @@ from io import StringIO
 
 import pytest
 
-from src.vla_manipulation.application.service import stream
+from src.vla_manipulation.application.policy.service import stream
 
 IMAGE = b64encode(bytes(range(256)) * 768).decode()
 PREDICT = {"op": "predict", "external": IMAGE, "wrist": IMAGE, "state": [0] * 8}

@@ -9,7 +9,7 @@ from zipfile import ZipFile
 import imageio_ffmpeg as ffmpeg
 from PIL import Image, ImageDraw, ImageFont
 
-from src.vla_manipulation.domain.media import frame_indices
+from src.vla_manipulation.domain.reporting.media import frame_indices
 
 INK = "#142C3E"
 MUTED = "#42596A"

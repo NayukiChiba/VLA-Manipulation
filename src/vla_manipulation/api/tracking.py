@@ -12,7 +12,7 @@ from configs import (
     training_config,
 )
 from src.vla_manipulation.api.audit import audit
-from src.vla_manipulation.domain.series import (
+from src.vla_manipulation.domain.reporting.series import (
     evaluation_points,
     numeric,
     training_points,
