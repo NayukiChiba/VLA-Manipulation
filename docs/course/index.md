@@ -4,9 +4,9 @@ search: false
 
 # 课程全流程 · 从选题到提交
 
-《具身智能与机器人VLA模型》研究生综合作业选择**赛道 A · 桌面与通用操作**。复现对象是 SmolVLA。我们关心指令改写后，机器人能否选对物体、完成放置，以及更频繁地观察能否减少抓取失败。
+**[课程要求 · 按原件九章查阅](./requirements/index.md)** · [评分与日期](./requirements/schedule.md) · [阶段计划](./plan/index.md) · [论文与素材](./reports.md) · [提交核对表](./checklist.md)
 
-[原始要求整理](./requirements/index.md) · [评分与日期](./requirements/schedule.md) · [阶段计划](./plan/index.md) · [论文索引](./reports.md) · [核对表](./checklist.md)
+《具身智能与机器人VLA模型》研究生综合作业选择**赛道 A · 桌面与通用操作**。复现对象是 SmolVLA。我们关心指令改写后，机器人能否选对物体、完成放置，以及更频繁地观察能否减少抓取失败。
 
 ## 从课程要求找到项目材料
 
