@@ -13,11 +13,11 @@ python main.py baseline setup
 终端会先打印 `run_id=smolvla_libero_spatial_s42_…Z`。后缀使用 UTC 时间，换一次进程就会产生一个新编号。记下它。以下两个根目录可以用这条命令查到。
 
 ```bash
-python -c "from configs import paths; print(paths.runs_dir, paths.snapshots_dir)"
+python -c "from configs import paths; print(paths.episodes_dir, paths.snapshots_dir)"
 ```
 
 1. 打开 `snapshots_dir/<run_id>/config.json`，核对提交、设备、Python、依赖版本和 `evaluation`。默认测试 Spatial 任务 0，种子 42、初态 0，20 Hz 相对控制。单回合入口只接受 Spatial 套件中编号 0–9 的任务。
-2. 查看 `runs_dir/<run_id>/initial.png`。左半是外部相机，右半是腕部相机，各 256 × 256 像素。确认两幅都能看清场景，视角有区别，目标物体在合理位置。
+2. 查看 `episodes_dir/<run_id>/initial.png`。左半是外部相机，右半是腕部相机，各 256 × 256 像素。确认两幅都能看清场景，视角有区别，目标物体在合理位置。
 3. 打开同目录的 `initial.json`，读 `task`、`state`、`initial_sha256`。这里的哈希取自拼接后的原始像素，直接给压缩后的 PNG 算摘要会得到另一个值。
 4. 确认 `result.json` 中 `command` 为 `setup`。这一步到首帧就结束，目录里没有逐步日志或视频是正常的。后续 `verify` 要用两个 `eval` 编号。
 
@@ -56,7 +56,7 @@ python main.py baseline describe
 
 本例取自 Colab T4 的两次预实验，提交 `085e6ef`，Spatial 任务 0，初态 0，种子 42。下方是第一次运行的回放。左侧为外部相机，右侧为腕部相机。
 
-<video controls preload="metadata" playsinline aria-label="Spatial 任务 0 的双视角抓取回放" src="../../../outputs/runs/smolvla_libero_spatial_s42_20261214T153544449552Z/episode.mp4" style="width:100%;max-width:640px"></video>
+<video controls preload="metadata" playsinline aria-label="Spatial 任务 0 的双视角抓取回放" src="../../../tests/fixtures/episodes/smolvla_libero_spatial_s42_20261214T153544449552Z/episode.mp4" style="width:100%;max-width:640px"></video>
 
 下面的代码只读 Git 中的两次回放。按[本地验证](../usage/quickstart.md#offline)准备环境，不需要本地安装 Torch。它分别从逐步日志和汇总中取数，遇到步号断裂、视频改变或首末帧数量不符会在断言处停止。适合在根目录的项目 Python 解释器里执行。
 
@@ -69,7 +69,7 @@ from configs import paths
 
 for stamp in ("153544449552", "153657015265"):
     name = f"smolvla_libero_spatial_s42_20261214T{stamp}Z"
-    folder = paths.root / "outputs/runs" / name
+    folder = paths.root / "tests/fixtures/episodes" / name
     result = json.loads((folder / "result.json").read_bytes())
     rows = [
         json.loads(line) for line in (folder / "steps.jsonl").read_bytes().splitlines()
@@ -106,10 +106,10 @@ for stamp in ("153544449552", "153657015265"):
 
 ## 4　复跑，并定位第一处差异 {#verify}
 
-在训练机的另一进程再执行一次 `python main.py baseline eval`。把两个 `eval` 编号依次传给 `verify`，省略父目录和斜杠。使用本页的现成样本时可直接运行下例。
+在训练机的另一进程再执行一次 `python main.py baseline eval`。把两个 `eval` 编号依次传给 `verify`，省略父目录和斜杠。默认从 `outputs/runs/episodes/` 读取。使用随仓库分发的样本时，单次指定测试目录。
 
 ```bash
-python main.py baseline verify smolvla_libero_spatial_s42_20261214T153544449552Z smolvla_libero_spatial_s42_20261214T153657015265Z
+VLA_EPISODES_DIR=tests/fixtures/episodes python main.py baseline verify smolvla_libero_spatial_s42_20261214T153544449552Z smolvla_libero_spatial_s42_20261214T153657015265Z
 ```
 
 [compare](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/storage/compare.py) 先检查两套目录不同、运行编号正确、步号连续、终止标记与摘要一致，再比较提交、模型、环境参数、任务和运行时。条件不同会直接报错。条件相同后还要读返回值，命令成功退出并不保证轨迹相同。
@@ -128,7 +128,7 @@ import json
 
 from configs import paths
 
-for path in sorted(paths.runs_dir.glob("smolvla_*/result.json")):
+for path in sorted(paths.episodes_dir.glob("smolvla_*/result.json")):
     row = json.loads(path.read_bytes())
     if row["command"] == "eval":
         print(row["run_id"], row["steps"], row["reason"])
@@ -158,7 +158,7 @@ python main.py baseline run --limit 1
 
 ## 出错停在哪一步 {#errors}
 
-已打印 `run_id` 后，优先读 `runs_dir/<run_id>/error.json` 中的 `stage` 和异常类型。尚未创建编号就报错时，先看 CLI 参数、配置和平台检查。
+已打印 `run_id` 后，优先读 `episodes_dir/<run_id>/error.json` 中的 `stage` 和异常类型。尚未创建编号就报错时，先看 CLI 参数、配置和平台检查。
 
 | stage | 保留的线索与重试条件 |
 | --- | --- |

@@ -11,8 +11,8 @@ from src.vla_manipulation.api import audit
 from src.vla_manipulation.domain.evaluation.metrics import seed_metrics
 from src.vla_manipulation.infrastructure.storage.compare import compare
 
-RUNS = paths.root / "outputs/runs"
-REFERENCE = RUNS / "reference"
+FIXTURES = paths.root / "tests/fixtures"
+REFERENCE = FIXTURES / "reference"
 
 
 def test_reference_files():
@@ -20,15 +20,15 @@ def test_reference_files():
     for line in checks:
         digest, name = line.split("  ", 1)
         path = (REFERENCE / name).resolve()
-        assert path.is_relative_to(RUNS)
+        assert path.is_relative_to(FIXTURES)
         assert sha256(path.read_bytes()).hexdigest() == digest, name
     assert len(checks) >= 12
 
 
 def test_recorded_repeat():
     result = compare(
-        RUNS / "smolvla_libero_spatial_s42_20261214T153544449552Z",
-        RUNS / "smolvla_libero_spatial_s42_20261214T153657015265Z",
+        FIXTURES / "episodes/smolvla_libero_spatial_s42_20261214T153544449552Z",
+        FIXTURES / "episodes/smolvla_libero_spatial_s42_20261214T153657015265Z",
     )
     assert result["same_initial_state"] and result["same_initial_images"]
     assert result["same_video"] and result["first_different_step"] is None

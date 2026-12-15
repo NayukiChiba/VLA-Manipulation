@@ -213,37 +213,11 @@ __marimo__/
 # 计划部分
 plans/
 
-# 默认忽略原始证据、私人交付和缓存，仅放行已核对的匿名小文件。
+# 运行输出留在本机。离线测试样本统一由 tests/fixtures 管理。
 outputs/
 !/outputs/
 /outputs/*
 !/outputs/README.md
-!/outputs/runs/
-/outputs/runs/*
-!/outputs/runs/reference/
-/outputs/runs/reference/*
-!/outputs/runs/reference/README.md
-!/outputs/runs/reference/SHA256SUMS
-!/outputs/runs/reference/smolvla.json
-!/outputs/runs/reference/dataset.json
-!/outputs/runs/reference/language.json
-!/outputs/runs/reference/schedule.json
-!/outputs/runs/reference/benchmark_b6ca1929ef97b1f5/
-/outputs/runs/reference/benchmark_b6ca1929ef97b1f5/*
-!/outputs/runs/reference/benchmark_b6ca1929ef97b1f5/plan.json
-!/outputs/runs/reference/benchmark_b6ca1929ef97b1f5/smolvla_standard_libero_spatial_t0_s42_i1.zip
-
-# 两次独立回合只保留离线比对所需的三件文件。
-!/outputs/runs/smolvla_libero_spatial_s42_20261214T153544449552Z/
-/outputs/runs/smolvla_libero_spatial_s42_20261214T153544449552Z/*
-!/outputs/runs/smolvla_libero_spatial_s42_20261214T153544449552Z/result.json
-!/outputs/runs/smolvla_libero_spatial_s42_20261214T153544449552Z/steps.jsonl
-!/outputs/runs/smolvla_libero_spatial_s42_20261214T153544449552Z/episode.mp4
-!/outputs/runs/smolvla_libero_spatial_s42_20261214T153657015265Z/
-/outputs/runs/smolvla_libero_spatial_s42_20261214T153657015265Z/*
-!/outputs/runs/smolvla_libero_spatial_s42_20261214T153657015265Z/result.json
-!/outputs/runs/smolvla_libero_spatial_s42_20261214T153657015265Z/steps.jsonl
-!/outputs/runs/smolvla_libero_spatial_s42_20261214T153657015265Z/episode.mp4
 
 # 日志
 logs/

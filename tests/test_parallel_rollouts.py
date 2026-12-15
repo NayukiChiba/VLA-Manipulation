@@ -22,7 +22,7 @@ def _configure(monkeypatch, workers=None):
 
 def _sample_factory(protocol, archive, *_):
     # 在工作进程内建立闭包，借用已脱敏的媒体和步记录测试真实打包、校验和续跑。
-    sample = next((paths.root / "outputs/runs/reference").glob("benchmark_*/*.zip"))
+    sample = next((paths.root / "tests/fixtures/reference").glob("benchmark_*/*.zip"))
 
     def replay(case):
         folder = archive.local / "runs" / archive.session / case.key
@@ -110,7 +110,7 @@ def test_audit_rejects_mixed_workers(tmp_path):
 
     from src.vla_manipulation.infrastructure.storage.reader import DirectoryReader
 
-    source = next((paths.root / "outputs/runs/reference").glob("benchmark_*"))
+    source = next((paths.root / "tests/fixtures/reference").glob("benchmark_*"))
     serial = DirectoryReader(source)
     protocol = json.loads(serial.plan())
     protocol["parallel"] = {"enabled": True, "workers": 2}
