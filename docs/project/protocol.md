@@ -1,103 +1,232 @@
 # 实验与评价协议
 
-完整基准按 [Issue #4](https://github.com/NayukiChiba/VLA-Manipulation/issues/4) 预登记。受控比较的改写文本、光照参数、执行长度和阈值见 [Issue #16](https://github.com/NayukiChiba/VLA-Manipulation/issues/16) 与版本化配置。测试结果不参与选参。
+如果联合策略在 60 个改写回合中多成功了 3 次，能否说明它改进了语言理解？先找出这 3 次来自哪些初态，再看相同初态下只加指令处理和只改动作调度的表现。下面给出从生成清单、执行实验到复算配对差值的全过程。
+
+完整基准按 [Issue #4](https://github.com/NayukiChiba/VLA-Manipulation/issues/4) 预登记。受控比较的改写文本、光照和执行规则见 [Issue #16](https://github.com/NayukiChiba/VLA-Manipulation/issues/16) 与 [改进实现](./improvement.md)。本页的预算和示例计算不代表已完成的总体成绩。
 
 ## 两类评测
 
-1. **基座复现**　按[上游评测建议](https://huggingface.co/docs/lerobot/libero)覆盖 Spatial、Object、Goal、Long（`libero_10`）各 10 个任务。每任务每种子 10 回合，3 个评测种子合计 1,200 回合。逐套件和总体分别报告。
-2. **受控比较**　预选每套件的任务 0，每个种子在每个任务取 5 个初始状态，共 20 回合。每组每条件使用 42、43、44 三个种子，合计 60 回合。5 组 × 3 条件 × 60 = 900 回合。该子集结果单列，不能当作完整基准成绩。
+| 要回答的问题 | 取样方式 | 分母 |
+| --- | --- | ---: |
+| 公开 SmolVLA 权重在 LIBERO 四套件的表现如何 | 4 个套件 × 10 个任务 × 3 个种子 × 10 个初态 | 1,200 |
+| 相同初态下换指令或改光照，各策略的差别有多大 | 4 个套件各取任务 0 × 3 个种子 × 5 个初态 × 3 个条件 × 5 个策略 | 900 |
 
-以上为预算，预留回合不计入。保存真实初始状态索引，显式分配不重复状态，核实不同种子未复用相同样本。正式组之间共享冻结的任务、状态、扰动、时间上限与重置方式。评测种子和独立训练次数分别报告。
+**两个分母分别报告。** 基准每套件 300 回合，每任务 30 回合。受控实验每组每条件 60 回合，每种子 20 回合。两个实验中的 SmolVLA 使用不同的任务范围和初态，不能将其成功数直接相减。ACT 使用同一份训练结果做三种子评测，不能据此估计多次独立训练的波动。
 
-## 完整基准的复跑入口
+### 初态怎样分配
 
-正式实验按 [AutoDL 单卡清单](../deployment/local-gpu.md#reproduce) 从 `db4129c` 执行。Colab `0f304fc` 是早期预实验，结果分开保存。每个任务的状态 0 留给单回合验证，1–10、11–20、21–30 分配给种子 42、43、44，31–45 留给受控比较，46–49 留给开发。在锁定版本的初始状态文件中，Spatial、Long 各任务有 100 条，Object、Goal 各有 50 条。每回合重新构建环境并硬重置，稳定 10 步，按 20 Hz 相对控制执行。Spatial、Object、Goal、Long 的上限依次为 280、280、300、520 步。
+`configs/study.yaml` 固定套件、种子和上限。`domain/evaluation/study.py` 中的 `benchmark` 检查配置。`domain/evaluation/controlled.py` 中的 `controlled` 使用独立的编号区间。下文源码路径均相对 `src/vla_manipulation/`。
 
-在仓库根目录可以用 `baseline plan` 离线核对清单。其余命令使用已通过自检的 GPU 环境。示例按当前提交执行，复跑冻结版本请使用[原始入口](../deployment/local-gpu.md#reproduce)。
+| 每个任务内的初态编号 | 用途 | 种子 |
+| --- | --- | --- |
+| 0 | 环境自检、基线单回合 | 默认 42 |
+| 1–10、11–20、21–30 | 完整基准 | 依次 42、43、44 |
+| 31–35、36–40、41–45 | 五组配对，只用每套件任务 0 | 依次 42、43、44 |
+| 46 | 默认开发回合、候选检查点回放和联调 | 42 |
+| 47 | [导出包验证](./policy.md#推理包与最小验证) | 默认 42 |
+| 48–49 | 预留，默认流程不使用 | — |
+
+例如，`libero_goal` 的任务 0 在种子 43 下用 11–20 跑完整基准，用 36–40 跑对照。对照的第一个初态 36 先评测标准条件下的五组，再依次评测改写和降光下的五组。一个固定场景共 15 个回合，称为一个配对块。正式实验共有 60 个块。
+
+每回合重新构建环境，按指定索引加载初态。LeRobot 重置后先执行 10 个空动作让物体稳定，再开始记录控制步。控制器使用 20 Hz 相对动作。Spatial、Object、Goal、Long（`libero_10`）的步数上限分别为 280、280、300、520。锁定资产中，Spatial 和 Long 每个任务有 100 个初态，Object 和 Goal 各有 50 个。适配器会在重置前检查索引范围，防止越界取模复用场景。
+
+### 在 CPU 上核对预算和顺序
+
+在仓库根目录激活[项目环境](../deployment/index.md)。以下两条命令打印 JSON，不加载权重、不创建评测目录。
 
 ```bash
 python main.py baseline plan
+python main.py ablate plan
+```
+
+只想看总数和一个块，可以把下面的代码粘贴到同一环境的 Python 解释器中。`study` 是基准的 Python 函数，命令行入口为 `baseline`。
+
+```python
+from collections import Counter
+
+from src.vla_manipulation.api import ablate, study
+
+base = study(plan=True)["cases"]
+cases = ablate(plan=True)["cases"]
+assert len(base) == 1200
+assert len(cases) == 900
+
+
+def scene(case):
+    return tuple(case[k] for k in ("suite", "task_id", "seed", "initial_state"))
+
+
+blocks = Counter(map(scene, cases))
+assert len(blocks) == 60 and set(blocks.values()) == {15}
+assert set(map(scene, base)).isdisjoint(blocks)
+cells = Counter((c["group"], c["condition"], c["seed"]) for c in cases)
+assert len(cells) == 45 and set(cells.values()) == {20}
+print(cases[0])
+print([(c["condition"], c["group"]) for c in cases[:15]])
+```
+
+第一条受控记录应为 `libero_spatial`、任务 0、种子 42、初态 31、上限 280、`act`、`standard`。预览里的 `cases` 仅登记设计。实际运行时还要绑定代码提交、ACT 的权重引用与归一化统计，所以不要把预览 JSON 手动存成归档的 `plan.json`。
+
+## 完整基准的复跑入口
+
+准备好 [GPU 环境](../deployment/local-gpu.md) 并跑通[基线](./baseline.md)后，在同一提交、同一设备和同一配置下执行。保持 Git 工作区干净，允许仅有 `configs/platform.yaml` 的未暂存修改。这组命令面向新实验。接续已有 `db4129c` 实验用 [AutoDL 冻结版本说明](../deployment/local-gpu.md#reproduce)。Colab `0f304fc` 只保留为预实验。
+
+```bash
 python main.py baseline dev
 python main.py baseline dev
 python main.py baseline run --limit 10
 python main.py baseline run
 ```
 
-第一次开发运行使用每套件任务 0 的状态 46，第二次复核四个已有归档。开发记录以 `dev_` 开头。先用 `--limit 10` 新增最多十个基准回合，再按同一份清单继续。只启动一个写入进程。
+1. 第一次 `dev` 在四个套件各跑一个开发回合，得到 `dev_…`。第二次重新检查同一批包，四个均完整时应看到 `completed=0`、`resumed=4`、`total=4`。
+2. `--limit 10` 最多新增十个回合。若从空目录启动，只会跑 Spatial 任务 0 的十个初态，不能把这个结果当作四套件成绩。
+3. 去掉 `--limit` 接续同一份 `benchmark_…` 计划。完整基准开始后，不要并行向同一归档写入。
+4. `completed` 是本进程新增数，`resumed` 是本次扫描时经过核对并跳过的包数，`total` 是计划总数。达到限额可以提前停止扫描，查全局进度用[独立复算](#独立复算)。
 
 ### 归档与异常
 
-默认的 `outputs/runs/studies/benchmark_<摘要>/plan.json` 包含提交、权重、默认值和完整任务清单。回合包的文件名同时标记组、条件、套件、任务、种子、状态。包内 `config.json` 记录覆盖后的实际设置，`result.json` 给出进程会话、原始指令、初态、终止原因、耗时与显存。双视角回放先解码检查，再与逐步日志、首末帧一起写入压缩包，按 `manifest.json` 校验。回读后将临时文件改名为正式包。
+`application/use_cases/evaluation/study.py` 的 `assess` 要求 CUDA 和 20 Hz。`infrastructure/storage/studies.py` 的 `StudyArchive.open` 对规范序列化的完整计划求 SHA-256，目录名由阶段和摘要前 16 位组成。终端的 `study=… commit=…` 是找回这批实验的依据。
 
-异常按会话存入 `errors/`，停止本次进程。续跑时忽略未完成的临时包。已命名包损坏会报错，应保留故障副本，复查后移出清单目录再按原条件补测。禁止直接修改结果或更换样本。开发和正式样本分开统计。
+| 查什么 | 位置 | 读哪个字段 |
+| --- | --- | --- |
+| 实际批次 | `paths.archive_dir/studies/<批次>/plan.json` | `commit`、`cases`、`model`、`evaluation`，受控实验另有 `act`、`stats` 等 |
+| 完整回合 | 同目录的 `<策略>_<条件>_<套件>_t<任务>_s<种子>_i<初态>.zip` | `config.json` 的 `case` 和 `evaluation`，`result.json` 的 `key`、`signature`、`reason` |
+| 逐步输入与结果 | 包内 `steps.jsonl`、`initial.png`、`terminal.png`、`episode.mp4` | 每行的 `chunk`、`raw`、`action`、`state` 与结束标志 |
+| 单次执行异常 | 同目录的 `errors/<回合键>_<会话>.json` | `session`、`case`、异常类型 `error` 和批次 `signature` |
+
+`paths.runs_dir/studies/<批次>/runs/<会话>/<回合键>/` 保存本次执行的散文件。外置归档时，查看持久化 ZIP 要用 `paths.archive_dir`。前者的同名计划文件不能证明 ZIP 已写入。详见[迁移与恢复](./reproduction.md)。
+
+新回合在编码后先解码检查，再打包六个文件和 `manifest.json`。`study_store.unpack` 核对文件列表、摘要、步号和结束标志。`publish` 写入临时文件、回读后改名。进程中断后，未发布的 `.part` 不计入进度。已有 ZIP 损坏会停止续跑。先保留故障副本，确认损坏后将该包移出批次目录，再按原条件补测。禁止编辑结果或换初态。
 
 ## 五组对照
 
-| 组别 | 高层指令处理 | 下层执行 | 目的 |
+| `group` | 策略实际读取的文本 | 每次执行的动作 | 比较目的 |
 | --- | --- | --- | --- |
-| ACT | 不输入语言 | ACT 默认配置 | 非 VLA 对照 |
-| SmolVLA | 原句 | 固定 | 原始基座 |
-| Language | 检索和校验 | 固定 | 语言处理的作用 |
-| Adaptive | 原句 | 自适应 | 动作调度的作用 |
-| Combined | 检索和校验 | 自适应 | 组合增益及消融 |
+| `act` | 不接收文本 | ACT 固定前 10 步 | 无语言、共享策略对照 |
+| `smolvla` | 当前条件下的输入 | 固定前 10 步 | 原始基座 |
+| `language` | 检索并校验，拒绝时保留输入 | 固定前 10 步 | 只改变语言处理 |
+| `adaptive` | 当前条件下的输入 | 最早触发时缩短到 3–10 步 | 只改变执行长度 |
+| `combined` | 检索并校验，拒绝时保留输入 | 同 `adaptive` | 同时使用两个组件 |
 
-四组 VLA 共享同一权重与预处理。ACT 使用选定任务的示范训练一个共享策略，按完整轨迹划分训练和验证，不能用真实任务编号选择模型。记录数据量与预训练差异。ACT 不读取指令，无法据此声称两类模型的差异完全来自语言能力。
+四组 VLA 共享同一套冻结模型与处理器。ACT 在四任务示范上训练一个共享策略，按整条轨迹留出验证集。模型结构、训练量和预训练经历都不同，不能把 SmolVLA 与 ACT 的差异全部归因于语言输入。每个动作块都可能因任务终止提前结束。
 
 ## 三类条件
 
-- **分布内**　使用原始指令与标准场景。
-- **指令改写**　固定场景，只换成预先登记的等义表达，覆盖同义替换、语序调整和无关子句。与训练检索库、开发改写隔离。
-- **光照变化**　保持原始指令，在仿真中改变照明并复核首帧和物理状态。光照配置不参与开发调参。单独标注为自定义扰动。
+- **标准 `standard`**。使用原指令和原始场景，作为换词和降光的参照。
+- **改写 `paraphrase`**。只改输入文本。`configs/controlled.yaml` 每套件登记五个改写，按 `(initial_state - 31) % 5` 选取。初态 31、36、41 都用该套件第一条改写。联调状态 46 用 `configs/language_dev.yaml` 的第一条正例。ACT 看不到文本，这一列可检查重复执行的一致性。
+- **光照 `lighting`**。保留原句。`infrastructure/simulation/libero.py` 的 `_light` 将场景光源和头灯的环境光、漫反射、镜面反射乘 0.55，再读取两路相机。比例作用于光源，最终像素还受材质、阴影影响。这是项目自定义扰动。
+
+程序会比较降光前后的 `qpos`、`qvel` 摘要和八维本体状态，并要求两路相机画面都改变。回读时 `domain/evaluation/pairs.py` 的 `pair_rows` 按套件、任务、种子和初态分组。块内必须有相同的环境任务、物理摘要、本体状态和原始两路图像摘要。相同照明下，拼接首帧与两路实际输入摘要也必须相同。相同工况的五组共享输入文本。此处比较的是检索**之前**的 `language.input`。
 
 ## 受控实验的复跑入口
 
-`configs/controlled.yaml` 按套件各列出五个改写。种子 42、43、44 分别取状态 31–35、36–40、41–45。每个种子内部按初态顺序选取改写，故每个改写对应三个初态。开发联调只取状态 46 和开发改写。ACT 与四组 VLA 共享场景，ACT 无语言输入，改写条件相当于一次重复性检查。换词和降光分别评测，不叠加。
-
-完成[训练](./act.md)后，将 `ACT_RUN` 换成 `act_…` 编号。保留示范清单供检索器校验，确保 MiniLM 和基座均已下载。逐段核对工作区与清单。
+先按[训练说明](./act.md)完成 ACT 训练。将下面的 `ACT_RUN` 替换为训练返回的完整 `act_…` 目录名。需要同一份示范清单、四个候选权重、公开 VLA 与 MiniLM 文件。
 
 ```bash
-python main.py ablate plan
+python main.py act check ACT_RUN
 python main.py act curve ACT_RUN
+python main.py ablate pilot ACT_RUN --limit 15
 python main.py ablate pilot ACT_RUN
 python main.py ablate run ACT_RUN
 ```
 
-1. 离线核对 900 条样本。后续实际运行才绑定训练编号、验证选模、权重 SHA-256 与归一化统计。
-2. 对 2,000、4,000、6,000、8,000 步权重分别跑四个开发场景，目录前缀为 `curve_步号_`。曲线只描述开发集随训练的变化，验证集 L1 已经决定最终权重。
-3. 用选定的 ACT 和四组 VLA 执行 60 条联调，目录前缀为 `pilot_`。完整复跑会检查全部联调包。每个完整配对块含五组各三种条件。
-4. 启动 `controlled_` 正式清单。中断后如实记录异常并按同一版本续跑。全部 900 条通过核验后才计算成功率。
+| 顺序 | 产生的目录或输出 | 继续前核对 |
+| --- | --- | --- |
+| 1. 查权重 | 返回所选步号、文件和 SHA-256 | 选择依据为验证集动作 L1，权重摘要一致 |
+| 2. 回放候选 | `curve_2000_…` 到 `curve_8000_…`，四份计划各 4 回合 | 每个候选只跑 ACT、标准条件、四套件开发初态。不能用曲线重选权重 |
+| 3. 小范围联调 | `pilot_…` | 从空目录开始，前 15 条正好是 Spatial 一个完整块。接续时 `--limit` 只限制新增条数，不保证块完整 |
+| 4. 完成联调 | 同一个 `pilot_…` | 共 60 个包、4 个完整块。检查检索、调度、光照和配对。开发成绩独立保存 |
+| 5. 正式对照 | `controlled_…` | 每套件 15 个块 × 15 个包，合计 900 个包、60 个完整块 |
 
-在重置稳定后，将场景光源和头灯的环境光、漫反射及镜面反射系数乘 0.55，仅重新读取两路 RGB 相机。这个比例作用于光源，像素值还受材质、阴影与渲染影响。每次切换前后检查仿真位置、速度、本体状态相同且双路画面都发生变化。对同一配对块再检查所有策略的初始物理摘要、原始相机摘要，以及相同照明下实际输入的一致性。渲染设备变化导致摘要不同时保留异常，先排查，不能直接拼接。
+`ablate run ACT_RUN --limit 1` 可限制为只新增一个**正式**回合。联调请用 `pilot`。单步命令相互独立，`reproduce` 才会按顺序核验前一阶段并继续下一阶段。[完整流程](./reproduction.md)与分步执行选一种即可。
 
 ## 统计口径
 
-| 指标 | 计算规则 |
-| --- | --- |
-| 成功率（主指标） | 环境判定成功数除以有效回合数，超时未成功计失败 |
-| 完成步数 | 仅在成功回合统计，并附成功数。无成功时记为不可用 |
-| 单次推理延迟 | 预热后同步设备，计入预处理、策略计算和后处理，按毫秒报告中位数和 P95，高层检索另记 |
-| 端到端控制频率 | 实际执行步数除以控制循环墙钟秒数，含等待与推理，离线编码时间单列 |
+`domain/evaluation/metrics.py` 的 `seed_metrics` 先在一个种子内汇总。`summarize` 按总体、套件、任务分别检查三个种子的分母，再对各个种子的指标等权求均值和样本方差，方差分母为 2。
 
-先逐种子计算，再报告三种子的均值、样本方差和配对差值。基础设施异常保留错误日志，按原条件补跑并标记。每条记录包含运行编号、组别、任务、条件、指令、种子、初始状态、权重版本、终止原因、指标与回放位置。以回合编号关联图表和原始视频。
+| 指标字段 | 算法与单位 |
+| --- | --- |
+| `episodes`、`successes`、`success_rate` | 有效回合数、成功数、成功数除以有效回合数。`timeout` 和未成功的 `terminated` 都计失败。异常尝试另计，清单缺项时不算总体成绩 |
+| `successful_steps` | 只取成功回合的控制步数均值。某种子无成功时，其步数及三种子步数聚合为 `null` |
+| `inference_median_ms`、`inference_p95_ms` | 合并该种子的所有动作块调用耗时，单位 ms。P95 取升序第 ⌈0.95n⌉ 项。包含输入处理、模型、后处理、设备同步和启用的调度。检索另记 |
+| `effective_hz` | 总控制步数除以总控制循环墙钟秒数。批量流程将每回合一次的 `language.retrieval_ms` 换成秒后并入 `loop_seconds`，包括逐步记录，不含视频编码 |
+
+仿真 20 Hz 表示每步推进 0.05 秒仿真时间。测得的墙钟吞吐量可以高于或低于 20 Hz。终端每行最后的秒数为 `elapsed_seconds`，包含环境创建和编码，不能代替 `loop_seconds`。批量计时见 `infrastructure/simulation/rollout.py`。
+
+### 如何读配对差值
+
+`pairs.compare` 在每种条件内单独计算。`groups` 给出五组各自指标，`contrasts` 把同一块中两组的成功标志相减。`combined_minus_smolvla` 的 `gained` 为仅联合策略成功次数，`lost` 为仅原始策略成功次数。同成同败都贡献 0，仍计入分母。
+
+以假设数据为例，某种子的 20 个场景中仅联合成功 5 次、仅基座成功 2 次，则 `delta = (5 - 2) / 20 = 0.15`，即提升 15 个百分点。三个种子都算完才对差值求均值、方差。比较还包括仅语言和仅调度各自相对基座、组合分别相对两个单项、基座相对 ACT。`interaction` 对每个场景计算组合 − 仅语言 − 仅调度 + 基座，再按种子汇总。它衡量两组件同时启用的变化能否用两项独立增益相加解释。
 
 ## 独立复算
 
-`reproduce` 自动核对各阶段的回合包。单独分析归档时，可调用只读 Python 接口，无需模型或仿真环境。保持目录名称与 `plan.json` 一致。
+### 用仓库内的一条真实回合核对读法
+
+以下代码可在 CPU 上执行。测试样本对应执行提交 `db4129c0707a7384407049fe6640235c7a4dad71`，清单签名 `b6ca1929ef97b1f5ef9ace9bbdb838061c1ba6ba72ed969e68c6126004e4d992`。随仓库附带的一个 ZIP 只验证读取方法。
 
 ```python
-from pathlib import Path
+import json
+from math import ceil
+from statistics import median
+from zipfile import ZipFile
 
+from configs import paths
 from src.vla_manipulation.api import audit
 
-study = Path("outputs/runs/studies/benchmark_b6ca1929ef97b1f5")
-status = audit(study, progress=True)
-print(status)
-if status["verified"] == status["total"]:
-    print(audit(study))
+sample = paths.root / "outputs/runs/reference/benchmark_b6ca1929ef97b1f5"
+progress = audit(sample, progress=True)
+print(progress["verified"], progress["total"], progress["errors"], progress["next"])
+with ZipFile(sample / "smolvla_standard_libero_spatial_t0_s42_i1.zip") as packet:
+    row = json.loads(packet.read("result.json"))
+times = sorted(row["inference_ms"])
+print(row["steps"], row["chunks"], row["frames"], row["reason"])
+print(round(median(times), 2), round(times[ceil(0.95 * len(times)) - 1], 2))
+print(round(row["steps"] / row["loop_seconds"], 2))
 ```
 
-进度检查会核对每个归档的文件摘要、视频摘要、步号、终止标志、实际配置和计时，输出已核对样本数、异常尝试数和下一编号。它不重复解码视频，解码在归档之前完成。完整复算仅在 1,200 条均验收通过后返回全部统计。正式摘要 `b6ca1929ef97b1f5ef9ace9bbdb838061c1ba6ba72ed969e68c6126004e4d992` 对应执行提交 `db4129c0707a7384407049fe6640235c7a4dad71`。
+预期打印如下。首行表示核对了 1 个包、计划 1,200 个、异常记录 0 个，下一条为初态 2。余下三行仅对应 Spatial 任务 0、种子 42、初态 1 的一个回合，依次为步数与终止情况、延迟（ms）、实际控制吞吐量（Hz）。
 
-每个种子内合并所有动作块计算延迟中位数和 P95，P95 取升序第 ⌈0.95n⌉ 项。实际频率为总控制步数除以总循环时间。报告各个种子的原始数值和等权均值，样本方差分母为 2。若某个种子无成功样本，其成功步数及对应三种子聚合值为 `null`。回合数和成功数保留原值。
+```text
+1 1200 0 smolvla_standard_libero_spatial_t0_s42_i2
+83 9 84 success
+157.9 167.47
+25.21
+```
 
-受控结果的 `groups` 分别列出五组指标。`contrasts` 以相同任务、种子和初态计算 A 减 B。逐种子的成功率差为（仅 A 成功数 − 仅 B 成功数）/ 20，比例乘 100 为百分点。分别给出仅语言、仅调度及组合相对原始 SmolVLA 的变化、组合相对两组单项的变化及原始 SmolVLA 相对 ACT 的变化。交互项按组合 − 仅语言 − 仅调度 + 原始基座计算。三个评测种子也对应不同初态子集，不能解释为三次独立训练。
+### 读取自己的归档
+
+下例遍历当前平台的已识别批次。`progress=True` 检查每个已有包，完整时才再次调用 `audit` 复算统计。大型归档会逐包读取视频字节、检查摘要，不重复解码视频。`dev_` 的四个基线开发回合由 [check_schedule](./improvement.md#开发回放与冻结判据) 读取，不能直接交给 `audit`。
+
+```python
+from configs import paths
+from src.vla_manipulation.api import audit
+
+for folder in sorted((paths.archive_dir / "studies").glob("*_*")):
+    if not folder.name.startswith(("benchmark_", "curve_", "pilot_", "controlled_")):
+        continue
+    status = audit(folder, progress=True)
+    print(folder.name, status)
+    if status["verified"] != status["total"]:
+        continue
+    result = audit(folder)
+    if folder.name.startswith("benchmark_"):
+        print(result["metrics"]["all"]["per_seed"])
+    elif folder.name.startswith("controlled_"):
+        table = result["metrics"]["paraphrase"]
+        print(table["groups"]["combined"]["all"]["aggregate"])
+        print(table["contrasts"]["combined_minus_smolvla"])
+    else:
+        print(result["development"])
+```
+
+`application/use_cases/evaluation/audit.py` 的 `inspect_study` 会重建预期清单并逐包核对。若出现以下情况，保留原始文件，再追查相应阶段。
+
+| 现象 | 核对方法 |
+| --- | --- |
+| `目录、清单或模型与已登记配置不一致` | 核对目录名、原始 `plan.json` 字节、当前 YAML 和生效的环境覆盖。不要重新缩进计划或改名 |
+| `清单外归档` 或 `SHA-256 不一致` | 检查是否混入其他批次的 ZIP，重新校验传输前后的文件哈希 |
+| `配对初态不同`、`配对首帧不同` | 比较物理状态、原始两路 RGB 摘要、驱动与渲染器，排查是否拼接了不同设备的结果 |
+| `仅验证 … 条，不能导出总体统计` | 使用进度模式查看 `next`，按原命令补齐缺项，保留 `errors/` 中已有尝试 |
+
+`reproduce` 在成功核验后还会将统计写入 `paths.audits_dir/<批次>.json`。单独调用 `audit` 只返回字典。Python 中 `per_seed` 使用整数键，例如 `[42]`，保存成 JSON 再读取时使用字符串键 `["42"]`。
