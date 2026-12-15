@@ -22,6 +22,6 @@ SmolVLA 的 `model.safetensors` 在 Colab 读取的 SHA-256 为 `9a9f6413e42c0f3
 
 ## 实现与输出
 
-[LeRobot 0.7.1](https://github.com/huggingface/lerobot) 提供策略和环境接口，代码为 Apache-2.0。仿真依赖 [hf-libero 0.1.6](https://pypi.org/project/hf-libero/0.1.6/)（MIT）、[robosuite 1.4.0](https://github.com/ARISE-Initiative/robosuite/blob/v1.4.0/LICENSE)（MIT）和 [MuJoCo 3.3.7](https://github.com/google-deepmind/mujoco#license-and-disclaimer)（源码 Apache-2.0）。[SwanLab 0.10.7](https://github.com/SwanHubX/SwanLab)（Apache-2.0）在独立环境同步指标，离线复算无需账号。
+[LeRobot 0.7.1](https://github.com/huggingface/lerobot) 提供策略和环境接口，代码为 Apache-2.0。仿真依赖 [hf-libero 0.1.6](https://pypi.org/project/hf-libero/0.1.6/)（MIT）、[robosuite 1.4.0](https://github.com/ARISE-Initiative/robosuite/blob/v1.4.0/LICENSE)（MIT）和 [MuJoCo 3.3.7](https://github.com/google-deepmind/mujoco#license-and-disclaimer)（源码 Apache-2.0）。[SwanLab 0.10.7](https://github.com/SwanHubX/SwanLab)（Apache-2.0）与训练代码共用项目环境，离线复算无需账号。现场训练和历史记录的上传方式见 [SwanLab 指南](docs/deployment/tracking.md)。
 
-仓库保留两次开发回放、一个基准样本和配置摘要。原始示范、训练状态、外部权重和仿真资产库单独保存。完整复跑须按各自来源下载依赖。再利用权重或素材时请单独核对适用条款，不应将本项目的代码许可套用于全部资产。
+仓库保留两次开发回放、一个完整基准样本、配置摘要和[单任务示例](docs/project/results.md)。该示例包含同一基准批次 Spatial 任务 0 的 30 条数值摘要、初态 1 和 2 的原始视频及初态 1 的首末帧。原始示范、训练状态、外部权重和仿真资产库单独保存。完整复跑须按各自来源下载依赖。再利用权重或素材时请单独核对适用条款，不应将本项目的代码许可套用于全部资产。
