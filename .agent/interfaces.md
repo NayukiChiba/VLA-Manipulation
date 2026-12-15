@@ -1,61 +1,21 @@
 # 对外接口与兼容性
 
-下述接口用回合查询演示分层与错误映射，属于设计示例。M1 起按需实现，已发布入口以实际代码为准。
+## 入口与调用
 
-## API 分类与存放位置
-
-以下路径以 `src/vla_manipulation/` 为基准。
-
-| 类别 | 位置 | 示例与调用方 |
-| --- | --- | --- |
-| 对外 Python API | `api/__init__.py` | 显式导出 `create_episode_service`、`EpisodeResult`、`EpisodeNotFoundError`，供其他包或工具导入 |
-| 对外 HTTP API | `api/http/routes/` | `episodes.py` 中的 `GET /api/v1/episodes/{episode_id}`，供客户端调用 |
-| HTTP 请求和响应模型 | `api/http/schemas/` | `episodes.py` 中的 `CreateEpisodeRequest` 和 `EpisodeResponse` |
-| 仅项目内部使用的应用 API | `application/use_cases/`、`application/ports/` | `GetEpisode` 供项目入口调用，`EpisodeRepository` 供基础设施层实现 |
-| 仅接口层使用的组装代码 | `api/_wiring.py` | 读取配置，创建回合存储和用例，供 Python 工厂和 HTTP 应用复用 |
-
-内部 API 通常以 Python 接口供本项目调用。确有内部 HTTP 消费方时，将路由放在 `api/http/internal/`，使用独立路由前缀和访问控制，只向授权的内部调用方开放。
-
-## 调用示例
-
-外部 Python 调用方从包的公开入口导入服务与异常。
+Python 调用方从包的公开入口导入，CLI 通过同一接口调用业务代码。不要将私有组装模块作为调用方的依赖。`api/__init__.py` 只导入并维护 `__all__`，`api/_wiring.py` 绑定配置与适配器。
 
 ```python
-from src.vla_manipulation.api import EpisodeNotFoundError, create_episode_service
+from pathlib import Path
 
-service = create_episode_service()
-try:
-    result = service.get_episode(episode_id="episode_123")
-except EpisodeNotFoundError:
-    print("回合记录不存在")
-else:
-    print(result.episode_id)
+from src.vla_manipulation.api import audit, study
+
+cases = study(plan=True)["cases"]
+sample = Path("outputs/runs/reference/benchmark_b6ca1929ef97b1f5")
+status = audit(sample, progress=True)
+print(status["verified"], len(cases))
 ```
 
-同一能力通过 HTTP 暴露时，请求为 `GET /api/v1/episodes/episode_123`。API 层校验 `episode_id` 后调用同一用例。找到回合记录时返回约定的响应字段，缺失时将 `EpisodeNotFoundError` 映射为 HTTP 404。若既有 JSON 契约使用 `episodeId`，由响应模型从内部的 `episode_id` 映射到该字段。
-
-内部接口可以写在 `application/ports/episode_repository.py`，供用例和基础设施之间调用。应用层使用以下协议，基础设施层可以分别提供数据库实现和用于测试的内存实现。
-
-```python
-from typing import Protocol
-
-from src.vla_manipulation.domain.episode import Episode
-
-
-class EpisodeRepository(Protocol):
-    """定义查找回合记录所需的存储能力。"""
-
-    def get(self, episode_id: str) -> Episode | None:
-        """按编号查找回合记录。
-
-        Args:
-            episode_id: 用例已校验的回合记录编号。
-
-        Returns:
-            匹配的回合记录。编号不存在时返回 None。
-        """
-        ...
-```
+内部用例 `inspect_study` 依赖 `application/ports/evaluation.py` 的 `StudyReader` 协议。基础设施层的 `DirectoryReader` 实现按需读取清单与回合。新存储实现沿用同一接口，避免将具体目录规则带入评测逻辑。
 
 ## 变更规则
 

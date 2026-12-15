@@ -86,7 +86,7 @@ unique_episode_ids = tuple(dict.fromkeys(episode_ids))
 
 ## VLA 实验文档
 
-- 在 docs/course/requirements/ 标注作业章节与实际页码。项目选型、假设与评测协议放在 docs/project/，环境步骤放在 docs/deployment/，阶段状态由 docs/course/plan/ 汇总。
+- 项目选型、假设与评测协议放在 `docs/project/`，设备和运行环境放在 `docs/deployment/`。README 只介绍项目、安装、迁移和已实现的命令。
 - 记录论文原文、官方实现和自研部分的边界。实验数值标明运行编号、套件、条件、样本量与统计单位。保留不利结果、失败视频和适用范围。
 - 报告图表和视频按实验编号追溯。公开页不依赖私有仓库路径。只有已验证的命令才能写成复现步骤。
 - 接口文档注明图像布局、状态量单位、夹爪约定和归一化方向。例如“动作块长度”是一次生成的步数，“执行长度”是下次推理前实际使用的步数。

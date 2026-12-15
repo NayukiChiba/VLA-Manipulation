@@ -18,7 +18,7 @@ configs/
 | `paths.yaml` | 配置、dotenv、数据、缓存、输出与快照路径 |
 | `model.yaml`、`dataset.yaml` | 基座、版本、控制约定、数据划分与混比 |
 | `training.yaml`、`evaluation.yaml` | 优化参数、预算、任务、测试条件、种子和回合数 |
-| `inference.yaml`、`swanlab.yaml` | 指令模板、动作执行与非敏感实验记录选项 |
+| `language.yaml`、`schedule.yaml`、`swanlab.yaml` | 指令模板、动作执行与非敏感实验记录选项 |
 | `experiments/` | 复用模块字段，仅列出实验组差异 |
 | `snapshots/<run_id>/` | 生效配置、版本与种子归档，默认不参与加载 |
 
@@ -30,7 +30,7 @@ configs/
 
 ## 路径与环境变量
 
-- `paths.yaml` 集中管理配置目录、dotenv 文件以及运行时的输入输出路径。加载器通过配置包的位置找到这份引导文件，将其中的路径解析为 `Path`。相对路径以仓库根目录为基准，也可以在 YAML 中填写绝对路径。
+- `paths.yaml` 集中管理配置目录、dotenv 文件以及运行时的输入输出路径。加载器通过配置包的位置找到这份引导文件，将其中的路径解析为 `Path`。相对路径以仓库根目录为基准，也可以在 YAML 中填写绝对路径。机器覆盖写入 `configs/paths.local.yaml`。路径按默认 YAML、本地 YAML、进程环境变量的顺序覆盖。
 - 模块配置的覆盖顺序为 YAML 默认值、选定的实验 YAML、`.env`、进程环境变量。显式启动参数在调用层应用，优先级最高。环境变量使用 `VLA_` 前缀，保留上游工具要求的原名，字段映射记录在使用文档中。
 - 按实验设定的参数放在 `configs/experiments/`，沿用所属模块的字段并覆盖所需值。完整的模型、数据、训练与评测参数快照按运行编号归档到 `configs/snapshots/<run_id>/`，由 `paths.snapshots_dir` 定位，训练入口不会自动加载。运行时实际生效的模型、数据、训练与评测参数记录在 SwanLab 中。
 - 项目名和非个人工作空间等非敏感标识可直接写入对应模块的 YAML。个人账号、个人工作空间、密钥和令牌从环境变量、被 Git 忽略的 `.env` 或部署环境的密钥管理读取。`.env.example` 只列空值或无敏感信息的示例。
