@@ -1,6 +1,6 @@
 # 命令速查
 
-所有命令从仓库根目录执行。第一次安装用 `uv run --no-project --python 3.12 main.py download`。下文默认已激活安装器打印的环境。第一次使用先读[最小验证](./quickstart.md)。本页列全 19 个可执行入口。要了解命令之间的依赖、怎样限制开销和如何确认已经完成多少项，见[批量实验命令](./batch-commands.md)。
+首次完整复现只需在仓库根目录执行 `uv run --no-project main.py reproduce --setup`，见[快速开始](./quickstart.md)。分步操作先运行 `uv run --no-project main.py download` 并激活安装器打印的环境。本页列全 19 个可执行入口。要了解命令之间的依赖、怎样限制开销和如何确认已经完成多少项，见[批量实验命令](./batch-commands.md)。
 
 ## 按手头的任务跳转 {#map}
 
@@ -100,6 +100,7 @@ python main.py act resume
 
 | 命令 | 具体范围 |
 | --- | --- |
+| `reproduce --setup` | 先执行严格安装和 GPU 自检，成功后自动在目标环境中复现 |
 | `reproduce --plan` | 读取提交与配置，打印签名和各阶段预算，不查实际进度 |
 | `reproduce --through benchmark` | 补齐四套件并核对基准签名 |
 | `reproduce --through training` | 在基准完成后准备或校验示范，训练、恢复并检查选模权重 |
@@ -108,7 +109,7 @@ python main.py act resume
 | `reproduce --through controlled` | 继续正式配对评测并核验，等同于默认终点 |
 | `reproduce` | 从头依次检查所有阶段，补齐缺失工作 |
 
-`--through` 可和 `--plan` 合用。每次执行从第一阶段开始检查，指定终点包含在内。若只想单独训练一个新 ACT，用 `act train`。完整流程的作用域、进程锁和存储恢复见[复跑指南](./reproduction.md)。
+`--setup` 和 `--plan` 互斥，两者都可搭配 `--through`。每次执行从第一阶段开始检查，指定终点包含在内。若只想单独训练一个新 ACT，用 `act train`。完整流程的作用域、进程锁和存储恢复见[复跑指南](./reproduction.md)。
 
 ## 入口如何分派 {#dispatch}
 
