@@ -50,5 +50,5 @@ python -c "from configs import paths; print(paths.runs_dir, paths.archive_dir, s
 ## 换机时要带走什么
 
 - **继续开发**　克隆工程即可，以上小样本已经随代码提供。
-- **加载模型或复核结果**　从 Release 下载 `vla-act-v1.zip` 或 `vla-reproduction-v1.zip`，用同名 `.sha256` 校验。上游模型、示范与仿真资产由 `download` 从原站获取，固定来源见 [SOURCES.md](../SOURCES.md)。
+- **加载模型或复核结果**　从 Release 下载 `vla-act-v1.zip` 或 `vla-reproduction-v1.zip`，用同名 `.sha256` 校验。上游模型、示范与仿真资产由 `download` 从原站获取，固定来源见 [项目来源与许可](../README.md#第三方来源与许可)。
 - **继续训练或补跑评测**　备份整个 `archive_dir`、配置快照与执行版本。先按[迁移与恢复说明](../docs/project/usage/reproduction.md#move)核验副本，确认断点和回合包齐全后再清理原机。Release 的推理权重和 SwanLab 曲线都无法恢复优化器状态。
