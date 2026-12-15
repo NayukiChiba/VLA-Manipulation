@@ -6,7 +6,7 @@ from configs._loader import Paths, load_config
 
 
 def test_precedence(tmp_path, monkeypatch):
-    paths = Paths(tmp_path, tmp_path / ".env", tmp_path, tmp_path)
+    paths = Paths(tmp_path, tmp_path / ".env", tmp_path, tmp_path, tmp_path)
     (tmp_path / "evaluation.yaml").write_text("seed: 42\n")
     (tmp_path / "experiments").mkdir()
     experiment = tmp_path / "experiments/demo.yaml"
