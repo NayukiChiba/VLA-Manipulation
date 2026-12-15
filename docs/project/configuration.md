@@ -76,7 +76,7 @@ dataset_dir: "../experiment-disk/libero"
 archive_dir: "../experiment-disk/runs"
 ```
 
-这会让 `data check` 从另一块盘读取解码示范，ACT 把检查点写入该盘的 `runs/training/`。单回合评测和批量执行的临时记录仍在检出内的 `outputs/runs/`。如果还要迁移这些记录，需要一起调整 `runs_dir`。可用下面的单次进程测试路径解析，不必真正创建这些目录。
+这会让 `act data check` 从另一块盘读取解码示范，ACT 把检查点写入该盘的 `runs/training/`。单回合评测和批量执行的临时记录仍在检出内的 `outputs/runs/`。如果还要迁移这些记录，需要一起调整 `runs_dir`。可用下面的单次进程测试路径解析，不必真正创建这些目录。
 
 ```bash
 VLA_PLATFORM=local VLA_ARCHIVE_DIR="../experiment-disk/runs" python -c "from configs import paths; print(paths.archive_dir, paths.run_lock)"

@@ -12,7 +12,9 @@ src/vla_manipulation/
 │   └── args/
 │       ├── runtime.py             # download、reproduce
 │       ├── evaluation/            # baseline、ablate
-│       └── training/              # data、act
+│       └── training/
+│           ├── act.py             # act 命令组、训练与选模
+│           └── data.py            # act data prepare、act data check
 ├── api/
 │   ├── __init__.py                # 公开 Python 函数和 __all__
 │   └── _wiring.py                 # 绑定配置与具体依赖
@@ -47,6 +49,7 @@ tests/                             # 单元测试、离线复核和设备检查
 | --- | --- | --- |
 | `baseline plan` | `evaluation/plans.py` 构造套件、任务、种子和初态组合 | 只读取配置 |
 | `baseline run` | `evaluation/study.py` 校验协议，逐项跳过已验收的样本 | `simulation/rollout.py` 首次需要时加载策略，`storage/studies.py` 保存回合 |
+| `act data prepare`、`act data check` | CLI 调用公开接口 `prepare_data`，校验时传入 `check=True` | `datasets/prepare.py` 选择下载解码或只读核验路径，详见[四任务示范](./dataset.md#prepare) |
 | `act train`、`act resume` | `training/session.py` 核对预算与数据，`optimization.py` 安排更新、验证和保存 | `training/act_training.py` 管理模型和优化器，`reporting/training.py` 记录曲线 |
 | `ablate run` | `evaluation/ablation.py` 绑定验证集选中的权重 | 五组共用场景、控制接口和存储 |
 | `reproduce` 阶段核验 | `evaluation/audit.py` 核对清单后调用领域统计 | `storage/reader.py` 逐个读取回合，内存中无需保留整批视频 |

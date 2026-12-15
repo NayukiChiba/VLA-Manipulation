@@ -24,7 +24,7 @@
 | --- | --- | --- |
 | 1. [跑一条 SmolVLA 轨迹](./baseline.md#eval) | `python main.py baseline eval` | 从 `run_id` 找到两路画面、逐步动作与终止原因。进程结束后单独检查任务是否成功 |
 | 2. [建立四套件基准](./baseline.md#batch) | `python main.py baseline run` | 按清单核对 1,200 个回合，按套件与种子汇总。预留初态 0 单独保留 |
-| 3. [准备专家示范](./dataset.md#prepare) | `python main.py data prepare` 再运行 `python main.py data check` | 核对 165 条轨迹与 26,944 帧，训练和验证轨迹互斥，摘要匹配 |
+| 3. [准备专家示范](./dataset.md#prepare) | `python main.py act data prepare` 再运行 `python main.py act data check` | 核对 165 条轨迹与 26,944 帧，训练和验证轨迹互斥，摘要匹配 |
 | 4. [训练 ACT](./act.md#train) | `python main.py act train` | 在 [SwanLab](../deployment/tracking.md) 或本机索引核对 8,000 次更新和 4 次验证，保存 `run` |
 | 5. [验证选中权重](./act.md#check) | `python main.py act check ACT_RUN` | 检查入选步号与权重摘要。用 `act curve` 回放四份候选，共 16 个开发回合 |
 | 6. [联调五组策略](./protocol.md#受控实验的复跑入口) | `python main.py ablate pilot ACT_RUN` | 确认开发初态 46 的 4 个配对块完整，每块 3 个条件 × 5 组策略 |

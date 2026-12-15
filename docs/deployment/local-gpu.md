@@ -100,13 +100,13 @@ python main.py reproduce --plan
 python -V
 python -c "import sys; print(sys.executable)"
 python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.device_count())"
-python main.py data check
+python main.py act data check
 git rev-parse HEAD
 git status --short
 ```
 
 1. PyTorch 的可用性和设备数应为 `True 1`。`nvidia-smi` 显示主机驱动信息，`torch.version.cuda` 显示当前环境中的 PyTorch 构建信息。
-2. 复查 `download --training` 的 [JSON 字段](./index.md#resources)。`device.renderer` 应指向实际 NVIDIA GPU。`data check` 应回显 165 条示范、26,944 帧和与训练配置相同的清单摘要。
+2. 复查 `download --training` 的 [JSON 字段](./index.md#resources)。`device.renderer` 应指向实际 NVIDIA GPU。`act data check` 应回显 165 条示范、26,944 帧和与训练配置相同的清单摘要。
 3. 在单回合目录打开 `initial.png`、`terminal.png` 和 `episode.mp4`。确认两路画面正常、动作可见。要验证固定初态的可重复性，再做[两次独立复跑](./index.md#baseline)。
 4. `git status --short` 应为空，或只有 ` M configs/platform.yaml`。批量评测、训练和当前版完整流程允许未暂存的平台选择，其他改动需在开发机提交并在独立、干净的检出中运行。若设备上还有旧任务在跑，保持该检出不变。
 

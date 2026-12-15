@@ -12,7 +12,7 @@ ACT（Action Chunking with Transformers）学习从当前观测预测一段连�
 git status --short
 git rev-parse HEAD
 python -c "from configs import paths; print(paths.dataset_dir, paths.archive_dir)"
-python main.py data check
+python main.py act data check
 ```
 
 1. 保留提交号。训练要求工作区干净，允许唯一例外是未暂存的 `configs/platform.yaml`。修改代码或超参数会改变训练计划。
@@ -43,7 +43,7 @@ checkpoint 1000 <状态文件的完整摘要>
 
 - 保存第二行的整个 `act_…` 目录名，或从本段结束时的 JSON 读取 `run`。后续命令中的 `ACT_RUN` 都指这个值。第一行的编号只用于定位 SwanLab 记录。
 - 当前源码每步记录标量，终端在本段第一步、每 100 步、验证步打印指标。`checkpoint` 表示状态和索引均已写完。第 1,000 步没有验证候选，因此 `validation` 应为 `[]`，也没有最终 `result.json`。
-- 运行编号由 `plan.json` 原始字节的 SHA-256 前 16 位生成。计划含完整提交号、训练配置和 `data check` 返回的数据摘要。`--until` 只控制本次进程终点，不改变计划。
+- 运行编号由 `plan.json` 原始字节的 SHA-256 前 16 位生成。计划含完整提交号、训练配置和 `act data check` 返回的数据摘要。`--until` 只控制本次进程终点，不改变计划。
 
 ### 核对归档并找到运行编号 {#run-id}
 
@@ -237,7 +237,7 @@ print(events[-4:])
 | --- | --- |
 | 训练终点不在预算内，或分段不能回退 | 用绝对步号。默认已到 3,000 步，再跑 1,000 步应指定 `act resume --until 4000` |
 | 已存在同配置训练 | 先查归档。未完成用 `resume`，已完成用 `check`。独立重跑应使用分开的归档根目录 |
-| 没有完全匹配的恢复计划 | 比较 `git rev-parse HEAD`、`plan.json`、`data check` 和生效的 `archive_dir`。旧实验按[冻结版本说明](../deployment/local-gpu.md#reproduce)恢复 |
+| 没有完全匹配的恢复计划 | 比较 `git rev-parse HEAD`、`plan.json`、`act data check` 和生效的 `archive_dir`。旧实验按[冻结版本说明](../deployment/local-gpu.md#reproduce)恢复 |
 | 训练中断后 `act check` 找不到结果 | 先查 `step_*.json` 确定进度。确认未在写入后恢复到完整预算，检查生成的 `result.json` |
 | 非有限损失或梯度 | 保留报错步号，利用采样示例复建当步轨迹和帧号，检查原数组有限性、训练统计与上次断点 |
 | 导出找不到基座文件 | 在同一环境先运行 `python main.py baseline describe`。确认本机已有对应修订的 SmolVLA 文件，再执行 `act save` |
