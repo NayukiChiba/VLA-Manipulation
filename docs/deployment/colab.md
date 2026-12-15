@@ -1,83 +1,207 @@
 # Google Colab 部署
 
-示例环境使用 Tesla T4（15 GiB），系统 Python 为 3.13.18。已验证 Google Drive 挂载和项目目录读写。项目通过 uv 单独使用 Python 3.12，已验证 EGL 双视角渲染和策略执行。重新申请运行时后需要重新核对设备和挂载状态。
+本页从新建 GPU 会话开始，走一遍挂载 Drive、安装、运行、归档和恢复。**本机终端**负责申请会话和授权，**Colab 终端**在 GPU 主机上执行项目命令。已有会话时直接核对会话名和挂载状态，避免重复申请。
 
-## 存储隔离
+## 1　创建会话并挂载 Drive {#mount}
 
-Drive 挂载点为 `/content/drive`。本项目仅在 `/content/drive/MyDrive/VLA-Manipulation/` 下归档，禁止向其他项目目录写入或从整个云盘根目录批量同步。挂载后先确认挂载点有效及 `MyDrive` 可见，避免误写入会话临时磁盘。
+### 用本机 Colab CLI
 
-| 项目内路径 | 用途 |
-| --- | --- |
-| `outputs/runs/<run_id>/` | 逐步日志、回合摘要、首末帧和视频 |
-| `configs/snapshots/<run_id>/` | 与同一运行编号对应的脱敏参数快照 |
-
-保留仓库内的相对路径，按运行编号复制，遇到同名归档先核对摘要。源码、虚拟环境和模型文件留在运行时本地。不要归档 `.env`、令牌、CLI 状态或包含本机路径的仿真器配置。创建目录不会自动同步评测产物。
-
-## 启动与持久化
-
-1. 选择 GPU 运行时，在 `configs/platform.yaml` 指定 `platform: colab`。平台适配器会为评测进程设置 EGL 和 Agg。检查 Python、驱动、PyTorch 和设备可见性。
-2. 将代码和解码后的示范放在会话本地磁盘。挂载个人 Drive，建立独立实验目录，先写入并重新读取一个小文件。
-3. 按[上游说明](https://huggingface.co/docs/lerobot/libero)准备 LeRobot、SmolVLA 与 LIBERO。锁定版本后重启内核，复核加载的包路径与 EGL 设置。
-4. 运行[单回合验收](./index.md#baseline)，将完成的配置、日志和回放复制到持久目录，比较文件大小和摘要。
-
-### 在独立环境中启动
-
-Colab 内核会向子进程传递 `MPLBACKEND=module://matplotlib_inline.backend_inline`。只有运行依赖的虚拟环境缺少该内核插件，LIBERO 导入 Matplotlib 时会报 `ValueError: Key backend`。在子进程内指定无界面的 Agg 后端，内核本身仍可显示图表。EGL 单独负责 MuJoCo 渲染。
-
-挂载 Drive 后，检查专属目录中有项目标志 `README.txt`，确认位置正确。平台入口会校验挂载点、拒绝链接路径、设置 NVIDIA EGL 与无窗口后端。请在 `/content` 临时磁盘中的仓库根目录执行。
+本机已安装 CLI 时跳过第一行。以下示例的会话名为 `vla-demo`，接入已有会话时把后续命令中的名称改为实际值。
 
 ```bash
+uv tool install google-colab-cli
+colab sessions
+```
+
+仅在没有可用会话、且已确认 GPU 额度时才执行创建命令。这里显式选择 T4。
+
+```bash
+colab new -s vla-demo --gpu T4
+```
+
+创建成功后，立即在**本机**执行挂载命令。按终端提示在浏览器中授权，回到终端完成确认，等到出现挂载成功提示。授权只在本机完成，不要把授权信息写入 notebook 或聊天记录。
+
+```bash
+colab drivemount -s vla-demo /content/drive
+```
+
+再次用 `colab sessions` 核对目标会话。需要交互式终端时，在支持 SSH 的 CLI 环境中连接到这个已存在的会话。
+
+```bash
+colab ssh -s vla-demo
+```
+
+### 直接使用 Colab notebook
+
+如果已在网页上选择 GPU，可在该运行时的 Python 单元格中挂载 Drive。已用 CLI 挂载同一个运行时，跳过这个单元格。
+
+```python
+from google.colab import drive
+
+drive.mount("/content/drive")
+```
+
+下面的 Bash 代码均在 **Colab 端**执行。使用 notebook 时，在单元格首行加 `%%bash`。每个 Bash 单元都是新的 shell，跨单元格请重复进入仓库并激活环境。不要在 GPU 计算过程中更换解释器、重装软件或运行额外探针。
+
+## 2　检查存储隔离 {#storage}
+
+首次使用时，在 Google Drive 的“我的云端硬盘”内建立 `VLA-Manipulation` 文件夹，放入一个说明用途的普通文本文件 `README.txt`。以后沿用这个标志。先确认真实挂载，再执行下列只读检查。创建一个名字叫 `drive` 的普通文件夹无法通过挂载检查。
+
+```bash
+set -e
+nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
+mountpoint /content/drive
+test -d /content/drive/MyDrive
+test -f /content/drive/MyDrive/VLA-Manipulation/README.txt
+df -h /content /content/drive
+```
+
+如需验证写入，使用 [`tests/colab/test_drive_mount.ipynb`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/tests/colab/test_drive_mount.ipynb)。已在本机克隆仓库的 CLI 用户可从**本机仓库根目录**提交这个探针。它只在项目目录独占创建一个随机文件，写入、读回并清理，成功时输出“项目目录读写通过”。
+
+```bash
+colab exec -s vla-demo -f tests/colab/test_drive_mount.ipynb
+```
+
+| 位置 | 保存内容 | 运行时回收后 |
+| --- | --- | --- |
+| `/content/VLA-Manipulation/` | 源码、`data/libero/` 示范、`data/simulator/` 仿真配置 | 重新取得原提交并准备数据 |
+| `/content/py-env/VLA-Manipulation/` | Python 3.12 和项目依赖 | 按锁文件重建 |
+| 仓库内的 `outputs/runs/<run_id>/`、`configs/snapshots/<run_id>/` | 单回合回放、动作、摘要与配置 | 按[第 5 节](#mirror)单独同步才能保留 |
+| Drive 项目的 `outputs/studies/`、`outputs/training/` | 批量清单、回合包、ACT 断点与权重 | 使用相同归档、版本和设备条件核验后恢复 |
+| 仓库内的 `outputs/runs/audits/`、`outputs/runs/tracking/` | 全流程核验摘要与实验跟踪记录 | 需要时另行保留经过检查的文件 |
+
+全程只向 `/content/drive/MyDrive/VLA-Manipulation/` 写入项目归档。不要批量同步 Drive 根目录，也不要复制 `.env`、CLI 状态、整套 Python 环境或含本机路径的仿真配置。
+
+## 3　在临时磁盘安装 {#install}
+
+以下步骤回到 **Colab 终端**。首次克隆时执行以下代码。若已有项目，进入原目录核对 `git rev-parse HEAD` 即可。缺少 uv 时可在运行时的系统 Python 中先执行 `python -m pip install uv`，之后项目依赖统一交给 `download`。
+
+```bash
+set -e
+cd /content
+git clone https://github.com/NayukiChiba/VLA-Manipulation.git
+cd VLA-Manipulation
 printf 'platform: colab\n' > configs/platform.yaml
+uv --version
+uv run --no-project --python 3.12 main.py download --dry-run
+```
+
+预览输出应包含以下三行。若 `archive` 指向了 `/content/VLA-Manipulation/outputs/runs`，请先检查平台设置与环境覆盖。预览成功仅说明安装计划可解析。
+
+```text
+platform=colab
+venv=/content/py-env/VLA-Manipulation
+archive=/content/drive/MyDrive/VLA-Manipulation/outputs
+```
+
+确认 Drive 已挂载且容量充足，再执行严格安装。该命令会运行一个保留初态的单回合，并准备示范和模型。只想装依赖时改用 `--deps-only`，它不会检查 Drive 或准备模型。
+
+```bash
+set -e
+cd /content/VLA-Manipulation
 uv run --no-project --python 3.12 main.py download --training
+source /content/py-env/VLA-Manipulation/bin/activate
+python -V
+python main.py reproduce --plan
+```
+
+### 平台脚本检查什么
+
+- [`scripts/colab/__init__.py`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/scripts/colab/__init__.py) 的 `drive_root()` 检查真实挂载点、项目目录和 `README.txt`，拒绝指向其他位置的链接。`configure()` 要求仓库位于临时磁盘且在挂载点之外，批量结果位于 Drive 项目专属目录内。
+- [`scripts/__init__.py`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/scripts/__init__.py) 的 `configure_platform()` 在子进程中使用 `MUJOCO_GL=egl`、`MPLBACKEND=Agg` 和 `scripts/nvidia-egl.json`。这既避免依赖内核中的 Matplotlib 交互插件，也将 EGL 指向 NVIDIA 驱动，不需要修改系统的供应商配置。
+- 对照[完整资源检查](./index.md#resources)查看 `device.renderer` 和 `run`。历史 T4 环境的系统 Python 是 3.13.18，项目解释器是 3.12，渲染器记录为 `Tesla T4/PCIe/SSE2`。可在安装后用 [`tests/colab/test_gpu.ipynb`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/tests/colab/test_gpu.ipynb) 独立验证 CUDA 张量运算与离屏渲染。
+
+## 4　执行两次单回合 {#runs}
+
+在同一台 GPU 上以相同配置创建两个独立进程。`setup` 用于检查首帧，记录后两条 `eval` 打印的两个不同 `run_id`。
+
+```bash
+set -e
+cd /content/VLA-Manipulation
 source /content/py-env/VLA-Manipulation/bin/activate
 python main.py baseline setup
 python main.py baseline eval
+python main.py baseline eval
 ```
 
-使用 notebook 时将激活与运行放入同一个 `%%bash` 单元格。只有安装依赖时可直接使用[常规安装入口](./index.md)。虚拟环境和示范数组可在下次会话重建。需要保存单回合时，在同一环境独立执行两次 `baseline eval`，记下各自编号。
+打开 `outputs/runs/<run_id>/initial.png` 和 `episode.mp4`，确认两个视角均可见。`result.json` 的 `steps` 应与 `steps.jsonl` 的行数一致，`frames` 应等于 `steps + 1`。核对方式见[基线验收](./index.md#baseline)。
 
-### 确认实际渲染器
+## 5　将单回合同步至 Drive {#mirror}
 
-T4 预实验的系统 EGL 供应商目录只有 Mesa 配置。平台脚本使用项目内的 `scripts/nvidia-egl.json`，只影响当前进程及其子进程。检查 `download --training` 返回的厂商与渲染器，早期验证为 `Tesla T4/PCIe/SSE2`。如果出现软件设备或加载错误，先排查驱动库再计时。
-
-## 笔记本与归档校验
-
-- `tests/colab/test_drive_mount.ipynb` 在项目内写入、读取、清理唯一探针。首次接入新盘时先在 MyDrive 内建立 `VLA-Manipulation/README.txt` 项目标志。不要使用其他项目的标志文件。
-- `tests/colab/test_gpu.ipynb` 在安装完锁定环境后检查 CUDA 张量与渲染设备。
-- `notebooks/colab/main.ipynb` 单独检出 PR #5 的原始提交 `0f304fc`。按顺序执行，默认只列出清单。确认没有运行中的写入进程，再选择开发或正式模式。详见[实验协议](../project/protocol.md)。
-
-使用以下命令双向同步两次独立评测。同步脚本在主线工作区运行，冻结的基准提交不含该命令。只接受运行编号，每次检查 14 个文件。两边已有的文件必须相同。新目录恢复时先执行带 `--restore` 的命令。
+将下面两行的示例值替换为**本次**的两个 `eval` 编号。给出的编号来自已有 T4 回放，只用于说明格式。在同一 Bash 会话中完成变量赋值和操作。`baseline verify` 检查两个回合的输入、日志和视频，若发现轨迹差异，应保留并查看 `first_different_step`。
 
 ```bash
+set -e
+cd /content/VLA-Manipulation
+source /content/py-env/VLA-Manipulation/bin/activate
 first=smolvla_libero_spatial_s42_20261214T153544449552Z
 second=smolvla_libero_spatial_s42_20261214T153657015265Z
+python main.py baseline verify "$first" "$second"
 python -m scripts.colab.archive "$first" "$second"
-python -m scripts.colab.archive "$first" "$second" --restore
 ```
 
-### 已验证边界
+[`scripts/colab/archive.py`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/scripts/colab/archive.py) 的 `mirror()` 只同步以下文件。它要求运行目录与快照目录都在仓库内，复制时保留相对位置，目标已有同名文件就逐字节比较。两次回合共检查 14 个文件。
 
-当前 T4 的独立工作目录双向复核通过。归档时会拒绝缺文件、目标冲突和符号链接。Drive 检查单元执行通过，GPU 探针和评测命令已在独立进程执行。完整笔记本串行重跑和新运行时恢复仍待验证。不要在计时实验中重装环境或额外启动 GPU 进程。
+```text
+outputs/runs/<run_id>/
+├── initial.json
+├── initial.png
+├── result.json
+├── steps.jsonl
+├── episode.mp4
+└── terminal.png
+configs/snapshots/<run_id>/config.json
+```
 
-## 中断与恢复
+成功时检查 `verified_files` 是否为 `14`，核对返回的 `runs` 和 `reasons`。这个脚本不会上传整批实验。执行 `baseline run`、`act train` 或 `reproduce` 时，批量结果由程序直接写到已校验的 `archive_dir`。在仓库的 `outputs/runs/studies/` 看到 `plan.json`，仍需到 Drive 归档下确认实际回合包。
 
-新会话先核对代码与权重修订、任务表、配置和种子。仅跳过已有完整终止记录和可读视频的回合。残缺记录单独保留，按原条件重跑。训练续跑需验证优化器状态和更新步数。凭据通过运行时秘密管理注入，保存 notebook 前清查输出。
+### 新会话恢复两次单回合
 
+重新挂载、检查项目标志、取得原版本并激活环境。在同一终端设置先前保存的 `first` 和 `second`，确认 Drive 是来源。需要从 Drive 拷回时先执行带 `--restore` 的命令，再做本地复核。
 
-## 在 Colab 恢复实验 {#reproduce}
+```bash
+python -m scripts.colab.archive "$first" "$second" --restore
+python main.py baseline verify "$first" "$second"
+```
 
-以下仅用于核对 T4 的原计划。使用 `VLA_EXPERIMENT=preliminary` 选择 `configs/experiments/preliminary.yaml`，保留 `platform: colab`。正式实验统一使用 [AutoDL 单卡版本](./local-gpu.md#reproduce)。
+若报告“归档冲突”，保留两边原件，先核对运行编号、提交和文件摘要。不要覆盖同名文件或把 `setup` 的编号传给同步脚本。
 
-在完整克隆的主线目录内先执行 `git fetch origin refs/pull/5/head`，以获取合并前的基准提交。按上文设置独立解释器与 EGL。挂载核验完成后，用 `VLA_STORAGE_BACKEND=colab VLA_EXPERIMENT=preliminary python main.py reproduce --plan` 查看预实验版本。去掉 `--plan` 后会执行下表各阶段，`--through` 的值指定最后一个阶段，默认到 `controlled`。
+## 6　当前版本中断后如何继续 {#resume}
 
-| 阶段 | 提交 | 执行与复核 |
+1. 确认原会话已停止写入。Colab 的 `reproduce` 使用临时磁盘上的 `/content/vla-manipulation.lock`，不能协调另一台主机，也不能阻止单独启动训练或基准命令。
+2. 新会话重复挂载与环境准备，在相同提交上使用原平台配置，核对模型版本、种子、设备和 `archive`。如果分配到了不同的卡，为新批次独立建档，保留原记录。Colab 不执行 AutoDL 的 GPU 设备绑定。
+3. 查看 `python main.py reproduce --plan`。核对输出的基准签名和原 `plan.json`，确认同一执行版本后才恢复。`python main.py reproduce --through benchmark` 验收至基准结束，`python main.py reproduce` 依次执行全部阶段。
+4. 已有回合包需通过清单归属和文件摘要校验才会跳过。缺失的回合重新执行，损坏的包会报错。训练恢复需要完整索引、模型、优化器和随机数状态。迁移细节见[运行与复现](../project/reproduction.md)。
+
+| 常见现象 | 先做的检查 |
+| --- | --- |
+| `请先挂载 Drive` | 确认本机 `colab sessions` 中的会话名、`mountpoint /content/drive` 结果和项目 `README.txt`。重新授权后再试 |
+| `请从 Colab 临时磁盘上的仓库运行` | 检查 `pwd`，将 Git 检出放回 `/content` 下且在 `drive` 之外 |
+| 提示找不到 Python 包 | 检查同一 Bash 单元中是否已激活目标环境。系统内核安装的包和项目虚拟环境相互独立 |
+| `ValueError: Key backend` 或渲染器为 `llvmpipe` | 先核对 `platform: colab` 和 `scripts/nvidia-egl.json`，再在新进程执行 GPU 探针。确认 NVIDIA 渲染通过后再计时 |
+| 运行时回收后只找得到回合 ZIP | 已完成的批量包按归档恢复。单回合另查 Drive 中 `outputs/runs` 与 `configs/snapshots` 是否执行过同步 |
+
+## 仅恢复历史 T4 预实验 {#reproduce}
+
+新实验无需以下步骤。历史批次使用 `configs/experiments/preliminary.yaml`，[`notebooks/colab/main.ipynb`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/notebooks/colab/main.ipynb) 也固定到早期基准提交 `0f304fc`。旧 notebook 的安装单元使用同一虚拟环境目录，避免与当前版实例混跑。正式单卡批次另见 [AutoDL 冻结版本](./local-gpu.md#frozen)。
+
+在已挂载 Drive、设置 `platform: colab`、激活环境的主线仓库获取合并前的基准提交，先检查预实验计划。
+
+```bash
+git fetch origin refs/pull/5/head
+VLA_STORAGE_BACKEND=colab VLA_EXPERIMENT=preliminary python main.py reproduce --plan
+```
+
+预期基准签名以 `df9d250036fed68d` 开头，预期 ACT 训练编号为 `act_016775eb06a99149`。以下数字均为计划预算。只有在接续该批次且确认设备、版本和归档一致后，才去掉命令末尾的 `--plan`。用 `--through` 指定最后执行的阶段，默认到 `controlled`。
+
+| 阶段 | 冻结提交 | 验收内容 |
 | --- | --- | --- |
-| benchmark | `0f304fc` | 从同名归档恢复，按[核验规则](../project/protocol.md#独立复算)检查 1,200 条与计划摘要 |
-| training | `3ca7d5c` | 重用或重新准备 165 条示范，核对训练统计。首次在 1,000 步停止，从新进程恢复至 8,000 步。校验选中权重 |
-| curve | `548989d` | 验收每个验证权重的 4 个开发初态 |
-| pilot | `548989d` | 复核开发初态下的 60 个包及配对一致性 |
-| controlled | `548989d` | 恢复并复算正式 900 条，每个完整块包含 15 个包 |
+| `benchmark` | `0f304fc` | 四套件共 1,200 个回合，复核[完整清单](../project/protocol.md#独立复算) |
+| `training` | `3ca7d5c` | 核对 165 条示范，训练至 1,000 步，再从独立进程恢复至 8,000 步 |
+| `curve` | `548989d` | 每个候选权重 4 个开发回合 |
+| `pilot` | `548989d` | 60 个开发回合，核对配对条件 |
+| `controlled` | `548989d` | 900 个对照回合，每个完整块含 15 个包 |
 
-程序在当前仓库的 `outputs/runs/worktrees/<提交号>` 下用 Git worktree 建立三个独立检出。训练与配对共用本机 `dataset_dir`，默认使用 `data/libero/`。训练编号根据登记提交、配置与示范摘要计算。该预实验的预期训练编号为 `act_016775eb06a99149`。重启后需恢复或重建本地示范数组。不要在实验检出中放置 dotenv 文件或更改代码。确保未手动覆盖实验参数。
+程序在 `outputs/runs/worktrees/<提交号>` 下创建三个独立检出，训练与配对共用本机 `data/libero/` 的示范。不要在冻结检出中写入 `.env` 或修改代码。每个阶段验收后再启动下一个。
 
-每个子进程退出后才进入下一项。程序检查项目挂载标志，复核归档时将统计写入本机 `outputs/runs/audits`。每份正式输出按回合或检查点持久化，完整目录在 Drive 的 `outputs/studies` 和 `outputs/training` 下。流程遇到损坏包、版本不一致或模型加载问题时立即停止，保留原始材料。运行时断开后再次调用同一命令。进程锁仅协调当前 Colab 上的 `reproduce`，无法拦截另一台机器或单独启动的基准、训练与消融进程。
+**已验证范围**　历史 T4 运行时完成过 Drive 读写、独立目录双向复核、GPU 探针和策略评测。上述操作分开验证。完整 notebook 串行重跑和更换运行时后的恢复仍需在目标会话验证。
