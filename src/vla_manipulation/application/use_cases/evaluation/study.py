@@ -1,5 +1,7 @@
 """按固定顺序调度评测，重启时只复用经过复核的样本。"""
 
+from collections.abc import Callable
+
 from src.vla_manipulation.application.ports.evaluation import (
     EpisodeLookup,
     FailureRecorder,
@@ -40,3 +42,33 @@ def execute(
             raise
         completed += 1
     return {"completed": completed, "resumed": skipped, "total": len(cases)}
+
+
+def assess(
+    cases: list[Case],
+    protocol: dict,
+    prefix: str,
+    limit: int | None,
+    *,
+    revision: Callable[[], str],
+    bind: Callable[[dict, str], tuple[str, EpisodeLookup, Rollout, FailureRecorder]],
+) -> dict:
+    """在创建存储和加载策略前核对评测协议。
+
+    Args:
+        cases: 固定顺序的样本。
+        protocol: 基准、对照或验证清单。
+        prefix: 运行目录类别。
+        limit: 本次新增回合上限。
+        revision: 提供干净检出的版本。
+        bind: 为当前清单绑定归档编号、历史记录、执行和异常记录操作。
+    """
+    if (
+        protocol["model"]["device"] != "cuda"
+        or protocol["evaluation"]["control_hz"] != 20
+    ):
+        raise ValueError("正式方案仅支持 CUDA 和 20 Hz 控制")
+    if limit is not None and limit < 1:
+        raise ValueError("limit 必须为正")
+    name, existing, evaluate, failure = bind({**protocol, "commit": revision()}, prefix)
+    return {"study": name, **execute(cases, existing, evaluate, failure, limit)}

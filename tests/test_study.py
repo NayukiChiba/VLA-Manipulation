@@ -45,3 +45,26 @@ def test_plan_without_simulator():
     from src.vla_manipulation.api import study
 
     assert len(study(plan=True)["cases"]) == 1200
+
+
+def test_reject_invalid_matrix_before_io():
+    import pytest
+
+    from src.vla_manipulation.application.use_cases.evaluation.study import assess
+
+    plan = {"model": {"device": "cuda"}, "evaluation": {"control_hz": 20}}
+
+    def fail(*args):
+        pytest.fail("不应打开归档")
+
+    for protocol, limit in ((plan, 0), ({**plan, "model": {"device": "cpu"}}, 1)):
+        with pytest.raises(ValueError):
+            assess([], protocol, "benchmark", limit, revision=fail, bind=fail)
+    seen = []
+
+    def bind(data, prefix):
+        seen.append(data["commit"])
+        return prefix, lambda case: True, fail, fail
+
+    summary = assess([1], plan, "benchmark", 1, revision=lambda: "fixed", bind=bind)
+    assert summary["resumed"] == 1 and seen == ["fixed"] and "commit" not in plan

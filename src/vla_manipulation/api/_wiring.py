@@ -26,7 +26,7 @@ from src.vla_manipulation.application.use_cases.evaluation.plans import (
 from src.vla_manipulation.application.use_cases.evaluation.plans import (
     design as build_design,
 )
-from src.vla_manipulation.application.use_cases.evaluation.study import execute
+from src.vla_manipulation.application.use_cases.evaluation.study import assess
 from src.vla_manipulation.application.use_cases.execution.preflight import (
     validate_resources,
 )
@@ -89,11 +89,17 @@ def study(
 
 def run_matrix(cases: list, protocol: dict, prefix: str, limit: int | None) -> dict:
     """按冻结协议执行基准、配对实验或检查点开发回放。"""
-    if model_config["device"] != "cuda" or evaluation_config["control_hz"] != 20:
-        raise ValueError("正式方案仅支持 CUDA 和 20 Hz 控制")
-    repo = paths.config_dir.parent
+    return assess(
+        cases,
+        protocol,
+        prefix,
+        limit,
+        revision=lambda: clean_revision(paths.config_dir.parent),
+        bind=_bind_rollout,
+    )
 
-    protocol["commit"] = clean_revision(repo)
+
+def _bind_rollout(protocol: dict, prefix: str):
     archive = StudyArchive.open(protocol, prefix, paths.output_dir / "runs")
     evaluate = create_rollout(
         protocol,
@@ -105,10 +111,7 @@ def run_matrix(cases: list, protocol: dict, prefix: str, limit: int | None) -> d
         schedule_config,
         training_config,
     )
-    return {
-        "study": archive.name,
-        **execute(cases, archive.existing, evaluate, archive.failure, limit),
-    }
+    return archive.name, archive.existing, evaluate, archive.failure
 
 
 def ablate(
