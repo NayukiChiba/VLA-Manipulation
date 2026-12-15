@@ -1,4 +1,4 @@
-"""只从实际匹配的回合挑选代表性素材，不跨工况拼接。"""
+"""按配对初态分别比较策略变化和指令变化。"""
 
 from .controlled import CONDITIONS
 
@@ -8,6 +8,70 @@ def frame_indices(steps: int) -> list[int]:
     if steps < 3:
         raise ValueError("无法选取四个不同帧")
     return [round(i * steps / 3) for i in range(4)]
+
+
+def _direction(base, other):
+    return {
+        (False, True): "gain",
+        (True, False): "loss",
+        (True, True): "both_success",
+        (False, False): "both_fail",
+    }[base["success"], other["success"]]
+
+
+def wording_comparison(pairs: dict) -> dict:
+    """固定基座及初态，登记原句到改写的成败变化。
+
+    Args:
+        pairs: 经 pair_rows 核验物理状态、首帧与指令的配对块。
+
+    Returns:
+        各方向计数、全部回合对和优先复查的失败样本。全成功时样本为空。
+
+    Raises:
+        ValueError: 缺少配对或原句和改写相同。
+    """
+
+    def evidence(row):
+        return {
+            "input": row["language"]["input"],
+            **{
+                k: row[k] for k in ("key", "success", "reason", "steps", "video_sha256")
+            },
+        }
+
+    if not pairs:
+        raise ValueError("缺少原句与改写的配对")
+    counts = dict.fromkeys(("loss", "gain", "both_fail", "both_success"), 0)
+    records = []
+    for (suite, task, seed, state), block in sorted(pairs.items()):
+        a = block.get(("standard", "smolvla"))
+        b = block.get(("paraphrase", "smolvla"))
+        if not a or not b or a["language"]["input"] == b["language"]["input"]:
+            raise ValueError("缺少有效的基座指令对")
+        direction = _direction(a, b)
+        counts[direction] += 1
+        records.append(
+            {
+                "suite": suite,
+                "task_id": task,
+                "seed": seed,
+                "initial_state": state,
+                "direction": direction,
+                "standard": evidence(a),
+                "paraphrase": evidence(b),
+            }
+        )
+    example = next(
+        (
+            [r["standard"]["key"], r["paraphrase"]["key"]]
+            for label in ("loss", "gain", "both_fail")
+            for r in records
+            if r["direction"] == label
+        ),
+        None,
+    )
+    return {"counts": counts, "pairs": records, "example": example}
 
 
 def shortlist(pairs: dict) -> dict:
@@ -21,12 +85,7 @@ def shortlist(pairs: dict) -> dict:
                 other = block[condition, group]
                 if base["language"]["input"] != other["language"]["input"]:
                     raise ValueError("配对的用户输入不同")
-                label = {
-                    (False, True): "gain",
-                    (True, False): "loss",
-                    (True, True): "both_success",
-                    (False, False): "both_fail",
-                }[base["success"], other["success"]]
+                label = _direction(base, other)
                 options[label].append([base["key"], other["key"]])
         result[condition] = options
     return result
