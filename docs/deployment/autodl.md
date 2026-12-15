@@ -91,7 +91,7 @@ autodl_archive: "{autodl_disk}/VLA-Manipulation-archive-b"
 
 默认的 `archive_dir` 与 `run_lock` 会跟随该根目录。若原来单独覆盖过这两项，按[路径解析规则](../project/control/configuration.md#paths)重新检查。换卡时给整批实验另起记录，不拼接旧回合或继承原设备标记。
 
-继续原实验前先看 `git status --short`，允许为空或仅有未暂存的 ` M configs/platform.yaml`。当前版本可执行以下两项检查。
+继续原实验前先看 `git status --short`，允许为空，或仅有 `configs/platform.yaml`、`configs/parallel.yaml` 中一项或两项的未暂存修改。接续时保持原[评测并发设置](../project/control/configuration.md#parallel)。当前版本可执行以下两项检查。
 
 ```bash
 python main.py reproduce --plan

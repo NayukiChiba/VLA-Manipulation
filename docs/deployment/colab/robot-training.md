@@ -26,7 +26,7 @@ git status --short
 uv run --no-project --python 3.12 main.py download --dry-run
 ```
 
-记录完整提交号。工作区允许 `configs/platform.yaml` 有一处未暂存的改动，其他源码和受跟踪配置要保持干净。默认预览应出现以下三行。
+记录完整提交号。仅 `configs/platform.yaml` 和 `configs/parallel.yaml` 可有未暂存的修改。默认预览应出现以下三行。
 
 ```text
 platform=colab
@@ -146,4 +146,4 @@ python main.py act train --until 1000
 | 在基准之后完成 ACT 训练 | `python main.py reproduce --through training` |
 | 继续至候选回放、联调和正式对照全部结束 | `python main.py reproduce` |
 
-训练完成后也可按[受控评测协议](../../project/experiments/protocol.md)分别执行 `act curve`、`ablate pilot` 与 `ablate run`。同一时刻只用一个写进程，避免手动命令和完整流程同时写入同一归档。
+训练完成后也可按[受控评测协议](../../project/experiments/protocol.md)分别执行 `act curve`、`ablate pilot` 与 `ablate run`。即使启用[并行评测](../../project/control/configuration.md#parallel)，同一批次也只启动一条命令，避免手动命令和完整流程同时写入同一归档。
