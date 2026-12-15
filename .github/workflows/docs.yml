@@ -3,12 +3,27 @@ name: 发布文档
 on:
   push:
     branches: [main]
+    # VitePress 同时读取站点外的源码、路径配置和示例回放。
     paths:
       - "docs/**"
+      - "configs/paths.yaml"
+      - "src/vla_manipulation/launchers/cli.py"
+      - "src/vla_manipulation/application/ports/evaluation.py"
+      - "src/vla_manipulation/application/use_cases/evaluation/episode.py"
+      - "src/vla_manipulation/application/use_cases/evaluation/study.py"
+      - "src/vla_manipulation/application/use_cases/training/optimization.py"
+      - "outputs/runs/*/episode.mp4"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
       - "docs/**"
+      - "configs/paths.yaml"
+      - "src/vla_manipulation/launchers/cli.py"
+      - "src/vla_manipulation/application/ports/evaluation.py"
+      - "src/vla_manipulation/application/use_cases/evaluation/episode.py"
+      - "src/vla_manipulation/application/use_cases/evaluation/study.py"
+      - "src/vla_manipulation/application/use_cases/training/optimization.py"
+      - "outputs/runs/*/episode.mp4"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
