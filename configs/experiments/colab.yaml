@@ -1,0 +1,5 @@
+reproduction:
+  benchmark: 0f304fc52946c35390a5de0e03b0b5bd210891f9
+  training: 3ca7d5c255b0a0af7c6f71ed191bee6fb40b954b
+  controlled: 548989d66e47130adf089c5cbe653601ccc8a861
+  benchmark_signature: df9d250036fed68df7d60a3800518b9ae8041628d25754827a78f385b0155efa
