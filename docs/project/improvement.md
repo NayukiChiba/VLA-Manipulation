@@ -25,7 +25,7 @@
 
 ### 候选库与相似度
 
-1. `training_texts` 读取 `paths.dataset_dir/<数据摘要前缀>/manifest.json`。先与 `configs/training.yaml` 的 `dataset_sha256` 比对，再检查轨迹划分。只保留存在训练轨迹的任务原句，去重检查后排序。默认有 [4 条候选](./dataset.md)，不使用正式改写、真实任务编号或相机画面挑选答案。
+1. `training_texts` 读取 `paths.dataset_dir/<数据配置摘要前缀>/manifest.json`。默认子目录是 `9351c75956afdefb`，由数据配置生成。先将清单原始字节的摘要与 `configs/training.yaml` 的 `dataset_sha256` 比对，再检查轨迹划分。只保留存在训练轨迹的任务原句，去重检查后排序。默认有 [4 条候选](./dataset.md)，不使用正式改写、真实任务编号或相机画面挑选答案。
 2. `infrastructure/policies/retrieval.py` 加载 `configs/language.yaml` 中固定的 [all-MiniLM-L6-v2 修订](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41)（Apache-2.0）。在 CPU 上推理，最多 96 个 token。按注意力掩码排除填充位置后，对最后一层序列特征取平均，再按 L2 范数归一化。
 3. 候选向量只在创建检索器时计算一次。每回合把输入编码为一个 384 维向量，`bank @ query` 产生四个余弦相似度。`score` 是第一名得分，`margin` 是第一名减第二名。`retrieval_ms` 从编码输入开始计时，包含排名与约束检查，不含加载模型和构造候选库。
 
@@ -160,7 +160,7 @@ print(paths.chunks_dir / f"{result['sha256']}.json")
 
 在 `controlled_…` 批次内选定相同任务、种子和初态。先看同一条件下 `smolvla`、`language`、`adaptive`、`combined` 四个包，再比较同一策略的 `standard` 和 `paraphrase`。可按以下顺序查明差别。
 
-1. 先按[配对规则](./protocol.md#三类条件)核对初态。比较 `result.json` 中的 `task`、`language.input`、`language.instruction`，分清环境原句、实验输入和实际送给策略的句子。`reason=matched` 才表示检索替换。
+1. 先按[配对规则](./protocol.md#三类条件)核对初态。比较 `result.json` 中的 `task`、`language.input`、`language.instruction`，分清环境原句、实验输入和实际送给策略的句子。`language.reason=matched` 才表示检索命中。顶层 `reason` 表示回合如何结束。
 2. 看 `decisions`。只有自适应和组合组记录调度，每次调用对应一项。第 `k` 次预测的记录在 `decisions[k - 1]`，实际执行的行满足 `steps.jsonl` 中 `chunk == k`。终止发生在动作段内部时，实际步数会少于该段计划长度。
 3. 同一初态下，先比较第一步动作，再定位两组第一次采用不同长度或不同动作的时刻。观察 `episode.mp4` 前后帧，检查是否选错目标、夹空、错放或仅仅变慢。控制步 `k` 完成后的画面对应从 0 编号的第 `k` 帧。终止后不再对齐。
 4. 汇总时同时列出成功和退步的场景。用[配对差值](./protocol.md#如何读配对差值)检查组合相对单项的净增益，另列检索耗时、动作块数与有效控制频率。若只有高分回退或缩短而没有成功率改善，应保留这一结果。
