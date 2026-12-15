@@ -69,7 +69,7 @@ print([(c["condition"], c["group"]) for c in cases[:15]])
 
 ## 完整基准的复跑入口
 
-准备好 [GPU 环境](../../deployment/local-gpu.md) 并跑通[基线](../control/baseline.md)后，在同一提交、同一设备和同一配置下执行。保持 Git 工作区干净，允许 `configs/platform.yaml` 和 `configs/parallel.yaml` 有未暂存的修改。这组命令面向新实验。接续已有 `db4129c` 实验用 [AutoDL 冻结版本说明](../../deployment/local-gpu.md#reproduce)。Colab `0f304fc` 只保留为预实验。
+准备好 [GPU 环境](../../deployment/local-gpu.md) 并跑通[基线](../control/baseline.md)后，在同一提交、同一设备和同一配置下执行。保持 Git 工作区干净，允许 `configs/platform.yaml`、`configs/parallel.yaml` 和 `configs/act_loader.yaml` 有未暂存的修改。这组命令面向新实验。接续已有 `db4129c` 实验用 [AutoDL 冻结版本说明](../../deployment/local-gpu.md#reproduce)。Colab `0f304fc` 只保留为预实验。
 
 ```bash
 python main.py baseline dev

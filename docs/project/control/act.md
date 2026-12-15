@@ -2,7 +2,7 @@
 
 ACT（Action Chunking with Transformers）学习从当前观测预测一段连续动作。本项目用一套权重完成四项操作。策略只看外部相机、腕部相机和 8 维本体状态。任务编号、指令、目标物体位置均不进入策略。它与 SmolVLA 的训练分布和网络结构都不同，两者的成功率差不能单独归因于语言。
 
-**想先跑通训练**，按[训练输入](#训练输入)、[分段与恢复](#分段与恢复)、[核验与导出](#check)依次操作。**想复查实现**，从[一个批次的生成过程](#batch)跟到[选模规则](#选择规则)。本页数值是默认配置和随仓库清单的统计，训练成绩以对应运行的归档为准。
+**想先跑通训练**，按[训练输入](#训练输入)、[分段与恢复](#分段与恢复)、[核验与导出](#check)依次操作。要调整数据加载进程数，在正式训练前[单独测速](#benchmark)。**想复查实现**，从[一个批次的生成过程](#batch)跟到[选模规则](#选择规则)。本页数值是默认配置和随仓库清单的统计，训练成绩以对应运行的归档为准。
 
 ## 训练输入
 
@@ -15,10 +15,57 @@ python -c "from configs import paths; print(paths.dataset_dir, paths.archive_dir
 python main.py act data check
 ```
 
-1. 保留提交号。仅 `configs/platform.yaml` 和 `configs/parallel.yaml` 可有未暂存的修改。修改代码或训练超参数会改变训练计划。[并行开关](./configuration.md#parallel)只影响评测，ACT 参数仍按步更新。
+1. 保留提交号。仅 `configs/platform.yaml`、`configs/parallel.yaml` 和 `configs/act_loader.yaml` 可有未暂存的修改。修改代码或训练超参数会改变训练计划。[回合并行开关](./configuration.md#parallel)只影响评测，ACT 训练数据预取单独配置。
 2. 核对两处路径。训练从 `dataset_dir` 读取示范，向 `archive_dir/training/` 写状态与权重。云端归档可能位于仓库之外，见[目录与迁移](../usage/reproduction.md)。
 3. 对照[四任务示范](./dataset.md#check)。清单应为 165 条轨迹、26,944 帧，摘要与 `configs/training.yaml` 的 `dataset_sha256` 完全一致。训练入口还会再校验一次。缺文件先回到[下载与解码](./dataset.md#prepare)。
 4. 若需在线记录，开训前按 [SwanLab 指南](../../deployment/tracking.md)检查凭据。默认 `training_mode: auto` 在缺少凭据时使用离线日志。模型、优化器和随机数状态由训练归档保存。
+
+## 选择数据加载进程数 {#benchmark}
+
+默认由一个进程同步读取示范并训练。若 GPU 经常等待读盘，可让 CPU 工作进程提前读取双相机图像、状态和动作。**始终只有一个训练进程持有模型、执行反向传播并更新参数**。多进程只改变数据准备方式，正式训练仍按相同种子和绝对步号抽样，每步处理 16 个样本，共更新 8,000 步。
+
+### 先在目标设备上测速
+
+确认 `act data check` 已通过、视觉骨干权重已准备好，且没有其他任务占用这张卡。进入已激活环境的仓库根目录，执行一次下列命令。
+
+```bash
+python main.py act benchmark
+```
+
+命令从 [`configs/act_loader.yaml`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/configs/act_loader.yaml) 读取设置，不需要额外参数。
+
+| 字段 | 默认值 | 用途 |
+| --- | --- | --- |
+| `workers` | `0` | 正式训练和恢复时额外启动的 CPU 进程数。0 表示主进程同步读取 |
+| `candidates` | `[0, 1, 2, 4, 8]` | 依次测速的工作进程数，0 是同步参照。组与组之间不同时运行 |
+| `warmup` | `20` | 每组先执行的预热更新数，排除加载器启动及 CUDA 初始化耗时 |
+| `steps` | `100` | 每组预热后计时的更新数。正式训练预算由 `configs/training.yaml` 的 `steps` 单独控制 |
+
+每组重置随机种子并重新创建 ACT 和 AdamW，使用相同的示范批次实际更新网络。默认五组各运行 120 步，共 600 步，其中每组后 100 步计时。测速权重不用于正式训练，测速也不改变现有训练进度。完整复现不会自动执行这组额外测试。
+
+### 判断是否值得开启
+
+终端先打印 `benchmark=act_<编号> commit=<提交>`。每次测速单独写到 `paths.archive_dir/benchmarks/act_<编号>/`。查看该目录的 `result.json`，用 `updates_per_second` 比较每秒完成的优化器更新数，再结合 `gpu_utilization_pct` 和 `peak_gpu_memory_mib` 查看整卡平均利用率及采样到的显存峰值。`peak_allocated_bytes` 是本进程 PyTorch 的显存分配峰值。只看到一瞬间的 GPU 利用率，无法判断每步节省了多少时间。
+
+| 文件 | 用途 |
+| --- | --- |
+| `plan.json` | 核对执行提交、示范摘要、训练与加载配置 |
+| `workers_N.json` | 核对 N 个工作进程时的吞吐、显存和逐步训练记录 |
+| `gpu_N.csv` | 按时间查看该组 GPU 利用率和显存变化 |
+| `result.json` | 对比全部候选的汇总及建议值 `recommended_workers` |
+
+推荐规则在正进程数中比较，取吞吐达到其中最快值 **98%** 的最小进程数，避免为少量提升占用过多 CPU。再与 `workers=0` 的同步参照比较。如果同步更快，可以继续用 0。增加进程数会增加内存、共享内存和文件句柄消耗，遇到共享内存不足时先降低 `candidates` 里的最大进程数。
+
+### 采用测速结果
+
+测速不会改写配置或自动启动训练。将 `workers` 设置为选定值后，按下节训练。也可仅对本次命令覆盖配置。下面假设选定 2 个工作进程，先跑到第一个断点，再恢复至完整预算。**2 只用于演示命令**，应按本机结果替换。这组命令和下节默认训练示例任选一组。
+
+```bash
+VLA_ACT_LOADER_WORKERS=2 python main.py act train --until 1000
+VLA_ACT_LOADER_WORKERS=2 python main.py act resume
+```
+
+进程变量只作用于它所在的那条命令。多进程训练在 `training/act_<摘要>/loader.json` 留下实际设置。预取进程数不参与训练签名，恢复时保持原设置并保留该文件。测速目录的 `act_…` 编号只用于找回测速记录，下面的 `ACT_RUN` 取自正式训练目录。
 
 ## 分段与恢复
 
@@ -36,7 +83,7 @@ python main.py act train --until 1000
 
 ```text
 SwanLab <online 或 offline> run=<记录编号> start=0
-act_<16位摘要> start 0 stop 1000
+act_<16位摘要> start 0 stop 1000 loader_workers <工作进程数>
 ACT step=1/8000 train/loss=<数值> train/norm=<数值> ...
 checkpoint 1000 <状态文件的完整摘要>
 ```
@@ -64,6 +111,9 @@ for plan_file in sorted(root.glob("act_*/plan.json")):
     signature = sha256(raw).hexdigest()
     assert folder.name == "act_" + signature[:16]
     print(folder.name, plan["commit"], plan["dataset"]["sha256"])
+    loader = folder / "loader.json"
+    if loader.is_file():
+        print("loader_workers", json.loads(loader.read_bytes())["workers"])
     records = sorted(folder.glob("step_*.json"))
     if records:
         last = json.loads(records[-1].read_bytes())
@@ -80,6 +130,7 @@ for plan_file in sorted(root.glob("act_*/plan.json")):
 | 文件 | 保存时机与内容 | 使用方式 |
 | --- | --- | --- |
 | `plan.json` | 启动时写入冻结的训练协议 | 恢复时与当前计划逐字节对照 |
+| `loader.json` | 当前版开始训练时记录实际工作进程数，同步模式为 0 | 恢复、换检出前核对 `workers` |
 | `state_01000_<16位摘要>.pt` 等 8 份 | 每 1,000 步保存网络、AdamW、CPU 和 CUDA 随机数状态、步号、历史、验证与累计用时 | 用于继续更新参数 |
 | `step_01000.json` 等 8 份 | 状态文件完成后，写其名称、完整 SHA-256、计划签名、设备、累计秒数、历史和验证 | 恢复先查最新索引。离线读取曲线用 `history` 和 `validation` |
 | `act_02000_<12位摘要>.safetensors` 等 4 份 | 每 2,000 步验证后写候选模型参数 | 用于候选回放、正式评测与推理，缺少优化器和随机数状态 |
@@ -141,7 +192,9 @@ print(window(255, manifest["lengths"]["8"], cfg["chunk_size"]))
 
 第二行输出 `(259, 46)`。以轨迹 8 的第 255 帧（从 0 开始）为起点，剩余可用动作是第 255 至 258 帧，终点 259 不包含在窗口内。50 步的目标中有 4 步有效、46 步填充，绝不能读入下一条轨迹。
 
-[`Demonstrations.batch`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/datasets/batches.py) 以只读内存映射打开轨迹数组，[`Transform.observations`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/datasets/transforms.py) 在目标设备上变换输入。下表列出默认一个批次进入网络前的张量。
+[`training_batches`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/datasets/prefetch.py) 在主进程按绝对步号生成每批索引。同步模式直接调用 `Demonstrations.batch`。开启预取后，PyTorch `DataLoader` 用 `spawn` 启动 CPU 工作进程，每个进程可预取两批，加载器使用独立的随机数生成器。主进程按采样顺序接收批次，即使后一个批次先读完，也不会颠倒更新顺序。
+
+[`RawBatches`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/datasets/batches.py) 以只读内存映射打开轨迹数组，保留 `uint8` 双相机图像以减少跨进程传输。主进程的 `Demonstrations.prepare` 将批次移到 GPU，调用 [`Transform.observations`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/datasets/transforms.py) 变换输入。下表列出默认一个批次进入网络前的张量。
 
 | 键 | 形状与类型 | 处理 |
 | --- | --- | --- |
@@ -159,7 +212,7 @@ print(window(255, manifest["lengths"]["8"], cfg["chunk_size"]))
 
 1. **生成预测。** 两路相机共用 ResNet18。训练时变分编码器利用状态和有效的示范动作估计潜变量分布。Transformer 结合采样的潜变量、当前状态和视觉特征，输出 50 个七维动作。推理时潜变量取全零，无需提供未来动作。
 2. **计算损失。** `train/l1_loss` 是标准化预测与目标在全部有效动作元素上的平均绝对误差。`train/kld_loss` 把相对标准正态分布的 KL 散度逐潜变量维求和，再对批次取均值。默认 `train/loss = train/l1_loss + 10 × train/kld_loss`。这是连续动作回归，仿真成功率需从独立闭环评测取得。
-3. **更新参数。** [`optimize`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/training/act_steps.py) 清空梯度，检查损失有限后反向传播。按全局梯度范数上限 1 裁剪，再执行 AdamW。记录的 `train/norm` 是裁剪前的范数，超过 1 本身并不表示裁剪失效。
+3. **更新参数。** [`optimize_batch`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/training/act_steps.py) 清空梯度，检查损失有限后反向传播。按全局梯度范数上限 1 裁剪，再执行 AdamW。记录的 `train/norm` 是裁剪前的范数，超过 1 本身并不表示裁剪失效。
 4. **验证、保存与记录。** 到验证步先计算误差并写候选，再按保存周期写状态和索引，最后记录本步标量。时间统计来自分段训练循环，含批次读取及验证，恢复前保存的累计秒数会延续。安装、模型初始化和断开等待不计入这段时间。
 
 | 默认配置项 | 数值 | 约束或影响 |
@@ -225,6 +278,7 @@ print(events[-4:])
 | 排查目标 | 文件与函数 | 核对位置 |
 | --- | --- | --- |
 | 参数传到了哪里 | `launchers/args/training/act.py` 的 `register`、`launchers/cli.py` 的 `main` | 子命令、`--until`、运行编号、导出目录 |
+| 如何测速与预取 | `infrastructure/training/benchmark.py` 的 `benchmark`、`infrastructure/datasets/prefetch.py` 的 `training_batches` | 每组预热与计时范围、采样顺序、预取深度和推荐进程数 |
 | 为什么生成了新编号 | `api/_wiring.py` 的 `train`、`application/use_cases/training/session.py` 的 `train_session` | 数据摘要、有效训练配置、提交号 |
 | 如何分段 | `infrastructure/training/act_training.py` 的 `fit`、`application/use_cases/training/optimization.py` 的 `train_segment` | 起止步号、更新与验证顺序、`choose_checkpoint` |
 | 断点与候选如何落盘 | `infrastructure/training/checkpoints.py` 的 `save_state`、`restore`、`save_candidate` | 索引签名、状态摘要和候选文件 |
@@ -239,6 +293,7 @@ print(events[-4:])
 | 已存在同配置训练 | 先查归档。未完成用 `resume`，已完成用 `check`。独立重跑应使用分开的归档根目录 |
 | 没有完全匹配的恢复计划 | 比较 `git rev-parse HEAD`、`plan.json`、`act data check` 和生效的 `archive_dir`。旧实验按[冻结版本说明](../../deployment/local-gpu.md#reproduce)恢复 |
 | 训练中断后 `act check` 找不到结果 | 先查 `step_*.json` 确定进度。确认未在写入后恢复到完整预算，检查生成的 `result.json` |
+| 恢复时提示 `loader.json` 归档冲突 | 核对原记录和 `VLA_ACT_LOADER_WORKERS` 是否一致，以原进程数恢复。不要删除或改写原记录 |
 | 非有限损失或梯度 | 保留报错步号，利用采样示例复建当步轨迹和帧号，检查原数组有限性、训练统计与上次断点 |
 | 导出找不到基座文件 | 在同一环境先运行 `python main.py baseline describe`。确认本机已有对应修订的 SmolVLA 文件，再执行 `act save` |
 

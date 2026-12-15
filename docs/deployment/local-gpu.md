@@ -112,7 +112,7 @@ git status --short
 1. PyTorch 的可用性和设备数应为 `True 1`。`nvidia-smi` 显示主机驱动信息，`torch.version.cuda` 显示当前环境中的 PyTorch 构建信息。
 2. 复查 `download --training` 的 [JSON 字段](./index.md#resources)。`device.renderer` 应指向实际 NVIDIA GPU。`act data check` 应回显 165 条示范、26,944 帧和与训练配置相同的清单摘要。
 3. 在单回合目录打开 `initial.png`、`terminal.png` 和 `episode.mp4`。确认两路画面正常、动作可见。要验证固定初态的可重复性，再做[两次独立复跑](./index.md#baseline)。
-4. `git status --short` 应为空，或只显示 `configs/platform.yaml` 和 `configs/parallel.yaml` 中一项或两项的未暂存修改（状态为 ` M`）。批量评测、训练和当前版完整流程都执行这项检查。其他改动需在开发机提交并在独立、干净的检出中运行。若设备上还有旧任务在跑，保持该检出不变。
+4. `git status --short` 应为空，或只显示 `configs/platform.yaml`、`configs/parallel.yaml` 和 `configs/act_loader.yaml` 的未暂存修改（状态为 ` M`）。批量评测、训练和当前版完整流程都执行这项检查。其他改动需在开发机提交并在独立、干净的检出中运行。若设备上还有旧任务在跑，保持该检出不变。
 
 ## 5　启动新实验或继续已有进度 {#resume}
 
