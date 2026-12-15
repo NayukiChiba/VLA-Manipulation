@@ -1,4 +1,5 @@
+# SmolVLA 使用公开权重做推理。策略与视觉语言骨干分别锁定 Hugging Face 提交。
 repo: lerobot/smolvla_libero
-revision: 1611e7bf8e0769ca05e39c7604fdee32a96dd82d
-vlm_revision: 4cde9d208e19519c36917aa170fffc7e381aa0ad
-device: cuda
+revision: 1611e7bf8e0769ca05e39c7604fdee32a96dd82d  # 策略权重、动作块参数与预处理配置
+vlm_revision: 4cde9d208e19519c36917aa170fffc7e381aa0ad  # 视觉语言骨干和分词器
+device: cuda  # 正式评测与安装自检要求 CUDA，单回合调试可用 --device 指定设备

@@ -1,7 +1,10 @@
+# 固定上游示范版本。每个任务按完整轨迹划分训练集和验证集，避免相邻帧跨集合。
 repo: lerobot/libero
 revision: a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4
-split_seed: 42
-validation_fraction: 0.2
+split_seed: 42  # 与轨迹编号共同决定划分顺序
+validation_fraction: 0.2  # 各任务约 20% 的轨迹用于验证，实际条数按任务取整
+
+# 按原文精确匹配上游任务。更改来源、划分或指令后须重新核对 training.yaml 的清单摘要。
 instructions:
   libero_spatial: pick up the black bowl between the plate and the ramekin and place it on the plate
   libero_object: pick up the alphabet soup and place it in the basket
