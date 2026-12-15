@@ -1,4 +1,4 @@
-"""仅上传数值指标，不收集源代码、终端、硬件及路径。"""
+"""区分训练现场记录与事后复算，限制环境采集范围。"""
 
 import os
 from contextlib import contextmanager
@@ -16,6 +16,7 @@ def experiment(
     directory: Path,
     *,
     resume_id: str | None = None,
+    training: bool = False,
 ):
     """在指定项目中记录显式提供的指标，退出时刷新日志并清理临时凭据。
 
@@ -26,6 +27,7 @@ def experiment(
         env: 本机凭据来源。
         directory: SDK 的日志目录。
         resume_id: 恢复时经本地记录确认的云端实验编号。
+        training: 仅在实际训练进程采集设备、依赖及训练标准输出。
     """
     mode = settings["mode"]
     if mode not in ("offline", "online") or settings["project"] != "VLA-Manipulation":
@@ -45,15 +47,15 @@ def experiment(
     privacy = swanlab.Settings(
         interactive=False,
         probe=swanlab.Settings.Probe(
-            hardware=False,
+            hardware=training,
             runtime=False,
-            requirements=False,
+            requirements=training,
             conda=False,
             git=False,
             swanlab=False,
-            monitor=False,
+            monitor=training,
         ),
-        terminal=swanlab.Settings.Terminal(proxy_type="none"),
+        terminal=swanlab.Settings.Terminal(proxy_type="stdout" if training else "none"),
     )
     directory.mkdir(parents=True, exist_ok=True)
     previous = os.environ.get("SWANLAB_API_KEY")

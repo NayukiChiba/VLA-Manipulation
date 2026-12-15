@@ -85,20 +85,16 @@ def fit(protocol: dict, cache: Path, folder: Path, resume: bool, stop: int) -> d
         del state
     publish(folder / "plan.json", plan)
     started = perf_counter()
-    print(folder.name, "start", start, "stop", stop, flush=True)
 
     def update(step):
 
         history.append(optimize(policy, optimizer, demos, train, cfg, step))
-        if step == 1 or step % 100 == 0:
-            print(history[-1], flush=True)
 
     @torch.inference_mode()
     def validate(step):
         total, count = evaluate_actions(policy, demos, val, size)
         record = save_candidate(folder, policy, step, total, count)
         validation.append(record)
-        print(record, flush=True)
 
     def checkpoint(step):
         save_state(
@@ -112,7 +108,8 @@ def fit(protocol: dict, cache: Path, folder: Path, resume: bool, stop: int) -> d
             elapsed + perf_counter() - started,
         )
 
-    with training_log(folder, signature, cfg, start) as log:
+    with training_log(folder, signature, cfg, start, commit=protocol["commit"]) as log:
+        print(folder.name, "start", start, "stop", stop, flush=True)
 
         def report(step):
             record = (

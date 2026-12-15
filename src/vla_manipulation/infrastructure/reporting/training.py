@@ -1,7 +1,9 @@
 """ACT 的在线训练曲线与离线日志。"""
 
 import os
+import platform
 from contextlib import contextmanager
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from dotenv import dotenv_values
@@ -13,7 +15,7 @@ from src.vla_manipulation.infrastructure.storage.study_store import publish
 
 
 @contextmanager
-def training_log(folder: Path, signature: str, cfg: dict, start: int):
+def training_log(folder: Path, signature: str, cfg: dict, start: int, *, commit: str):
     """在同一训练归档中保存日志与恢复编号。
 
     Args:
@@ -21,6 +23,7 @@ def training_log(folder: Path, signature: str, cfg: dict, start: int):
         signature: 训练计划 SHA-256。
         cfg: 当前实际训练配置。
         start: 已完成的更新步号。
+        commit: 本次实际执行的代码版本。
     """
     mode = swanlab_config["training_mode"]
     if mode == "auto":
@@ -33,6 +36,11 @@ def training_log(folder: Path, signature: str, cfg: dict, start: int):
     settings = {**swanlab_config, "mode": mode}
     root = folder / "swanlab"
     receipt = root / "online.id"
+    # SDK 会将日志目录打印到标准输出，外置归档的绝对路径可能包含用户名。
+    if root.absolute().is_relative_to(Path.cwd()):
+        log_dir = root.absolute().relative_to(Path.cwd())
+    else:
+        log_dir = Path("outputs/runs/tracking") / folder.name
     previous = (
         receipt.read_text().strip() if mode == "online" and receipt.is_file() else None
     )
@@ -40,17 +48,58 @@ def training_log(folder: Path, signature: str, cfg: dict, start: int):
         raise ValueError("SwanLab 实验编号为空")
     public = {
         k: cfg[k]
-        for k in ("steps", "batch_size", "seed", "lr", "save_every", "validate_every")
+        for k in (
+            "steps",
+            "batch_size",
+            "seed",
+            "lr",
+            "save_every",
+            "validate_every",
+            "backbone_lr",
+            "weight_decay",
+            "clip_norm",
+            "kl_weight",
+            "validation_samples",
+            "chunk_size",
+            "n_action_steps",
+            "dataset_sha256",
+            "vision_weights",
+            "image_mean",
+            "image_std",
+        )
     }
-    public["sha256"] = signature
+    public.update(
+        sha256=signature,
+        commit=commit,
+        python=platform.python_version(),
+        os=platform.system(),
+        arch=platform.machine(),
+        policy="ACT",
+    )
+    for package in ("lerobot", "torch", "torchvision", "numpy", "swanlab", "protobuf"):
+        try:
+            public[package] = version(package)
+        except PackageNotFoundError:
+            continue
     with experiment(
-        folder.name, public, settings, paths.env_file, root, resume_id=previous
+        folder.name,
+        public,
+        settings,
+        paths.env_file,
+        log_dir,
+        resume_id=previous,
+        training=True,
     ) as run:
         if mode == "online":
             publish(receipt, run.id.encode())
         print(f"SwanLab {mode} run={run.id} start={start}", flush=True)
 
         def log(update, validation=None):
-            run.log(training_metrics(update, validation), step=update["step"])
+            metrics = training_metrics(update, validation)
+            step = update["step"]
+            run.log(metrics, step=step)
+            if step == start + 1 or step % 100 == 0 or validation is not None:
+                fields = " ".join(f"{k}={v:.6g}" for k, v in metrics.items())
+                print(f"ACT step={step}/{cfg['steps']} {fields}", flush=True)
 
         yield log
