@@ -13,19 +13,21 @@
 
 正式实验按 [AutoDL 单卡清单](../deployment/local-gpu.md#reproduce) 从 `db4129c` 执行。Colab `0f304fc` 是早期预实验，结果分开保存。每个任务的状态 0 留给单回合验证，1–10、11–20、21–30 分配给种子 42、43、44，31–45 留给受控比较，46–49 留给开发。在锁定版本的初始状态文件中，Spatial、Long 各任务有 100 条，Object、Goal 各有 50 条。每回合重新构建环境并硬重置，稳定 10 步，按 20 Hz 相对控制执行。Spatial、Object、Goal、Long 的上限依次为 280、280、300、520 步。
 
-在仓库根目录运行 `uv run --no-sync python main.py study --plan` 可离线核对清单。以下直接调用 `study` 的示例用于[Colab 独立评测](../deployment/colab.md)，正式复跑使用上面的单卡命令。确认仓库干净、NVIDIA EGL 探针通过、锁定资产与权重已缓存后执行。切换代码版本会生成新清单，务必用原始提交续跑。
+在仓库根目录可以用 `baseline plan` 离线核对清单。其余命令使用已通过自检的 GPU 环境。示例按当前提交执行，复跑冻结版本请使用[原始入口](../deployment/local-gpu.md#reproduce)。
 
 ```bash
-export HF_HUB_OFFLINE=1
-"$UV_PROJECT_ENVIRONMENT/bin/python" main.py study --development
-"$UV_PROJECT_ENVIRONMENT/bin/python" main.py study --development
+python main.py baseline plan
+python main.py baseline dev
+python main.py baseline dev
+python main.py baseline run --limit 10
+python main.py baseline run
 ```
 
-第一次在每套件任务 0 的状态 46 运行，第二次逐文件复核四个归档。开发记录以 `dev_` 开头。正式评测执行 `"$UV_PROJECT_ENVIRONMENT/bin/python" main.py study`，可加 `--limit 10` 限制本次新增条数。只启动一个写入进程。
+第一次开发运行使用每套件任务 0 的状态 46，第二次复核四个已有归档。开发记录以 `dev_` 开头。先用 `--limit 10` 新增最多十个基准回合，再按同一份清单继续。只启动一个写入进程。
 
 ### 归档与异常
 
-项目目录下的 `outputs/studies/benchmark_<摘要>/plan.json` 包含提交、权重、默认值和完整任务清单。回合包的文件名同时标记组、条件、套件、任务、种子、状态。包内 `config.json` 记录覆盖后的实际设置，`result.json` 给出进程会话、原始指令、初态、终止原因、耗时与显存。双视角回放先解码检查，再与逐步日志、首末帧一起写入压缩包，按 `manifest.json` 校验。回读后将临时文件改名为正式包。
+默认的 `outputs/runs/studies/benchmark_<摘要>/plan.json` 包含提交、权重、默认值和完整任务清单。回合包的文件名同时标记组、条件、套件、任务、种子、状态。包内 `config.json` 记录覆盖后的实际设置，`result.json` 给出进程会话、原始指令、初态、终止原因、耗时与显存。双视角回放先解码检查，再与逐步日志、首末帧一起写入压缩包，按 `manifest.json` 校验。回读后将临时文件改名为正式包。
 
 异常按会话存入 `errors/`，停止本次进程。续跑时忽略未完成的临时包。已命名包损坏会报错，应保留故障副本，复查后移出清单目录再按原条件补测。禁止直接修改结果或更换样本。开发和正式样本分开统计。
 
@@ -51,13 +53,13 @@ export HF_HUB_OFFLINE=1
 
 `configs/controlled.yaml` 按套件各列出五个改写。种子 42、43、44 分别取状态 31–35、36–40、41–45。每个种子内部按初态顺序选取改写，故每个改写对应三个初态。开发联调只取状态 46 和开发改写。ACT 与四组 VLA 共享场景，ACT 无语言输入，改写条件相当于一次重复性检查。换词和降光分别评测，不叠加。
 
-在[训练](./act.md)结束后，从 Drive 的 `outputs/training` 获取实际训练目录名并设置环境变量 `ACT_RUN`。保留项目本地示范清单供检索器校验，确保 MiniLM 和基座均已缓存。每段执行前核对代码版本与工作区。下列命令在已启动项目环境的 Colab 终端顺序执行。
+完成[训练](./act.md)后，将 `ACT_RUN` 换成 `act_…` 编号。保留示范清单供检索器校验，确保 MiniLM 和基座均已缓存。逐段核对工作区与清单。
 
 ```bash
-python main.py ablate --plan
-python main.py ablate --act-run "${ACT_RUN:?}" --development --curve
-python main.py ablate --act-run "$ACT_RUN" --development
-python main.py ablate --act-run "$ACT_RUN"
+python main.py ablate plan
+python main.py act curve ACT_RUN
+python main.py ablate pilot ACT_RUN
+python main.py ablate run ACT_RUN
 ```
 
 1. 离线核对 900 条样本。后续实际运行才绑定训练编号、验证选模、权重 SHA-256 与归一化统计。
@@ -80,10 +82,10 @@ python main.py ablate --act-run "$ACT_RUN"
 
 ## 独立复算
 
-使用包含 `audit` 的主线目录读取已下载的回合包，或在 Colab 上另建一个只读工作区。保持目录名称与 `plan.json` 一致。该命令无需加载模型或启动仿真。举例使用本次实验清单。
+使用 `audit` 读取持久化的回合包。保持目录名称与 `plan.json` 一致。该命令无需加载模型或启动仿真。以下假设已将本次完整归档复制到默认路径。
 
 ```bash
-study=/root/autodl-tmp/VLA-Manipulation-archive/outputs/studies/benchmark_b6ca1929ef97b1f5
+study=outputs/runs/studies/benchmark_b6ca1929ef97b1f5
 python main.py audit "$study" --progress
 python main.py audit "$study"
 ```

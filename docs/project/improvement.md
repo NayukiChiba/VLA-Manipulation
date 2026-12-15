@@ -14,7 +14,7 @@
 
 ### 指令开发验证
 
-在 Colab 的项目环境中运行 `python main.py check-language`。依据[训练清单](./dataset.md)提取 4 条有示范的训练指令。使用 [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41)（Apache-2.0）编码，按注意力掩码对非填充位置求均值，再按 L2 范数归一化。候选向量只计算一次。每回合从输入文本得到一个 384 维向量，点积得到余弦相似度。
+在准备好示范与编码器的项目环境中运行 `python main.py check-language`。依据[训练清单](./dataset.md)提取 4 条有示范的训练指令。使用 [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41)（Apache-2.0）编码，按注意力掩码对非填充位置求均值，再按 L2 范数归一化。候选向量只计算一次。每回合从输入文本得到一个 384 维向量，点积得到余弦相似度。
 
 保留预设阈值。最高分至少为 0.65，且高于第二名至少 0.06。即使高分，输入也必须能完整解析出与候选相同的操作约束。规则只覆盖本项目的有限词表。简单礼貌语可以跳过，未解析的修饰、额外物体和否定表达均导致回退。下层仍可看到完整原句。规则不利用任务序号，也不从测试画面挑选候选。
 
@@ -25,7 +25,7 @@
 
 例如把“放到篮子里”改成“放到篮子旁”时，句向量最高分仍为 0.977，领先 0.215。仅凭得分会把目标位置改错，约束检查保留了 `beside the basket`。该结果只说明开发文本在这套词表内的表现。它不能保证下层策略能完成操作，也不能用于推断任意英语表达的泛化能力。
 
-开发运行 SHA-256 为 `7321180371094b13eda8e8dc9527386233c54c51cefcc0dc43e49db9601562a6`，记录在 `outputs/language/`。Colab 低优先级单线程 CPU 上的 28 条输入处理时间中位数为 23.60 ms，不含模型加载和候选编码。当时 GPU 正在执行基准，正式评测将重新记录每条指令的开销。
+开发运行 SHA-256 为 `7321180371094b13eda8e8dc9527386233c54c51cefcc0dc43e49db9601562a6`，记录在 `outputs/runs/diagnostics/instructions/`。Colab 低优先级单线程 CPU 上的 28 条输入处理时间中位数为 23.60 ms，不含模型加载和候选编码。当时 GPU 正在执行基准，正式评测将重新记录每条指令的开销。
 
 ## 假设二　抓取时更快更新动作
 
@@ -44,8 +44,10 @@
 
 按最早事件的步号截断当前块，最短 3 步，最长 10 步。同一步两种信号同时出现时记为夹爪触发。下次只继承已执行前缀的夹爪符号。环境提前终止时直接结束。生成仍为 50 步。
 
+将 `DEV` 换成 `baseline dev` 生成的 `dev_…` 目录名。诊断记录位于 `outputs/runs/diagnostics/action_chunks/`。
+
 ```bash
-python main.py check-schedule /content/drive/MyDrive/VLA-Manipulation/outputs/studies/dev_0b911c29adcd5d1a
+python main.py check-schedule outputs/runs/studies/DEV
 ```
 
 下表为 `cb9a264` 对 4 个独立开发回合的逐块回放。每次进入下一块时按原轨迹恢复历史。只计会让现有片段变短的事件。
