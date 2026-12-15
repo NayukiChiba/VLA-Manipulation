@@ -224,8 +224,8 @@ outputs/
 /outputs/records/*
 !/outputs/records/README.md
 !/outputs/records/SHA256SUMS
-!/outputs/records/m1-first.json
-!/outputs/records/m1-repeat.json
+!/outputs/records/baseline-first.json
+!/outputs/records/baseline-repeat.json
 !/outputs/records/smolvla.json
 !/outputs/records/dataset.json
 !/outputs/records/language.json
@@ -391,6 +391,6 @@ release/
 /configs/snapshots/
 /.cache/
 
-# 独立私有课程论文仓库与本地署名
+# 独立私有仓库与本地身份文件
 /VLA-Manipulation-reports/
 identity.local.tex
