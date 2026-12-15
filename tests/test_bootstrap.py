@@ -70,7 +70,7 @@ def test_download_flags_and_lightweight_help():
 @pytest.mark.parametrize("existing", [True, False])
 def test_prepare_training(monkeypatch, existing):
     from configs import training_config
-    from src.vla_manipulation.api.runtime import preflight
+    from src.vla_manipulation.api import _wiring as preflight
 
     calls = []
 

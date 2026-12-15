@@ -6,8 +6,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from configs import paths, reproduction_config, training_config
-from src.vla_manipulation.api._wiring import read_study
-from src.vla_manipulation.api._wiring import study as baseline_plan
 from src.vla_manipulation.application.use_cases.training.optimization import (
     choose_checkpoint,
 )
@@ -42,7 +40,7 @@ def _load_training(folder: Path, protocol: dict):
     return record
 
 
-def _curve(studies: Path, protocol: dict, record: dict):
+def _curve(studies: Path, protocol: dict, record: dict, read_study):
     curve = []
     for ref in record["validation"]:
         matches = []
@@ -68,7 +66,7 @@ def _curve(studies: Path, protocol: dict, record: dict):
     return curve
 
 
-def figures(root: Path, study: str) -> dict:
+def render_figures(root: Path, study: str, *, read_study, baseline_plan) -> dict:
     """在归档目录内关联两种正式实验和 ACT 训练，验证完毕才输出。
 
     Args:
@@ -87,7 +85,7 @@ def figures(root: Path, study: str) -> dict:
         training_version = reproduction_config["training"]
     else:
         signature = sha256(
-            canonical({**baseline_plan(plan=True), "commit": version})
+            canonical({**baseline_plan(), "commit": version})
         ).hexdigest()
         training_version = version
     base, original = read_study(source / ("benchmark_" + signature[:16]))
@@ -96,7 +94,7 @@ def figures(root: Path, study: str) -> dict:
     if not protocol["act"]["run"].isidentifier():
         raise ValueError("无效的 ACT 训练编号")
     record = _load_training(root / "training" / protocol["act"]["run"], protocol)
-    curve = _curve(source, protocol, record)
+    curve = _curve(source, protocol, record, read_study)
     output = paths.output_dir / "figures" / study
     assets = {}
 

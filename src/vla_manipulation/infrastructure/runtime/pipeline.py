@@ -1,12 +1,12 @@
-"""使用冻结的工程版本顺序复现两类正式实验。"""
+"""绑定本地检出、进程和断点，执行并核验各阶段输出。"""
 
 import json
 import os
+from collections.abc import Callable
 from hashlib import sha256
 from pathlib import Path
 
 from configs import paths, reproduction_config, training_config
-from src.vla_manipulation.api._wiring import audit, design, study
 from src.vla_manipulation.application.use_cases.execution.reproduction import (
     STAGES,
     sequence,
@@ -77,7 +77,9 @@ def _training(folder: Path, root: Path, version: str) -> dict:
     return ref
 
 
-def reproduce(through: str = "controlled", plan: bool = False) -> dict:
+def run_pipeline(
+    through: str, plan: bool, *, study: Callable, design: Callable, audit: Callable
+) -> dict:
     """展示或逐段执行完整实验。
 
     Args:

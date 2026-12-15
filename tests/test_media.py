@@ -113,7 +113,11 @@ def test_wording_missing_or_successful():
 
 @pytest.mark.parametrize("failed", [True, False])
 def test_wording_diagnostics_isolated(tmp_path, monkeypatch, failed):
-    api = importlib.import_module("src.vla_manipulation.api.reporting.media")
+    from src.vla_manipulation.api import _wiring as api
+
+    renderer = importlib.import_module(
+        "src.vla_manipulation.infrastructure.reporting.media"
+    )
     block = rows()
     for row in block.values():
         row.update(steps=42, reason="timeout", video_sha256="sha")
@@ -121,8 +125,10 @@ def test_wording_diagnostics_isolated(tmp_path, monkeypatch, failed):
         block[cell].update(sample)
     samples = list(block.values())
     monkeypatch.setattr(api, "read_study", lambda _: ({"signature": "sig"}, samples))
-    monkeypatch.setattr(api, "pair_rows", lambda _: {("libero_10", 0, 42, 31): block})
-    monkeypatch.setattr(api, "paths", SimpleNamespace(output_dir=tmp_path))
+    monkeypatch.setattr(
+        renderer, "pair_rows", lambda _: {("libero_10", 0, 42, 31): block}
+    )
+    monkeypatch.setattr(renderer, "paths", SimpleNamespace(output_dir=tmp_path))
 
     def render(root, items, path):
         path.write_bytes(b"fixture")

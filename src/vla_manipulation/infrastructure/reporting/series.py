@@ -11,7 +11,6 @@ from configs import (
     swanlab_config,
     training_config,
 )
-from src.vla_manipulation.api._wiring import audit
 from src.vla_manipulation.domain.reporting.series import (
     evaluation_points,
     numeric,
@@ -21,7 +20,7 @@ from src.vla_manipulation.infrastructure.reporting.tracking import sync_series
 from src.vla_manipulation.infrastructure.storage.study_store import canonical, publish
 
 
-def series(kind: str, source: Path) -> tuple[str, list]:
+def series(kind: str, source: Path, audit) -> tuple[str, list]:
     """从指定数据源重建可追溯的数字序列，禁止从半成品获取成绩。"""
     if kind == "language":
         raw = source.read_bytes()
@@ -55,7 +54,7 @@ def series(kind: str, source: Path) -> tuple[str, list]:
     raise ValueError("不支持该记录来源")
 
 
-def track(kind: str, source: Path, online: bool = False) -> dict:
+def record_series(kind: str, source: Path, online: bool, *, audit) -> dict:
     """先保存可复算标量，再记录实验。
 
     Args:
@@ -63,7 +62,7 @@ def track(kind: str, source: Path, online: bool = False) -> dict:
         source: 证据文件或目录。
         online: 显式要求上传到独立项目。
     """
-    digest, points = series(kind, source)
+    digest, points = series(kind, source, audit)
     settings = dict(swanlab_config)
     if online:
         settings["mode"] = "online"

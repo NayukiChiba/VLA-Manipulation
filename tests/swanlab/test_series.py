@@ -39,7 +39,8 @@ def test_reject_incomplete():
 def test_track_once(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from src.vla_manipulation.api.reporting import tracking
+    from src.vla_manipulation.api import track
+    from src.vla_manipulation.infrastructure.reporting import series as tracking
 
     calls = []
     monkeypatch.setattr(
@@ -55,7 +56,7 @@ def test_track_once(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(tracking, "swanlab_config", {"mode": "offline"})
     for online in (False, False, True, True):
-        assert tracking.track("language", tmp_path, online) == {"points": 1}
+        assert track("language", tmp_path, online) == {"points": 1}
     assert calls == ["offline", "online"]
 
 

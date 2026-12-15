@@ -1,23 +1,21 @@
-"""在正式计时前独立准备资产并检查各类模型。"""
+"""按固定顺序验证训练资产，缺少示范时才请求下载。"""
 
-from configs import (
-    evaluation_config,
-    model_config,
-    training_config,
-)
-from src.vla_manipulation.infrastructure.datasets.cache import prepare_data
-from src.vla_manipulation.infrastructure.policies.language import check_language
-from src.vla_manipulation.infrastructure.policies.snapshot import describe_model
-from src.vla_manipulation.infrastructure.runtime.preflight import cache_backbone, probe
-from src.vla_manipulation.infrastructure.simulation.baseline import run
+from collections.abc import Callable, Mapping
 
 
-def prepare_training() -> dict:
-    """核对设备、开发回合、数据、语言与视觉骨干缓存。
-
-    Returns:
-        可用于实机验收的运行编号、版本、资源摘要和开发文本测试结果。
-    """
+def validate_resources(
+    model_config: Mapping,
+    evaluation_config: Mapping,
+    training_config: Mapping,
+    *,
+    probe: Callable,
+    run: Callable,
+    describe_model: Callable,
+    prepare_data: Callable,
+    check_language: Callable,
+    cache_backbone: Callable,
+) -> dict:
+    """依次核验设备、策略、示范、检索器及视觉编码器。"""
     if evaluation_config["initial_state"] != 0 or model_config["device"] != "cuda":
         raise ValueError("环境自检只使用 CUDA 与预留初态 0")
     device = probe()

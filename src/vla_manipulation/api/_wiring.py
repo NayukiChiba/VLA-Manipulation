@@ -1,5 +1,6 @@
 """仅在接口边界绑定配置、运行后端和归档读写。"""
 
+from hashlib import sha256
 from pathlib import Path
 
 from configs import (
@@ -26,12 +27,31 @@ from src.vla_manipulation.application.use_cases.evaluation.plans import (
     design as build_design,
 )
 from src.vla_manipulation.application.use_cases.evaluation.study import execute
-from src.vla_manipulation.infrastructure.policies.language import make_retriever
+from src.vla_manipulation.application.use_cases.execution.preflight import (
+    validate_resources,
+)
+from src.vla_manipulation.application.use_cases.training.session import train_session
+from src.vla_manipulation.infrastructure.datasets.cache import prepare_data
+from src.vla_manipulation.infrastructure.policies.language import (
+    check_language,
+    make_retriever,
+)
+from src.vla_manipulation.infrastructure.policies.snapshot import describe_model
+from src.vla_manipulation.infrastructure.reporting.figures import render_figures
+from src.vla_manipulation.infrastructure.reporting.media import render_media
+from src.vla_manipulation.infrastructure.reporting.series import record_series
+from src.vla_manipulation.infrastructure.runtime.pipeline import run_pipeline
+from src.vla_manipulation.infrastructure.runtime.preflight import cache_backbone, probe
 from src.vla_manipulation.infrastructure.runtime.runner import clean_revision
+from src.vla_manipulation.infrastructure.simulation.baseline import run
 from src.vla_manipulation.infrastructure.simulation.rollout import create_rollout
 from src.vla_manipulation.infrastructure.storage.checkpoints import checkpoint
 from src.vla_manipulation.infrastructure.storage.reader import DirectoryReader
 from src.vla_manipulation.infrastructure.storage.studies import StudyArchive
+from src.vla_manipulation.infrastructure.storage.study_store import (
+    archive_root,
+    canonical,
+)
 
 _settings = ExperimentSettings(
     study=study_config,
@@ -125,3 +145,81 @@ def audit(directory: Path, progress: bool = False) -> dict:
 def read_study(directory: Path, progress: bool = False) -> tuple[dict, list]:
     """一次只读核验，同时提供与汇总严格对应的回合行。"""
     return inspect_study(_settings, DirectoryReader(directory), progress)
+
+
+def train(resume: bool = False, until: int | None = None) -> dict:
+    """运行到指定步或训练终点，同配置恢复时必须显式指定。
+
+    Args:
+        resume: 恢复最后一个完成的检查点。
+        until: 本段末尾的绝对步号，默认使用完整预算。
+    """
+
+    def execute(protocol, restore, stop):
+        from src.vla_manipulation.infrastructure.training.act_training import fit
+
+        key = "act_" + sha256(canonical(protocol)).hexdigest()[:16]
+        return fit(
+            protocol,
+            paths.dataset_dir / protocol["dataset"]["cache"],
+            archive_root() / "training" / key,
+            restore,
+            stop,
+        )
+
+    return train_session(
+        dict(training_config),
+        resume,
+        until,
+        dataset=lambda: prepare_data(check=True),
+        revision=lambda: clean_revision(paths.config_dir.parent),
+        fit=execute,
+    )
+
+
+def prepare_training() -> dict:
+    """核对设备、开发回合、数据、语言与视觉骨干缓存。
+
+    Returns:
+        可用于实机验收的运行编号、版本、资源摘要和开发文本测试结果。
+    """
+
+    return validate_resources(
+        model_config,
+        evaluation_config,
+        training_config,
+        probe=probe,
+        run=run,
+        describe_model=describe_model,
+        prepare_data=prepare_data,
+        check_language=check_language,
+        cache_backbone=cache_backbone,
+    )
+
+
+def reproduce(through: str = "controlled", plan: bool = False) -> dict:
+    """展示或逐段执行完整实验。
+
+    Args:
+        through: 最后执行的阶段，之前的阶段先验证原有记录。
+        plan: 只复算清单及输出版本，不访问归档和设备。
+    """
+
+    return run_pipeline(through, plan, study=study, design=design, audit=audit)
+
+
+def figures(root: Path, study: str) -> dict:
+    """读取已核查的基准与对照数据，绘制统计图和训练曲线。"""
+    return render_figures(
+        root, study, read_study=read_study, baseline_plan=lambda: baseline(_settings)[1]
+    )
+
+
+def media(source: Path, development: bool = False) -> dict:
+    """按开发或正式清单生成视频和关键帧。"""
+    return render_media(source, development, read_study=read_study)
+
+
+def track(kind: str, source: Path, online: bool = False) -> dict:
+    """将已验证的实验指标保存到独立的记录目录。"""
+    return record_series(kind, source, online, audit=audit)

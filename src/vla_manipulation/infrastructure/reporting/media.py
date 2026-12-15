@@ -6,14 +6,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from configs import paths, study_config
-from src.vla_manipulation.api._wiring import read_study
+from src.vla_manipulation.application.use_cases.reporting.media import plan_media
 from src.vla_manipulation.domain.evaluation.pairs import pair_rows
 from src.vla_manipulation.domain.evaluation.study import benchmark
-from src.vla_manipulation.domain.reporting.media import (
-    select_examples,
-    shortlist,
-    wording_comparison,
-)
 from src.vla_manipulation.infrastructure.storage.study_store import (
     canonical,
     publish,
@@ -35,7 +30,7 @@ def _development(source: Path):
     return signature, rows
 
 
-def media(source: Path, development: bool = False) -> dict:
+def render_media(source: Path, development: bool, *, read_study) -> dict:
     """从完整清单制作关键帧和视频，各文件写入后再发布最终索引。
 
     Args:
@@ -53,20 +48,9 @@ def media(source: Path, development: bool = False) -> dict:
         audit, rows = read_study(source)
         signature = audit["signature"]
         pairs = pair_rows(rows)
-        options = shortlist(pairs)
-        wording = wording_comparison(pairs)
-        selected = select_examples(options, rows)
-        by_key = {r["key"]: r for r in rows}
-        figures = {
-            f"frames_{c}": [by_key[k] for k in keys]
-            for c, keys in selected["sequences"].items()
-        }
-        if selected["regression"]:
-            figures["frames_regression"] = [by_key[k] for k in selected["regression"]]
-        videos = {"long_horizon": by_key[selected["long"]]}
-        if selected["improvement"]:
-            a, b = selected["improvement"]
-            videos.update(baseline_failure=by_key[a], improved_success=by_key[b])
+        plan = plan_media(pairs, rows)
+        options, wording, selected = plan.candidates, plan.wording, plan.selected
+        by_key, figures, videos = plan.by_key, plan.figures, plan.videos
 
     from src.vla_manipulation.infrastructure.reporting.rollout_media import (
         movie,
