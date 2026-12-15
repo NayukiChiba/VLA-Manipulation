@@ -7,6 +7,8 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
+from configs import paths
+
 
 @contextmanager
 def exclusive(file: Path):
@@ -27,13 +29,13 @@ def checkout(repo: Path, version: str, work: Path) -> Path:
     Args:
         repo: 已获取三份提交的主仓库。
         version: 精确提交编号。
-        work: 仓库内被忽略的运行目录。
+        work: 配置指定的独立运行目录。
     """
     if not re.fullmatch("[0-9a-f]{40}", version):
         raise ValueError("需要完整提交编号")
     folder = work / version
-    if folder.resolve() != folder or not folder.is_relative_to(repo / "outputs"):
-        raise ValueError("检出必须位于仓库输出目录")
+    if folder.resolve() != folder or work != paths.worktrees_dir or repo != paths.root:
+        raise ValueError("检出必须位于配置指定的受管工作区")
     work.mkdir(parents=True, exist_ok=True)
 
     def git(root, *args):
@@ -82,7 +84,7 @@ def execute_cli(folder: Path, *args: str, revision: str | None = None) -> list[s
     names = []
     print(">>>", folder.name, *args, flush=True)
     with subprocess.Popen(
-        [sys.executable, "main.py", *args],
+        [sys.executable, str(paths.entry_file.relative_to(paths.root)), *args],
         env=env,
         cwd=folder,
         stdout=subprocess.PIPE,

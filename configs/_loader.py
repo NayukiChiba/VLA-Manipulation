@@ -30,6 +30,7 @@ class Paths(NamedTuple):
     audits_dir: Path
     worktrees_dir: Path
     tracking_dir: Path
+    sdk_dir: Path
     instructions_dir: Path
     chunks_dir: Path
     figures_dir: Path

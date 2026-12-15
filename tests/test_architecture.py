@@ -4,9 +4,10 @@ import ast
 import re
 import subprocess
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from configs import paths
+
+ROOT = paths.root
 PACKAGE = ROOT / "src/vla_manipulation"
 LAYERS = {
     "domain": {"domain"},

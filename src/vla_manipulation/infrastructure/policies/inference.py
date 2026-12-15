@@ -71,7 +71,7 @@ def serve(folder: Path, group: str, source: TextIO, sink: TextIO) -> None:
 
     from src.vla_manipulation.infrastructure.simulation.libero import prepare
 
-    prepare("cuda", evaluation_config["seed"], paths.cache_dir / "libero")
+    prepare("cuda", evaluation_config["seed"], paths.libero_dir)
     agent = load_agent(folder, group)
 
     def begin(text):

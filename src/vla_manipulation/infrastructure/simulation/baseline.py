@@ -38,7 +38,7 @@ def run(command: str, device: str | None = None) -> dict:
         raise ValueError("max_steps 和 control_hz 必须为正")
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     run_id = f"smolvla_{settings['suite']}_s{settings['seed']}_{stamp}"
-    directory = paths.output_dir / "runs" / run_id
+    directory = paths.runs_dir / run_id
     directory.mkdir(parents=True)
     snapshot = paths.snapshots_dir / run_id
     snapshot.mkdir(parents=True)
@@ -46,7 +46,7 @@ def run(command: str, device: str | None = None) -> dict:
     started = perf_counter()
     code = subprocess.run(
         ["git", "rev-parse", "HEAD"],
-        cwd=paths.config_dir.parent,
+        cwd=paths.root,
         capture_output=True,
         text=True,
     )
@@ -74,7 +74,7 @@ def run(command: str, device: str | None = None) -> dict:
         )
 
         stage = "device"
-        runtime = prepare(model["device"], settings["seed"], paths.cache_dir / "libero")
+        runtime = prepare(model["device"], settings["seed"], paths.libero_dir)
         result["runtime"] = runtime
         write_json(snapshot / "config.json", result)
         stage = "environment"
@@ -143,7 +143,7 @@ def verify(first: str, second: str) -> dict:
     """
     from src.vla_manipulation.infrastructure.storage.compare import compare
 
-    runs = paths.output_dir / "runs"
+    runs = paths.runs_dir
     if not all(name.isidentifier() for name in (first, second)):
         raise ValueError("请提供两个运行编号，不能包含路径")
     return compare(runs / first, runs / second)

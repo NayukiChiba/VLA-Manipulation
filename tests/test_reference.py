@@ -1,14 +1,14 @@
 """从随代码提交的真实记录测试换机后的离线复核。"""
 
 from hashlib import sha256
-from pathlib import Path
 
 import pytest
 
+from configs import paths
 from src.vla_manipulation.api import audit
 from src.vla_manipulation.infrastructure.storage.compare import compare
 
-RUNS = Path(__file__).resolve().parents[1] / "outputs/runs"
+RUNS = paths.root / "outputs/runs"
 REFERENCE = RUNS / "reference"
 
 

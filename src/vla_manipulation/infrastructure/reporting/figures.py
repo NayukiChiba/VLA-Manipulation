@@ -95,7 +95,7 @@ def render_figures(root: Path, study: str, *, read_study, baseline_plan) -> dict
         raise ValueError("无效的 ACT 训练编号")
     record = _load_training(root / "training" / protocol["act"]["run"], protocol)
     curve = _curve(source, protocol, record, read_study)
-    output = paths.output_dir / "figures" / study
+    output = paths.figures_dir / study
     assets = {}
 
     def save(name, data):

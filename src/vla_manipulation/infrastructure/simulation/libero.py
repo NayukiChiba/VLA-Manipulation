@@ -13,6 +13,7 @@ import numpy as np
 import torch
 from huggingface_hub import snapshot_download
 
+from configs import paths
 from src.vla_manipulation.domain.policy.observation import CAMERAS, RGB_SHAPE, STATE_DIM
 
 
@@ -87,7 +88,7 @@ def _assets(revision: str) -> None:
         "lerobot/libero-assets",
         repo_type="dataset",
         revision=revision,
-        local_dir=Path.home() / ".cache/libero/assets",
+        local_dir=paths.assets_dir,
     )
 
 

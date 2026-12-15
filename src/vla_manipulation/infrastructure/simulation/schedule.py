@@ -57,7 +57,7 @@ def check_schedule(directory: Path) -> dict:
         )
         summary[case.suite] = {"chunks": len(decisions), "shortened": dict(shortened)}
     commit = subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], cwd=paths.config_dir.parent, text=True
+        ["git", "rev-parse", "HEAD"], cwd=paths.root, text=True
     ).strip()
     info = {
         "commit": commit,
@@ -67,7 +67,5 @@ def check_schedule(directory: Path) -> dict:
     }
     data = canonical({**info, "records": records})
     digest = sha256(data).hexdigest()
-    publish(
-        paths.output_dir / "runs/diagnostics/action_chunks" / f"{digest}.json", data
-    )
+    publish(paths.chunks_dir / f"{digest}.json", data)
     return {"sha256": digest, **info}

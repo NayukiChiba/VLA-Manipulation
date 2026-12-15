@@ -15,7 +15,7 @@ def smoke(folder: Path, group: str) -> dict:
     """加载一个交付策略，完成一回合并回读视频。
 
     Args:
-        folder: save-model 生成的目录。
+        folder: act save 生成的目录。
         group: act、smolvla 或 combined，每次只运行一组。
     """
     from src.vla_manipulation.infrastructure.simulation.evidence import (
@@ -30,10 +30,10 @@ def smoke(folder: Path, group: str) -> dict:
     )
 
     settings = dict(evaluation_config, initial_state=47)
-    runtime = prepare("cuda", settings["seed"], paths.cache_dir / "libero")
+    runtime = prepare("cuda", settings["seed"], paths.libero_dir)
     agent = load_agent(folder, group)
     run = f"smoke_{group}_{uuid4().hex}"
-    output = paths.output_dir / "runs" / run
+    output = paths.runs_dir / run
     output.mkdir(parents=True)
     with environment(settings) as (text, obs, step):
         instruction = None if group == "act" else text
