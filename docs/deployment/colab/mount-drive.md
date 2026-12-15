@@ -67,7 +67,7 @@ colab exec -s vla-demo -f "$probe_dir/test_drive_mount.ipynb"
 | --- | --- | --- |
 | `/content/py-env/VLA-Manipulation/` | 项目 Python 3.12 与锁定依赖 | 新会话从锁文件重建 |
 | `仓库/data/libero/`、`仓库/data/simulator/` | 解码示范、当前主机的仿真路径 | 保留数据版本与摘要，新会话重建 |
-| `仓库/outputs/runs/<run_id>/` 和 `仓库/configs/snapshots/<run_id>/` | 单回合视频、动作、配置 | [显式同步两个完整回合](./resume-training.md#mirror) |
+| `仓库/outputs/runs/episodes/<run_id>/` 和 `仓库/configs/snapshots/<run_id>/` | 单回合视频、动作、配置 | [显式同步两个完整回合](./resume-training.md#mirror) |
 | `仓库/outputs/runs/eval/` | 清单副本和本次执行的散文件 | 按批次编号到项目盘复核 ZIP |
 | `仓库/outputs/runs/audits/`、`仓库/outputs/runs/swanlab/` | 流程核验结果、实验记录和默认外置归档下的 SDK 日志 | 保留需要的核验文件和日志，离线记录需另行备份 |
 | `项目盘/outputs/eval/` | 按批次写入的计划、完整回合 ZIP 和异常记录 | 核对清单签名、已验证数和下一回合 |

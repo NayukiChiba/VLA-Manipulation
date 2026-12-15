@@ -74,7 +74,7 @@ python main.py reproduce --plan
 
 ## 2　从首帧到两次独立评测 {#runs}
 
-先单独运行 `setup`。用 Colab 文件面板打开 `outputs/runs/<run_id>/initial.png`，核对外部相机和腕部相机画面。准备完成后，用两个独立的 Python 进程运行相同配置的完整回合。
+先单独运行 `setup`。用 Colab 文件面板打开 `outputs/runs/episodes/<run_id>/initial.png`，核对外部相机和腕部相机画面。准备完成后，用两个独立的 Python 进程运行相同配置的完整回合。
 
 ```bash
 python main.py baseline setup

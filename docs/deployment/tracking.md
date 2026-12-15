@@ -6,7 +6,7 @@
 
 | 你刚做的操作 | 首先检查 | 会自动出现在云端吗 |
 | --- | --- | --- |
-| `baseline setup` 或 `baseline eval` | `runs_dir/<run_id>/result.json` 和单回合文件 | 当前入口只写本地。下方历史预实验的回放已单独记录 |
+| `baseline setup` 或 `baseline eval` | `episodes_dir/<run_id>/result.json` 和单回合文件 | 当前入口只写本地。下方历史预实验的回放已单独记录 |
 | `baseline run` 或 `ablate run` | `archive_dir/eval/<批次>/` 的回合包与 `errors/` | 当前批量入口只写归档。看板的实时进度来自已有批次的独立同步，重新执行命令不会自动创建同名进度曲线 |
 | `act train` 或 `act resume` | 终端 `SwanLab online/offline run=… start=…`，训练目录下的 `step_*.json` | 当前源码逐步调用 SDK，在线模式可见。离线模式保留本机日志 |
 | `reproduce` | 先确认终端正在执行哪个子进程 | 进入当前版本 ACT 阶段后才由训练进程直接记损失，前面的基准阶段没有更新步 |

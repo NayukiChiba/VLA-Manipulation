@@ -57,7 +57,7 @@ python main.py baseline eval
 | 文件 | 复核内容 |
 | --- | --- |
 | `configs/snapshots/<run_id>/config.json` | 代码、软件、模型与评测配置 |
-| `outputs/runs/<run_id>/initial.json` 和 `initial.png` | 原指令、初始状态与左右排列的外部、腕部画面 |
+| `outputs/runs/episodes/<run_id>/initial.json` 和 `initial.png` | 原指令、初始状态与左右排列的外部、腕部画面 |
 | `steps.jsonl` | 每个动作的原值、限幅后值和执行后的状态 |
 | `terminal.png`、`episode.mp4` | 末帧和双视角回放，解码帧数应为步数加一 |
 | `result.json` 或 `error.json` | 完成摘要或出错阶段。中断后仅有首帧也不能算完成 |

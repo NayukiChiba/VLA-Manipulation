@@ -44,10 +44,10 @@ python main.py baseline verify "$first" "$second"
 python -m scripts.colab.archive "$first" "$second"
 ```
 
-[`mirror()`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/scripts/colab/archive.py) 在仓库与 Drive 的 `MyDrive/VLA-Manipulation/` 之间保留相对路径。默认每个编号复制下列 7 个文件。若自定义了 `runs_dir` 和 `snapshots_dir`，两者都要位于仓库内，恢复时使用相同的相对路径。
+[`mirror()`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/scripts/colab/archive.py) 在仓库与 Drive 的 `MyDrive/VLA-Manipulation/` 之间保留相对路径。默认每个编号复制下列 7 个文件。若自定义了 `episodes_dir` 和 `snapshots_dir`，两者都要位于仓库内，恢复时使用相同的相对路径。
 
 ```text
-outputs/runs/<run_id>/
+outputs/runs/episodes/<run_id>/
 ├── initial.json
 ├── initial.png
 ├── result.json

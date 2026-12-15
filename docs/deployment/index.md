@@ -22,7 +22,7 @@
 | [AutoDL](./local-gpu.md#reproduce) | `platform: autodl` | 仓库的 `.venv` | 数据盘的 `VLA-Manipulation-archive/outputs` |
 | [Google Colab](./colab.md) | `platform: colab` | `/content/py-env/VLA-Manipulation` | Drive 的 `MyDrive/VLA-Manipulation/outputs` |
 
-平台选择只影响环境准备、运行目录、设备检查与实验名称。Local 也能训练，前提是主机通过下方的 CUDA 和渲染检查。三种平台的**单回合**回放默认都留在仓库的 `outputs/runs/<run_id>/`，和表中的**批量归档**分开看。
+平台选择只影响环境准备、运行目录、设备检查与实验名称。Local 也能训练，前提是主机通过下方的 CUDA 和渲染检查。三种平台的**单回合**回放默认都留在仓库的 `outputs/runs/episodes/<run_id>/`，和表中的**批量归档**分开看。
 
 在开发机上先安装 [Git](https://git-scm.com/downloads) 与 [uv](https://docs.astral.sh/uv/getting-started/installation/)，打开终端执行以下命令。已有代码时进入包含 `main.py`、`pyproject.toml`、`uv.lock` 的目录即可。云端首次部署请先按上表链接准备数据盘或挂载 Drive。
 
@@ -110,7 +110,7 @@ from configs import paths
 
 print("平台", paths.platform)
 print("项目环境", paths.venv_dir)
-print("单回合", paths.runs_dir)
+print("单回合", paths.episodes_dir)
 print("配置快照", paths.snapshots_dir)
 print("批量评测", paths.archive_dir / "eval")
 print("训练断点", paths.archive_dir / "training")
@@ -141,7 +141,7 @@ python main.py baseline eval
 python main.py baseline eval
 ```
 
-1. 打开 `setup` 对应的 `outputs/runs/<run_id>/initial.png`，确认外部与腕部相机都有图像。`setup` 的运行编号不能拿来比较完整轨迹。
+1. 打开 `setup` 对应的 `outputs/runs/episodes/<run_id>/initial.png`，确认外部与腕部相机都有图像。`setup` 的运行编号不能拿来比较完整轨迹。
 2. 分别记下两个 `eval` 的 `run_id`。默认执行 Spatial 任务 0、种子 42、初态 0，最多 280 步。打开各自的 `episode.mp4`，对照 `result.json`、`steps.jsonl` 和 `configs/snapshots/<run_id>/config.json`。
 3. 用 `python main.py baseline verify FIRST SECOND` 核对两个回合。将 `FIRST`、`SECOND` 换成编号，不含目录。命令会检查输入条件、步号和视频摘要，再报告首次差异步。终止原因 `timeout` 是一次有效的任务失败。程序写出 `error.json` 时，按 [GPU 排错表](./local-gpu.md#troubleshooting) 查找出错阶段。
 

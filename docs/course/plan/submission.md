@@ -50,7 +50,7 @@ configure_runtime()
 model = Path("outputs/course/model")
 row = smoke(model, "act")
 print(row["run_id"], row["reason"], row["steps"], row["metrics"])
-print(paths.runs_dir / row["run_id"] / "episode.mp4")
+print(paths.episodes_dir / row["run_id"] / "episode.mp4")
 ```
 
 按[最小验证](../../project/control/policy.md#推理包与最小验证)回读预留初态 47 的 `result.json`、动作日志和视频。再验证组合策略时将组名改为 `combined`。记录程序是否完成和任务是否成功，两项分别判断。这些回合不加入正式分母。
