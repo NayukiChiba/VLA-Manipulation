@@ -8,13 +8,25 @@
 
 ```python
 from configs import (
-    paths, evaluation_config, model_config, study_config,
-    training_config, swanlab_config,
+    paths,
+    evaluation_config,
+    model_config,
+    study_config,
+    training_config,
+    swanlab_config,
 )
 
 print("platform", paths.platform, paths.platform_file)
-for name in ("root", "config_dir", "venv_dir", "dataset_dir", "runs_dir",
-             "archive_dir", "run_lock", "sdk_dir"):
+for name in (
+    "root",
+    "config_dir",
+    "venv_dir",
+    "dataset_dir",
+    "runs_dir",
+    "archive_dir",
+    "run_lock",
+    "sdk_dir",
+):
     print(name, getattr(paths, name))
 print("model", model_config["repo"], model_config["revision"][:8])
 print("single", evaluation_config["suite"], evaluation_config["seed"])

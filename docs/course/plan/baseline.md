@@ -41,8 +41,12 @@ for folder in sorted((paths.archive_dir / "studies").glob("benchmark_*")):
         if "/task_" in label:
             continue
         for seed, row in table["per_seed"].items():
-            print(label, seed, row["successes"], row["episodes"], row["successful_steps"])
-            print(row["inference_median_ms"], row["inference_p95_ms"], row["effective_hz"])
+            print(
+                label, seed, row["successes"], row["episodes"], row["successful_steps"]
+            )
+            print(
+                row["inference_median_ms"], row["inference_p95_ms"], row["effective_hz"]
+            )
         print(label, table["aggregate"]["success_rate"])
 ```
 
