@@ -70,6 +70,48 @@ python main.py ablate --act-run ACT_RUN
 
 每组在 4 个任务上分别测试原句、同义改写和减弱光照，每个条件使用相同的 15 个初态，共 900 回合。开发回合单独统计。详见[实验协议](docs/project/protocol.md)和[指标复算](docs/project/reproduction.md)。
 
+## 命令速查
+
+在项目根目录运行 `python main.py --help` 查看全部命令，或用 `python main.py train --help` 查看单个命令的选项。下表每行都省略了开头的 `python main.py`。方括号表示可选参数，大写参数请换成实际值。
+
+| 命令与参数 | 作用和输出 | 运行条件 |
+| --- | --- | --- |
+| `download` | 安装依赖，准备模型、示范和预留回合 | GPU，首次联网 |
+| `setup [--device cuda]` | 检查环境和双视角首帧 | 仿真环境 |
+| `eval [--device cuda]` | 运行一次基线并保存动作和视频 | 仿真环境 |
+| `verify FIRST SECOND` | 比对两次 `eval` 的初态、轨迹和视频摘要 | 只读，两个运行编号 |
+| `describe-model` | 打印基座权重和处理器摘要 | 只读，已有模型缓存 |
+| `prepare-data [--check]` | 下载并解码示范，`--check` 仅校验已有缓存 | 仿真依赖，可用 CPU |
+| `train [--until STEP] [--resume]` | 训练或恢复 ACT，STEP 为绝对步号，按 1,000 步对齐 | GPU，已有示范 |
+| `study [--development] [--limit N] [--plan]` | 执行完整基准或四个开发回合，N 限制本次新增回合 | GPU，计划只读 |
+| `audit DIR [--progress]` | 核验归档，完整时复算指标。加 `--progress` 可查看未完成的清单 | 只读，CPU |
+| `check-language` | 检查改写匹配和冲突回退，保存逐条诊断 | CPU，已有示范和 MiniLM |
+| `check-schedule DIR` | 从四个开发回合分析动作块何时提前结束 | CPU，已有开发记录 |
+| `ablate [--act-run ACT_RUN] [--development] [--curve] [--limit N] [--plan]` | 执行五组对照。检查点曲线须同时使用 `--development --curve`，不加回合上限 | GPU，计划只读 |
+| `reproduce [--through STAGE] [--plan]` | 从基准开始串行执行，复用核验通过的结果 | GPU，计划只读 |
+| `save-model ACT_RUN MODEL_DIR` | 将验证集选出的 ACT 权重、统计量和策略配置写入指定目录 | 已训练并准备好模型缓存 |
+| `verify-model MODEL_DIR [--group GROUP]` | 用导出的策略运行独立开发回合并保存视频 | GPU |
+| `serve MODEL_DIR [--group GROUP]` | 从标准输入逐行读取观测，返回动作块 | GPU，[请求格式](docs/project/policy.md) |
+| `figures ROOT STUDY` | 生成六张统计图、逐回合表和评测清单 | 已完成基准、训练、曲线和对照 |
+| `media DIR [--development]` | 生成关键帧和视频，开发模式只预览开发回合 | 已有回放，须安装媒体依赖 |
+| `track KIND SOURCE [--online]` | 生成指标序列，默认离线，显式指定后上传 | [独立 SwanLab 环境](docs/deployment/tracking.md) |
+
+- `FIRST` 和 `SECOND` 是 `eval` 打印的运行编号。`ACT_RUN` 是 `train` 返回的 `act_…` 编号。`MODEL_DIR` 是自行指定的推理目录。
+- `ROOT` 默认为 `outputs/runs`，包含 `studies/` 和 `training/`。`STUDY` 是 `controlled_…` 目录名。`DIR` 是包含 `plan.json` 的完整实验目录路径。
+- `GROUP` 可选 `act`、`smolvla`、`combined`，默认 `combined`。`KIND` 可选 `language`、`training`、`benchmark`、`controlled`，`SOURCE` 为指令测试 JSON 或对应运行目录。
+- `STAGE` 按执行顺序为 `benchmark`、`training`、`curve`、`pilot`、`controlled`。省略时执行到最后。只想看预算，用 `--plan`，无需 GPU。
+
+## 一次运行完整实验
+
+环境准备好后，在干净的 Git 检出中运行以下命令。使用这条流程时无需逐条执行前面的训练和对照命令。
+
+```bash
+python main.py reproduce --plan
+python main.py reproduce
+```
+
+示范缓存、运行记录和独立归档路径由 [configs/paths.yaml](configs/paths.yaml) 管理。默认使用项目相对路径。换机器后可以仅在本地创建 `configs/paths.local.yaml` 覆盖路径。详见[迁移与恢复](docs/project/reproduction.md)。
+
 ## 本地测试
 
 在无需仿真的独立开发环境中执行。普通同步会移除可选的 GPU 依赖。
