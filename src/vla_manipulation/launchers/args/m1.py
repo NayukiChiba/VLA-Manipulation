@@ -20,8 +20,16 @@ def parser() -> ArgumentParser:
     )
     verify.add_argument("first", nargs="?")
     verify.add_argument("second", nargs="?")
-    download = subs.add_parser("download", help="核验并安装匿名复核附件")
-    download.add_argument("--file")
+    download = subs.add_parser(
+        "download", help="安装复核附件，或准备 GPU 训练环境和资源"
+    )
+    mode = download.add_mutually_exclusive_group()
+    mode.add_argument("--file", help="从本地 ZIP 安装复核附件")
+    mode.add_argument(
+        "--training",
+        action="store_true",
+        help="自动安装单卡依赖，检查渲染并预取训练及评测资产",
+    )
     play = subs.add_parser("play", help="播放已核验的仿真回放")
     play.add_argument(
         "--video",
