@@ -2,7 +2,6 @@
 
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 from src.vla_manipulation.launchers.args import parser
@@ -31,8 +30,6 @@ def main() -> None:
             prepare_data,
             reproduce,
             run,
-            serve,
-            smoke,
             study,
             train,
             verify,
@@ -40,15 +37,6 @@ def main() -> None:
 
         if args.command == "reproduce":
             result = reproduce(args.through, args.plan)
-        elif args.command == "verify-model":
-            result = smoke(Path(args.directory), args.group)
-        elif args.command == "serve":
-            from contextlib import redirect_stdout
-
-            sink = sys.stdout
-            with redirect_stdout(sys.stderr):
-                serve(Path(args.directory), args.group, sys.stdin, sink)
-            return
         elif args.command == "ablate":
             if args.step == "plan":
                 result = ablate(plan=True)

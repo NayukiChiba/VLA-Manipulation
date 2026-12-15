@@ -64,9 +64,20 @@ def test_expensive_steps_require_explicit_command(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "name", ["audit", "figures", "media", "track", "check-language", "check-schedule"]
+    "name",
+    [
+        "audit",
+        "figures",
+        "media",
+        "track",
+        "check-language",
+        "check-schedule",
+        "verify-model",
+        "serve",
+        "prepare",
+    ],
 )
-def test_offline_tools_are_not_training_commands(name, capsys):
+def test_removed_commands(name, capsys):
     from src.vla_manipulation.launchers.args import parser
 
     cli = parser()
@@ -75,3 +86,9 @@ def test_offline_tools_are_not_training_commands(name, capsys):
         cli.parse_args([name])
     assert exc.value.code == 2
     assert "invalid choice" in capsys.readouterr().err
+
+
+def test_training_commands_only():
+    from src.vla_manipulation.launchers.args import parser
+
+    assert "{download,baseline,data,act,ablate,reproduce}" in parser().format_usage()
