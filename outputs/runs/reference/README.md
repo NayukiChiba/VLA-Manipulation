@@ -14,7 +14,7 @@ uv run --no-sync pytest -q tests/test_reference.py
 | 参考文件 | 用途 |
 | --- | --- |
 | [smolvla.json](smolvla.json) | 核对模型版本、张量、处理器、分词和文件摘要 |
-| [dataset.json](dataset.json) | 核对训练 131 条和验证 34 条的示范划分，来源见 [SOURCES.md](../../../SOURCES.md) |
+| [dataset.json](dataset.json) | 核对训练 131 条和验证 34 条的示范划分，来源见 [项目来源与许可](../../../README.md#第三方来源与许可) |
 | [language.json](language.json) | 查看指令检索的正负例和实际输入，可对照 [SwanLab 开发记录](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/reoxyum8) |
 | [schedule.json](schedule.json) | 查看四个开发回合的动作块触发记录 |
 
