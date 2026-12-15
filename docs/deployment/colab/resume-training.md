@@ -27,7 +27,7 @@ git switch --detach ORIGINAL_COMMIT
 git rev-parse HEAD
 ```
 
-**同一份归档只能有一个写进程。** [`exclusive()`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/runtime/runner.py) 使用运行时临时盘上的 `/content/vla-manipulation.lock`，只约束本机的 `reproduce` 进程。另一台主机、手动 `baseline run` 或 `act resume` 不受这把锁约束。
+**同一份归档同时只能由一条命令写入。** [`exclusive()`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/runtime/runner.py) 使用运行时临时盘上的 `/content/vla-manipulation.lock`，只约束本机的 `reproduce` 进程。另一台主机、手动 `baseline run` 或 `act resume` 不受这把锁约束。
 
 ## 同步和恢复两次单回合 {#mirror}
 

@@ -112,7 +112,7 @@ git status --short
 1. PyTorch 的可用性和设备数应为 `True 1`。`nvidia-smi` 显示主机驱动信息，`torch.version.cuda` 显示当前环境中的 PyTorch 构建信息。
 2. 复查 `download --training` 的 [JSON 字段](./index.md#resources)。`device.renderer` 应指向实际 NVIDIA GPU。`act data check` 应回显 165 条示范、26,944 帧和与训练配置相同的清单摘要。
 3. 在单回合目录打开 `initial.png`、`terminal.png` 和 `episode.mp4`。确认两路画面正常、动作可见。要验证固定初态的可重复性，再做[两次独立复跑](./index.md#baseline)。
-4. `git status --short` 应为空，或只有 ` M configs/platform.yaml`。批量评测、训练和当前版完整流程允许未暂存的平台选择，其他改动需在开发机提交并在独立、干净的检出中运行。若设备上还有旧任务在跑，保持该检出不变。
+4. `git status --short` 应为空，或只显示 `configs/platform.yaml` 和 `configs/parallel.yaml` 中一项或两项的未暂存修改（状态为 ` M`）。批量评测、训练和当前版完整流程都执行这项检查。其他改动需在开发机提交并在独立、干净的检出中运行。若设备上还有旧任务在跑，保持该检出不变。
 
 ## 5　启动新实验或继续已有进度 {#resume}
 
@@ -138,7 +138,7 @@ python main.py reproduce 2>&1 | tee "$log"
 
 ### 仅接续历史冻结批次 {#frozen}
 
-只有当原始清单登记的是下面的冻结版本时，才使用这一节。保留 `platform: autodl`、同一设备、原始归档和完整 Git 历史。普通新实验无需设置 `VLA_STORAGE_BACKEND`。
+只有当原始清单登记的是下面的冻结版本时，才使用这一节。保留 `platform: autodl`、同一设备、原始归档和完整 Git 历史。普通新实验无需设置 `VLA_STORAGE_BACKEND`。使用它接续冻结版本时须关闭[并行评测](../project/control/configuration.md#parallel)。
 
 ```bash
 VLA_STORAGE_BACKEND=autodl python main.py reproduce --plan
@@ -164,5 +164,5 @@ VLA_STORAGE_BACKEND=autodl python main.py reproduce
 | CUDA 可用，EGL 检查失败 | 检查容器是否映射 NVIDIA 图形驱动，确认能访问 `libEGL_nvidia.so.0`。AutoDL 适配器指定 `scripts/nvidia-egl.json`，普通 Linux 使用系统 EGL 配置 |
 | 单回合生成 `error.json` | 先读 `stage`。`dependencies` 查虚拟环境，`device` 查显卡，`environment` 查场景和 EGL，`model` 查修订和显存，`episode` 查最后一条逐步记录，`video` 查编码器与磁盘 |
 | `示范清单与训练协议不符` | 对照 [示范划分](../project/control/dataset.md) 检查数据集版本和训练摘要。保留原始清单，修复输入后重新验证，勿将错误摘要填回训练配置 |
-| `已有复跑进程占用该设备` | 先检查原进程。`reproduce` 通过文件锁保护串行流程，进程退出后系统释放锁。文件存在不等于正在占用，删除锁文件会破坏互斥 |
+| `已有复跑进程占用该设备` | 先检查原进程。`reproduce` 通过文件锁防止重复启动，进程退出后系统释放锁。文件存在不等于正在占用，删除锁文件会破坏互斥 |
 | 能生成动作但表现异常 | 按[策略接口](../project/control/policy.md)核对视角、动作维度、控制方式和夹爪方向。显存不足时先停止无关负载。另改批量、分辨率或精度的测试应独立记录 |

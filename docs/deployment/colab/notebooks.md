@@ -81,7 +81,7 @@ python main.py act data check
 
 ## 从主线复核历史 T4 流程 {#reproduce}
 
-这是另一种复核历史实验的方式，适用于需要检查训练与受控阶段的情况。使用已激活的主线仓库、`platform: colab` 和原始 Drive 归档，确认没有运行中的旧 notebook。命令只在本次进程选择 [`preliminary.yaml`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/configs/experiments/preliminary.yaml)。
+这是另一种复核历史实验的方式，适用于需要检查训练与受控阶段的情况。使用已激活的主线仓库、`platform: colab` 和原始 Drive 归档，确认没有运行中的旧 notebook，并关闭[并行评测](../../project/control/configuration.md#parallel)。命令只在本次进程选择 [`preliminary.yaml`](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/configs/experiments/preliminary.yaml)。
 
 ```bash
 set -e
