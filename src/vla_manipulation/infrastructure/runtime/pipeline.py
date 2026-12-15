@@ -102,6 +102,8 @@ def run_pipeline(
         version = current_revision(repo) if plan else clean_revision(repo)
         cfg = {key: version for key in ("benchmark", "training", "controlled")}
     benchmark = {**study(plan=True), "commit": cfg["benchmark"]}
+    if pinned and "parallel" in benchmark:
+        raise ValueError("冻结版本只支持串行复跑，请关闭并行或在新版本中独立评测")
     signature = sha256(canonical(benchmark)).hexdigest()
     if pinned and signature != cfg["benchmark_signature"]:
         raise ValueError("当前配置已偏离基准清单")
@@ -111,6 +113,7 @@ def run_pipeline(
     if plan:
         return {
             "versions": cfg,
+            **({"parallel": benchmark["parallel"]} if "parallel" in benchmark else {}),
             "through": through,
             "benchmark": len(benchmark["cases"]),
             "training": training_config["steps"],
@@ -187,6 +190,8 @@ def run_pipeline(
         results = []
         for name in names:
             data = json.loads((root / "studies" / name / "plan.json").read_bytes())
+            if data.get("parallel") != benchmark.get("parallel"):
+                raise ValueError("评测阶段的并行设置与基准不一致")
             if data["act"]["run"] != run or (
                 stage != "curve" and data["act"] != done["training"]
             ):
