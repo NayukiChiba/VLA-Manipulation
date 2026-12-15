@@ -1,10 +1,10 @@
-"""在 Colab 上使用冻结的工程版本顺序复现两类正式实验。"""
+"""使用冻结的工程版本顺序复现两类正式实验。"""
 
 import json
 from hashlib import sha256
 from pathlib import Path
 
-from configs import paths, reproduction_config, training_config
+from configs import paths, reproduction_config, storage_config, training_config
 
 from ..application.reproduction import STAGES, sequence
 from ..infrastructure.runner import checkout, exclusive, execute_cli
@@ -82,7 +82,16 @@ def reproduce(through: str = "controlled", plan: bool = False) -> dict:
         }
     root = drive_root() / "outputs"
     repo = paths.config_dir.parent
-    if not repo.is_relative_to(Path("/content")) or repo.is_relative_to(
+    lock = Path("/content/vla-manipulation.lock")
+    if storage_config["backend"] == "autodl":
+        if (
+            not repo.is_relative_to(paths.autodl_disk)
+            or repo.is_relative_to(root.parent)
+            or root.parent.is_relative_to(repo)
+        ):
+            raise ValueError("请在 AutoDL 数据盘上分开存放仓库与实验归档")
+        lock = root.parent / ".reproduce.lock"
+    elif not repo.is_relative_to(Path("/content")) or repo.is_relative_to(
         Path("/content/drive")
     ):
         raise ValueError("请从 Colab 临时磁盘上的仓库运行")
@@ -146,5 +155,5 @@ def reproduce(through: str = "controlled", plan: bool = False) -> dict:
             results.append(verify(name, version))
         return results
 
-    with exclusive(Path("/content/vla-manipulation.lock")):
+    with exclusive(lock):
         return sequence(through, perform)
