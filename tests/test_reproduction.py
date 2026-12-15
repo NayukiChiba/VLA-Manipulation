@@ -171,11 +171,14 @@ def test_native_process_uses_checkout_not_folder_name(
     )
     monkeypatch.setenv("VLA_PARALLEL_ENABLED", str(not enabled).lower())
     monkeypatch.setenv("VLA_PARALLEL_WORKERS", "7")
+    monkeypatch.setattr(runner, "act_loader_config", {"workers": 4})
+    monkeypatch.setenv("VLA_ACT_LOADER_WORKERS", "2")
     version = "c" * 40
     (tmp_path / "main.py").write_text(f"""import os
 assert os.environ["VLA_ARCHIVE_DIR"].endswith("saved")
 assert os.environ["VLA_PARALLEL_ENABLED"] == "{str(enabled).lower()}"
 assert os.environ["VLA_PARALLEL_WORKERS"] == "{workers}"
+assert os.environ["VLA_ACT_LOADER_WORKERS"] == "4"
 assert "SWANLAB_API_KEY" not in os.environ
 print("study=sample commit=" + "c"*40)
 """)
@@ -309,6 +312,8 @@ def test_only_unstaged_platform_and_parallel_choices_are_allowed(tmp_path):
     platform.write_text("platform: local")
     parallel = folder / "parallel.yaml"
     parallel.write_text("enabled: false\nworkers: 2")
+    loader = folder / "act_loader.yaml"
+    loader.write_text("workers: 0")
     git("add", ".")
     git(
         "-c",
@@ -325,6 +330,8 @@ def test_only_unstaged_platform_and_parallel_choices_are_allowed(tmp_path):
     parallel.write_text("enabled: true\nworkers: 2")
     assert clean_revision(tmp_path) == head
     platform.write_text("platform: colab")
+    assert clean_revision(tmp_path) == head
+    loader.write_text("workers: 4")
     assert clean_revision(tmp_path) == head
     (folder / "training.yaml").touch()
     with pytest.raises(ValueError, match="干净检出"):
