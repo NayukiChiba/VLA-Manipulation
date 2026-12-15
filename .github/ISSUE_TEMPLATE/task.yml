@@ -1,0 +1,44 @@
+name: 项目任务
+description: 追踪一个可以独立验收的目标，可包含多个 PR。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先查找已有议题。属于同一目标时，请更新清单并在原议题下评论。
+        标题使用 `type(scope): 中文目标`，例如 `build(env): 配置单卡环境并验证断点复跑`。
+        类型和范围用英文小写，主题不超过 50 字，结尾不加句号。
+        请勿粘贴密钥、私人路径、署名材料或原始课程文件。
+  - type: textarea
+    id: goal
+    attributes:
+      label: 背景与目标
+      description: 说明当前问题、预期变化和范围边界。修复类任务附复现条件。
+      placeholder: 换卡会影响计时。需要在同一张 GPU 上恢复未完成的实验，保留其他设备的历史记录。
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: 方案与产物
+      description: 写清主要步骤、产物位置和依赖议题。实验须注明基准、变量、种子、样本预算与异常处理。
+      placeholder: 按清单逐包校验，记录代码和权重修订。在独立目录保留日志、结果与摘要。
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: 验证方式
+      description: 列出可执行的命令、预期结果和证据位置。尚未运行的项目标为待验证。
+      placeholder: 运行 python main.py reproduce --plan，核对样本数和版本。设备检查另附实测记录。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收清单
+      description: 每项用 Markdown 任务列表表达可检查的结果。合入子任务后只勾选已核验的条目。
+      placeholder: |
+        - [ ] 相同设备恢复时跳过已校验回合
+        - [ ] 切换设备时阻止混写，原记录保持不变
+    validations:
+      required: true
