@@ -2,6 +2,18 @@
 
 [项目看板](https://swanlab.cn/@NayukiChiba/VLA-Manipulation)中，[AutoDL-SmolVLA-Benchmark-b6ca1929](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/wok73vax)按清单顺序展示已核验的回合。横轴为回合序号。累计成功率会受任务先后顺序影响，完整分数按[实验协议](../project/protocol.md)另行计算。
 
+## 先判断这条命令会留下什么
+
+| 你刚做的操作 | 首先检查 | 会自动出现在云端吗 |
+| --- | --- | --- |
+| `baseline setup` 或 `baseline eval` | `runs_dir/<run_id>/result.json` 和单回合文件 | 当前入口只写本地。下方历史预实验的回放已单独记录 |
+| `baseline run` 或 `ablate run` | `archive_dir/studies/<批次>/` 的回合包与 `errors/` | 当前批量入口只写归档。看板的实时进度来自已有批次的独立同步，重新执行命令不会自动创建同名进度曲线 |
+| `act train` 或 `act resume` | 终端 `SwanLab online/offline run=… start=…`，训练目录下的 `step_*.json` | 当前源码逐步调用 SDK，在线模式可见。离线模式保留本机日志 |
+| `reproduce` | 先确认终端正在执行哪个子进程 | 进入当前版本 ACT 阶段后才由训练进程直接记损失，前面的基准阶段没有更新步 |
+| Python `track` | `tracking_dir/<类型>_<完整摘要>/series.json` 和模式回执 | 由 `mode` 与 `online` 决定。只复算已结束的相应序列 |
+
+若想把**正在训练的曲线**接到自己的工作区，先做[凭据预检](#credentials)。如果只有旧归档，直接看[补传](#从归档复算)。
+
 ## 按名称找实验
 
 实验名由 `Platform-Model-Stage-Hash` 四段组成。以 `AutoDL-ACT-Train-3a017db9` 为例，在 AutoDL 上训练 ACT，训练计划的 SHA-256 以 `3a017db9` 开头。设备型号、驱动和渲染器在环境或配置中查看。链接按 SwanLab 运行编号定位，改名不影响续训。
@@ -43,6 +55,32 @@
 
 `download` 在同一个项目环境里安装 SwanLab、LeRobot 与 PyTorch，依赖锁选用 protobuf 6.33.6。无需另建解释器。在线记录需要在本机被忽略的 `.env` 或进程环境提供 `SWANLAB_API_KEY` 和 `WHU_SWANLAB_WORKSPACE`。不要把密钥写入命令、公开配置或日志。
 
+### 在训练前核对记录模式 {#credentials}
+
+在项目根目录的解释器中运行。它与 [training_log](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/reporting/training.py) 用同样的顺序读取凭据，只打印变量是否存在，不联网、不打印凭据值。
+
+```python
+import os
+
+from dotenv import dotenv_values
+
+from configs import paths, swanlab_config
+
+values = {**dotenv_values(paths.env_file), **os.environ}
+keys = ("SWANLAB_API_KEY", "WHU_SWANLAB_WORKSPACE")
+present = {name: bool(values.get(name)) for name in keys}
+mode = swanlab_config["training_mode"]
+if mode == "auto":
+    mode = "online" if all(present.values()) else "offline"
+print(present)
+print(swanlab_config["project"], swanlab_config["platform"], mode)
+print("public", swanlab_config["public"])
+```
+
+若使用默认在线策略，两项都应为 `True`。它们只代表配置存在，能否连接服务还要看初始化回执。项目名固定为 `VLA-Manipulation`，默认 `public: true`。首次开训前确认工作区和可见性，避免将个人信息放进训练输出。`swanlab login` 用于 CLI 访问，单独登录不会让项目的 `auto` 分支跳过两项变量检查。
+
+### 按更新步核对数据
+
 在 [GPU 环境](./local-gpu.md)完成资源准备后，运行以下两段命令可以验证断点恢复。
 
 ```bash
@@ -55,18 +93,36 @@ python main.py act resume
 - 离线模式默认将日志写入训练目录的 `swanlab/`。训练归档位于项目之外时，SDK 日志在本地 `outputs/runs/tracking/<训练编号>/`，在线恢复编号仍在原训练归档。日志按分段保存。登录后按 SDK 提示用 `swanlab sync 日志目录` 上传。切换在线模式不会自动补传此前离线记录。恢复实验时 SDK 会限制部分环境与终端采集，检查续训进度请同时核对绝对步号和训练目录的 `step_*.json`。
 - 已经启动的历史版本可由本地只读同步归档。旧版 ACT 每 1,000 步提交一次完整的训练历史，曲线随检查点成批更新。回合监控可能滞后于设备上的实际进度。
 
+### 从一次更新追到曲线
+
+1. `infrastructure/training/act_training.py` 将更新、验证、保存及记录函数传给 `train_segment`。同一步同时满足多个条件时，顺序为更新、验证、保存、记录。
+2. `domain/reporting/series.py:training_metrics` 选择有限的数字。`loss`、`norm` 必需，分项只在上游返回时记录。验证有值时，验证和训练的步号必须相同。
+3. `training_log` 使用绝对更新步调用 `run.log`。控制台只在该段的第一步、每 100 步及验证时打印。训练到 1,000 步后有 1,000 次记录调用，没有 `validation/l1` 属于预期。
+4. 续跑读到 `online.id` 时按原编号请求恢复。读取到空编号、SDK 回传另一个编号或在线连接失败都会报错。先核对实验归属再重试，保留原编号与异常日志。
+
 ## 从归档复算
 
-训练期间由程序自动记录。已有完整归档时，可用 Python 接口单独补传。下例先生成离线结果，将目录换成实际的归档位置。核对 `outputs/runs/tracking/<类型>_<摘要>/series.json` 后，指定 `online=True` 上传。
+下例需要一份完整的基准归档。将 `BENCHMARK_ID` 换成实际的 `benchmark_…` 目录名。为避免误发，先检查复算模式并调用离线接口。只有 Git 中的单包样本时，用[单包复核](../project/reproduction.md#inspect)，不要强行导出总体分数。
 
 ```python
-from pathlib import Path
+import json
 
+from configs import paths, swanlab_config
 from src.vla_manipulation.api import track
 
-source = Path("outputs/runs/studies/benchmark_b6ca1929ef97b1f5")
-print(track("benchmark", source))
+source = paths.archive_dir / "studies" / "BENCHMARK_ID"
+if swanlab_config["mode"] != "offline":
+    raise ValueError("先把复算模式设为 offline，再检查待记录的指标")
+receipt = track("benchmark", source)
+folder = paths.tracking_dir / f"benchmark_{receipt['sha256']}"
+points = json.loads((folder / "series.json").read_bytes())
+print(receipt["mode"], [step for step, metrics in points])
+print(sorted(points[0][1]))
 ```
+
+复算默认输出 `offline [42, 43, 44]`。核对实验版本、种子、指标与可见性，如确实需要上传，再在同一解释器调用 `track("benchmark", source, online=True)`。`online=False` 会沿用 `configs/swanlab.yaml` 的 `mode`，不会强制覆盖已经配置的在线模式。
+
+[record_series](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/reporting/series.py) 先保存指标，再查相同摘要目录内的 `offline.json` 或 `online.json`。若已有对应模式的回执，会直接返回。换机器时若漏了回执，重复补传可能产生另一个实验。不要用补传来替代 `act resume`。
 
 | KIND | SOURCE | 横轴与验收 |
 | --- | --- | --- |
@@ -90,3 +146,13 @@ swanlab api run summary NayukiChiba/VLA-Manipulation/RUN_ID
 ```
 
 [Colab-SmolVLA-Retrieval-73211803](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/reoxyum8) 关联文件摘要 `73211803`。CLI 回读包含 12 次正确选择、0 次错误替换与 23.60 ms 的 CPU 检索中位数。该记录只检查文本选择与日志传输。
+
+## 看到空白页面时按顺序排查
+
+| 现象 | 先检查 | 下一步 |
+| --- | --- | --- |
+| 只有成功率，没有 loss 或 acc | 实验名是否为 Benchmark 或 Ablation | 冻结模型执行推理。到 ACT 的 Train 查看回归损失，成功率由环境逐回合判定 |
+| 训练运行了，但云端看不到 | 控制台是 `offline` 还是 `online`，工作区是否一致 | 离线先保留目录，检查凭据，选择 SDK 同步或最终历史复算，避免重复上传 |
+| 有训练曲线却没有每步终端日志 | 分清 `series` 和 `logs`，核对当前步 | 每次更新记录指标，终端按间隔打印。旧实验归档同步还会受传输时间影响 |
+| 环境信息不全 | 是 Train 还是事后 Summary | [SDK 设置](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/src/vla_manipulation/infrastructure/reporting/tracking.py) 仅对现场训练开启硬件、依赖与标准输出收集。事后标量复算不采集复算电脑的硬件作为实验环境 |
+| 目录里有检查点，但编号对应不上 | 比较 `plan.json` 的 SHA-256、目录名和云端配置 | `Train` 的后缀取计划摘要前 8 位，`TrainReplay` 取最后一次训练索引的摘要前 8 位，不能只比显示名 |
