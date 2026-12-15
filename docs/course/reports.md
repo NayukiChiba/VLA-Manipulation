@@ -38,11 +38,10 @@ search: false
 
 ## 从回合包导出关键帧与视频
 
-在 Colab 使用仿真环境的解释器运行。命令只解码和编码已保存的视频，不调用模型。开发预览与正式素材保存在不同的 `outputs/media/<清单名>/` 目录。正式导出前应完成[全量复核](../project/protocol.md)，并设置 `CONTROLLED_DIR` 为该目录的绝对路径。
+在已安装媒体依赖的项目环境中运行。命令只解码和编码已保存的视频，不调用模型。开发预览与正式素材保存在不同的 `outputs/figures/media/<清单名>/` 目录。正式导出前应完成[全量复核](../project/protocol.md)，将 `DEV_DIR` 和 `CONTROLLED_DIR` 分别设为开发及正式清单目录的绝对路径。
 
 ```bash
-root=/content/drive/MyDrive/VLA-Manipulation/outputs/studies
-python main.py media "$root/dev_0b911c29adcd5d1a" --development
+python main.py media "${DEV_DIR:?}" --development
 python main.py media "${CONTROLLED_DIR:?}"
 ```
 
@@ -70,10 +69,10 @@ python main.py media "${CONTROLLED_DIR:?}"
 
 ## 单页评测与统计图
 
-先确认 `outputs/studies` 含完整基准、受控实验与四个验证权重的开发回放，`outputs/training` 含同一轮 ACT 训练的配置、检查点索引与选模结果。以下命令在 Colab 上执行，`CONTROLLED_DIR` 应已按上一节设置。
+先确认 归档根下的 `studies/` 含完整基准、受控实验与四个验证权重的开发回放，`training/` 含同一轮 ACT 训练的配置、检查点索引与选模结果。`CONTROLLED_DIR` 应已按上一节设置。
 
 ```bash
-root=/content/drive/MyDrive/VLA-Manipulation/outputs
+root="$(dirname "$(dirname "${CONTROLLED_DIR:?}")")"
 python main.py figures "$root" "$(basename "${CONTROLLED_DIR:?}")"
 ```
 

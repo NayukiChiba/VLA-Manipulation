@@ -24,37 +24,20 @@ Drive 挂载点为 `/content/drive`。本项目仅在 `/content/drive/MyDrive/VL
 
 Colab 内核会向子进程传递 `MPLBACKEND=module://matplotlib_inline.backend_inline`。只有运行依赖的虚拟环境缺少该内核插件，LIBERO 导入 Matplotlib 时会报 `ValueError: Key backend`。在子进程内指定无界面的 Agg 后端，内核本身仍可显示图表。EGL 单独负责 MuJoCo 渲染。
 
-在运行时本地的仓库根目录执行以下命令。若使用 notebook，将它们放入同一个 `%%bash` 单元格，环境变量不会传递到后续单元格。
+挂载 Drive 后，检查专属目录中有项目标志 `README.txt`，确认位置正确。平台入口会校验挂载点、拒绝链接路径、设置 NVIDIA EGL 与无窗口后端。请在 `/content` 临时磁盘中的仓库根目录执行。
 
 ```bash
-export UV_PROJECT_ENVIRONMENT=/content/py-env/VLA-Manipulation
-export MUJOCO_GL=egl MPLBACKEND=Agg TOKENIZERS_PARALLELISM=false
-uv sync --locked --extra simulation --no-dev --python 3.12
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-export __EGL_VENDOR_LIBRARY_FILENAMES=/content/vla-nvidia-egl.json
-printf '%s\n' '{"file_format_version":"1.0.0","ICD":{"library_path":"libEGL_nvidia.so.0"}}' > "$__EGL_VENDOR_LIBRARY_FILENAMES"
-"$UV_PROJECT_ENVIRONMENT/bin/python" main.py baseline setup
+uv run --no-project --python 3.12 -m scripts.colab download --training
+source /content/py-env/VLA-Manipulation/bin/activate
+python -m scripts.colab baseline setup
+python -m scripts.colab baseline eval
 ```
+
+使用 notebook 时将激活与运行放入同一个 `%%bash` 单元格。只有安装依赖时可直接使用[常规安装入口](./index.md)。虚拟环境和解码缓存可在下次会话重建。需要保存单回合时，在同一环境独立执行两次 `baseline eval`，记下各自编号。
 
 ### 确认实际渲染器
 
-本次运行时具备 `libEGL_nvidia.so.0`，但系统 EGL 供应商目录只有 Mesa 配置。只看 `nvidia-smi` 或 `MUJOCO_GL` 无法确认图像由谁渲染。上面的 GLVND 配置仅供本项目子进程读取，无需改动系统文件。用相同环境核对以下输出，本次是 `Tesla T4/PCIe/SSE2`。如果返回软件设备、初始化报错或没有驱动库，暂停计时实验并检查运行时。
-
-```bash
-"$UV_PROJECT_ENVIRONMENT/bin/python" - <<'PY'
-import mujoco
-from OpenGL import GL
-
-context = mujoco.GLContext(256, 256)
-try:
-    context.make_current()
-    print(GL.glGetString(GL.GL_RENDERER))
-finally:
-    context.free()
-PY
-```
-
-场景和权重均已按修订缓存后，可在独立进程中加 `HF_HUB_OFFLINE=1` 复跑，避免在每次重置前重新检查远端资源。
+T4 预实验的系统 EGL 供应商目录只有 Mesa 配置。平台脚本使用项目内的 `scripts/nvidia-egl.json`，只影响当前进程及其子进程。检查 `prepare` 返回的厂商与渲染器，早期验证为 `Tesla T4/PCIe/SSE2`。如果出现软件设备或加载错误，先排查驱动库再计时。
 
 ## 笔记本与归档校验
 
@@ -67,8 +50,8 @@ PY
 ```bash
 first=smolvla_libero_spatial_s42_20261214T153544449552Z
 second=smolvla_libero_spatial_s42_20261214T153657015265Z
-"$UV_PROJECT_ENVIRONMENT/bin/python" main.py archive "$first" "$second"
-"$UV_PROJECT_ENVIRONMENT/bin/python" main.py archive "$first" "$second" --restore
+python -m scripts.colab.archive "$first" "$second"
+python -m scripts.colab.archive "$first" "$second" --restore
 ```
 
 ### 已验证边界
@@ -82,9 +65,9 @@ second=smolvla_libero_spatial_s42_20261214T153657015265Z
 
 ## 在 Colab 恢复实验 {#reproduce}
 
-以下仅用于核对 T4 的原计划。使用前执行 `export VLA_EXPERIMENT=colab` 选择旧清单。正式实验统一使用 [AutoDL 单卡版本](./local-gpu.md#reproduce)。
+以下仅用于核对 T4 的原计划。脚本自动选择 `configs/experiments/preliminary.yaml`。正式实验统一使用 [AutoDL 单卡版本](./local-gpu.md#reproduce)。
 
-在完整克隆的主线目录内先执行 `git fetch origin refs/pull/5/head`，以获取合并前的基准提交。按上文设置独立解释器与 EGL。主线命令 `python main.py reproduce --plan` 可离线查看版本，不访问 GPU 或 Drive。去掉 `--plan` 后会执行下表各阶段，`--through` 的值指定最后一个阶段，默认到 `controlled`。
+在完整克隆的主线目录内先执行 `git fetch origin refs/pull/5/head`，以获取合并前的基准提交。按上文设置独立解释器与 EGL。挂载核验完成后，用 `python -m scripts.colab reproduce --plan` 查看预实验版本。去掉 `--plan` 后会执行下表各阶段，`--through` 的值指定最后一个阶段，默认到 `controlled`。
 
 | 阶段 | 提交 | 执行与复核 |
 | --- | --- | --- |
@@ -94,6 +77,6 @@ second=smolvla_libero_spatial_s42_20261214T153657015265Z
 | pilot | `548989d` | 复核开发初态下的 60 个包及配对一致性 |
 | controlled | `548989d` | 恢复并复算正式 900 条，每个完整块包含 15 个包 |
 
-程序在当前仓库的 `outputs/reproduction/<提交号>` 下用 Git worktree 建立三个独立检出。训练与配对共用本机 `outputs/dataset` 缓存，训练编号根据登记提交、配置与缓存摘要计算。本次缓存预期编号为 `act_016775eb06a99149`。重启后需恢复或重建本地示范缓存。不要在实验检出中放置 dotenv 文件或更改代码。调用前清除其他实验覆盖，仅保留 `VLA_EXPERIMENT=colab`。
+程序在当前仓库的 `outputs/runs/worktrees/<提交号>` 下用 Git worktree 建立三个独立检出。训练与配对共用本机 `.cache/dataset` 缓存，训练编号根据登记提交、配置与缓存摘要计算。本次缓存预期编号为 `act_016775eb06a99149`。重启后需恢复或重建本地示范缓存。不要在实验检出中放置 dotenv 文件或更改代码。确保未手动覆盖实验参数。
 
-每个子进程退出后才进入下一项。程序检查项目挂载标志，复核归档时将统计写入本机 `outputs/audits`。每份正式输出按回合或检查点持久化，完整目录在 Drive 的 `outputs/studies` 和 `outputs/training` 下。流程遇到损坏包、版本不一致或模型加载问题时立即停止，保留原始材料。运行时断开后再次调用同一命令。进程锁仅协调当前 Colab 上的 `reproduce`，无法拦截另一台机器或单独调用的 `study`、`train`、`ablate`。
+每个子进程退出后才进入下一项。程序检查项目挂载标志，复核归档时将统计写入本机 `outputs/runs/audits`。每份正式输出按回合或检查点持久化，完整目录在 Drive 的 `outputs/studies` 和 `outputs/training` 下。流程遇到损坏包、版本不一致或模型加载问题时立即停止，保留原始材料。运行时断开后再次调用同一命令。进程锁仅协调当前 Colab 上的 `reproduce`，无法拦截另一台机器或单独调用的 `study`、`train`、`ablate`。
