@@ -25,6 +25,7 @@ class Paths(NamedTuple):
     env_file: Path
     output_dir: Path
     snapshots_dir: Path
+    autodl_disk: Path
 
 
 def _read(path: Path) -> dict:
@@ -66,6 +67,7 @@ def load_config(module: str, paths: Paths) -> MappingProxyType:
             "controlled",
             "swanlab",
             "reproduction",
+            "storage",
         }:
             raise ValueError("实验文件包含未知模块")
         overrides = sections.get(module, {})

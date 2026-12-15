@@ -3,6 +3,7 @@
 from ._loader import load_config, load_paths
 
 paths = load_paths()
+storage_config = load_config("storage", paths)
 model_config = load_config("model", paths)
 evaluation_config = load_config("evaluation", paths)
 study_config = load_config("study", paths)
@@ -15,6 +16,7 @@ controlled_config = load_config("controlled", paths)
 swanlab_config = load_config("swanlab", paths)
 reproduction_config = load_config("reproduction", paths)
 __all__ = [
+    "storage_config",
     "reproduction_config",
     "swanlab_config",
     "controlled_config",
