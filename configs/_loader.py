@@ -1,6 +1,7 @@
 """按模块加载平铺的 YAML，显式拒绝未知实验字段。"""
 
 import os
+import re
 from pathlib import Path
 from types import MappingProxyType
 from typing import NamedTuple
@@ -8,29 +9,45 @@ from typing import NamedTuple
 import yaml
 from dotenv import dotenv_values
 
+# 仅在配置包定位一次仓库。业务模块不依赖自己的文件深度或进程工作目录。
 ROOT = Path(__file__).resolve().parent.parent
 
 
 class Paths(NamedTuple):
-    """保存仓库根目录下的绝对路径。
+    """公开绝对路径。root 固定为当前检出，其他字段与 paths.yaml 一一对应。"""
 
-    Attributes:
-        config_dir: 配置目录。
-        env_file: 可选的本地环境文件。
-        output_dir: 运行产物根目录。
-        snapshots_dir: 逐次配置归档。
-        archive_dir: 独立训练和评测归档。
-        cache_dir: 可重建的仿真缓存。
-        dataset_dir: 已解码的示范缓存。
-    """
-
+    root: Path
     config_dir: Path
     env_file: Path
-    output_dir: Path
+    entry_file: Path
+    venv_dir: Path
+    egl_file: Path
     snapshots_dir: Path
+    output_dir: Path
+    runs_dir: Path
     archive_dir: Path
+    run_lock: Path
+    audits_dir: Path
+    worktrees_dir: Path
+    tracking_dir: Path
+    instructions_dir: Path
+    chunks_dir: Path
+    figures_dir: Path
+    media_dir: Path
     cache_dir: Path
     dataset_dir: Path
+    libero_dir: Path
+    assets_dir: Path
+    autodl_disk: Path
+    autodl_archive: Path
+    autodl_hf: Path
+    autodl_torch: Path
+    autodl_lock: Path
+    colab_disk: Path
+    colab_mount: Path
+    colab_archive: Path
+    colab_venv: Path
+    colab_lock: Path
 
 
 def _read(path: Path) -> dict:
@@ -42,24 +59,44 @@ def _read(path: Path) -> dict:
 
 def load_paths(root: Path = ROOT) -> Paths:
     """合并路径默认值、机器覆盖与进程参数，统一解析仓库相对路径。"""
+    root = root.resolve()
     directory = root / "configs"
-    data = _read(directory / "paths.yaml")
+    defaults = _read(directory / "paths.yaml")
     local = directory / "paths.local.yaml"
-    if local.exists():
-        data.update(_read(local))
-    unknown = data.keys() - set(Paths._fields)
+    overrides = _read(local) if local.exists() else {}
+    keys = set(Paths._fields) - {"root"}
+    unknown = (defaults.keys() | overrides.keys()) - keys
     if unknown:
         raise ValueError(f"未知路径字段 {sorted(unknown)}")
-    values = {}
-    for key in Paths._fields:
-        raw = os.environ.get(f"VLA_{key.upper()}", data.get(key))
-        if raw is None and key in ("archive_dir", "dataset_dir"):
-            continue
+    values = {"root": root}
+
+    def resolve(key: str, chain: tuple[str, ...] = ()) -> Path:
+        if key in values:
+            return values[key]
+        if key not in keys or key in chain:
+            raise ValueError(f"无效路径引用 {' -> '.join((*chain, key))}")
+        raw = overrides.get(key)
+        if raw is None:
+            raw = defaults.get(key)
+        raw = os.environ.get(f"VLA_{key.upper()}", raw)
+        if key == "venv_dir":
+            raw = os.environ.get("UV_PROJECT_ENVIRONMENT", raw)
         if not isinstance(raw, str) or not raw.strip():
             raise ValueError(f"{key} 需要非空路径")
-        values[key] = (root / Path(raw).expanduser()).resolve()
-    values.setdefault("archive_dir", values["output_dir"] / "runs")
-    values.setdefault("dataset_dir", values["cache_dir"] / "dataset")
+        match = re.fullmatch(r"\{(\w+)\}(?:/(.*))?", raw)
+        if match:
+            base = resolve(match[1], (*chain, key))
+            path = base / (match[2] or "")
+        elif "{" in raw or "}" in raw:
+            raise ValueError(f"无效路径引用 {key}")
+        else:
+            path = root / Path(raw).expanduser()
+        # 保留符号链接本身，平台入口需要在写入前识别链接。
+        values[key] = Path(os.path.abspath(path))
+        return values[key]
+
+    for key in keys:
+        resolve(key)
     return Paths(**values)
 
 

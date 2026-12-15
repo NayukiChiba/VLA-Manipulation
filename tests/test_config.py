@@ -2,13 +2,12 @@
 
 import pytest
 
+from configs import paths as project_paths
 from configs._loader import Paths, load_config
 
 
 def test_precedence(tmp_path, monkeypatch):
-    paths = Paths(
-        tmp_path, tmp_path / ".env", tmp_path, tmp_path, tmp_path, tmp_path, tmp_path
-    )
+    paths = project_paths._replace(config_dir=tmp_path, env_file=tmp_path / ".env")
     (tmp_path / "evaluation.yaml").write_text("seed: 42\n")
     (tmp_path / "experiments").mkdir()
     experiment = tmp_path / "experiments/demo.yaml"
@@ -38,11 +37,10 @@ def test_no_device_fallback():
 
 
 def test_baseline_defaults():
-    from pathlib import Path
 
     import yaml
 
-    root = Path(__file__).resolve().parents[1] / "configs"
+    root = project_paths.root / "configs"
     model = yaml.safe_load((root / "model.yaml").read_text())
     evaluation = yaml.safe_load((root / "evaluation.yaml").read_text())
     assert model["device"] == "cuda"
@@ -63,7 +61,7 @@ def test_paths_follow_workspace_and_local_override(tmp_path, monkeypatch):
     directory.mkdir(parents=True)
     for key in Paths._fields:
         monkeypatch.delenv("VLA_" + key.upper(), raising=False)
-    shutil.copy(Path(__file__).resolve().parents[1] / "configs/paths.yaml", directory)
+    shutil.copy(project_paths.root / "configs/paths.yaml", directory)
     local = directory / "paths.local.yaml"
     local.write_text("output_dir: output here\ncache_dir: nearby\n")
     assert load_paths(root).archive_dir == root / "output here/runs"
@@ -76,3 +74,19 @@ def test_paths_follow_workspace_and_local_override(tmp_path, monkeypatch):
     local.write_text("archvie_dir: bad")
     with pytest.raises(ValueError, match="未知路径"):
         load_paths(root)
+
+
+def test_path_links_follow_overrides(tmp_path, monkeypatch):
+    from configs._loader import load_paths
+
+    monkeypatch.setenv("VLA_CONFIG_DIR", str(tmp_path / "other settings"))
+    monkeypatch.setenv("VLA_OUTPUT_DIR", str(tmp_path / "run files"))
+    monkeypatch.setenv("VLA_AUTODL_DISK", str(tmp_path / "disk"))
+    loaded = load_paths()
+    assert loaded.root == project_paths.root
+    assert loaded.snapshots_dir == tmp_path / "other settings/snapshots"
+    assert loaded.tracking_dir == tmp_path / "run files/runs/tracking"
+    assert loaded.autodl_hf.is_relative_to(tmp_path / "disk")
+    monkeypatch.setenv("VLA_RUNS_DIR", "{archive_dir}")
+    with pytest.raises(ValueError, match="无效路径引用"):
+        load_paths()
