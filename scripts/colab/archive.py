@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from configs import paths
 from src.vla_manipulation.infrastructure.storage.compare import compare
 from src.vla_manipulation.infrastructure.storage.study_store import publish
 
@@ -19,10 +20,12 @@ def mirror(first: str, second: str, source: Path, target: Path) -> dict:
     names = (first, second)
     if not all(n.isidentifier() and n.startswith("smolvla_") for n in names):
         raise ValueError("运行编号无效")
+    local_runs = paths.runs_dir.relative_to(paths.root)
+    snapshots = paths.snapshots_dir.relative_to(paths.root)
     files = []
     for name in names:
         files.extend(
-            Path("outputs/runs") / name / file
+            local_runs / name / file
             for file in (
                 "initial.json",
                 "initial.png",
@@ -32,7 +35,7 @@ def mirror(first: str, second: str, source: Path, target: Path) -> dict:
                 "terminal.png",
             )
         )
-        files.append(Path("configs/snapshots") / name / "config.json")
+        files.append(snapshots / name / "config.json")
     for rel in files:
         for root in (source, target):
             full = root / rel
@@ -46,11 +49,9 @@ def mirror(first: str, second: str, source: Path, target: Path) -> dict:
             raise ValueError(f"归档冲突 {rel}")
 
     def verify(root):
-        runs = root / "outputs/runs"
+        runs = root / local_runs
         for name in names:
-            config = json.loads(
-                (root / "configs/snapshots" / name / "config.json").read_bytes()
-            )
+            config = json.loads((root / snapshots / name / "config.json").read_bytes())
             row = json.loads((runs / name / "result.json").read_bytes())
             if config.get("run_id") != name or any(
                 config[k] != row[k] for k in ("model", "evaluation", "commit")
@@ -74,7 +75,7 @@ if __name__ == "__main__":
     cli.add_argument("second")
     cli.add_argument("--restore", action="store_true")
     args = cli.parse_args()
-    local, cloud = Path(__file__).resolve().parents[2], drive_root()
+    local, cloud = paths.root, drive_root()
     source, target = (cloud, local) if args.restore else (local, cloud)
     print(
         json.dumps(mirror(args.first, args.second, source, target), ensure_ascii=False)

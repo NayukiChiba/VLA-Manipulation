@@ -43,6 +43,8 @@ def test_layer_boundaries():
                         path,
                         target,
                     )
+                elif layer == "launchers" and root == "configs":
+                    assert path.name == "bootstrap.py"
                 elif layer in {"application", "domain", "launchers"}:
                     assert root in sys.stdlib_module_names, (path, target)
 
@@ -71,3 +73,17 @@ assert not {"torch","lerobot","mujoco","swanlab"} & sys.modules.keys()
         cwd=ROOT,
         check=True,
     )
+
+
+def test_project_paths_come_from_config():
+    for root in (PACKAGE, ROOT / "scripts"):
+        for path in root.rglob("*.py"):
+            source = path.read_text()
+            assert "__file__" not in source, path
+            for literal in (
+                "/root/",
+                "/content/",
+                "scripts/nvidia-egl.json",
+                ".cache/",
+            ):
+                assert literal not in source, path

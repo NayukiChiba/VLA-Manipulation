@@ -14,7 +14,10 @@ def installs(monkeypatch, tmp_path):
     calls = []
     monkeypatch.setattr(bootstrap.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(bootstrap.shutil, "which", lambda cmd: cmd)
+    from configs._loader import load_paths
+
     monkeypatch.setenv("UV_PROJECT_ENVIRONMENT", str(tmp_path / "dev machine"))
+    monkeypatch.setattr(bootstrap, "project_paths", load_paths)
 
     def mock_run(cmd, **kwargs):
         calls.append((cmd, kwargs))
@@ -155,3 +158,39 @@ def test_prepare_training(monkeypatch, existing):
     monkeypatch.setattr(preflight, "prepare_data", lambda check: {"sha256": "invalid"})
     with pytest.raises(ValueError, match="清单"):
         preflight.prepare_training()
+
+
+@pytest.mark.parametrize(
+    "module", [None, "scripts.colab.__main__", "scripts.autodl.__main__"]
+)
+def test_download_without_yaml(monkeypatch, module):
+    import builtins
+    import sys
+
+    original_import = builtins.__import__
+
+    def missing(name, *args, **kwargs):
+        if name == "configs":
+            raise ModuleNotFoundError(name="yaml")
+        return original_import(name, *args, **kwargs)
+
+    calls = []
+
+    def capture(exe, args):
+        calls.append((exe, args))
+        raise SystemExit
+
+    monkeypatch.setattr(builtins, "__import__", missing)
+    monkeypatch.setattr(sys, "argv", ["main.py", "download", "--dry-run"])
+    monkeypatch.setattr(
+        sys.modules["__main__"],
+        "__spec__",
+        SimpleNamespace(name=module) if module else None,
+    )
+    monkeypatch.setattr(bootstrap.shutil, "which", lambda name: name)
+    monkeypatch.setattr(bootstrap.os, "execvp", capture)
+    with pytest.raises(SystemExit):
+        bootstrap.project_paths()
+    entry = ["-m", module] if module else ["main.py"]
+    actual = calls[0][1]
+    assert actual[actual.index("python") + 1 :] == [*entry, "download", "--dry-run"]
