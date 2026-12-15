@@ -19,7 +19,7 @@ LIBERO 桌面任务有成熟的任务与公开权重，可以先验证完整回�
 
 | 目标 | 操作 |
 | --- | --- |
-| 准备环境 | [安装与自检](../deployment/index.md)，用 `download` 安装依赖 |
+| 准备环境 | [安装与自检](../deployment/index.md)，在 `configs/platform.yaml` 选择平台后用 `download` 安装依赖 |
 | 评测冻结模型 | [SmolVLA 基准](./protocol.md)，先试 `baseline eval`，再用 `baseline run` |
 | 训练对照策略 | [准备示范](./dataset.md)，用 [ACT 训练与恢复](./act.md) 中的 `act train` 或 `act resume` |
 | 做配对消融 | [五组对照](./protocol.md#五组对照)，先联调再正式执行 |

@@ -13,10 +13,17 @@ git clone https://github.com/NayukiChiba/VLA-Manipulation.git
 cd VLA-Manipulation
 ```
 
-开发机和训练机都可以运行以下命令。只想预览安装清单时，加上 `--dry-run`。
+先在 [configs/platform.yaml](configs/platform.yaml) 选择平台。普通开发机和 Linux 服务器保留默认值 `platform: local`。[AutoDL](docs/deployment/local-gpu.md#reproduce) 在数据盘上使用 `platform: autodl`。[Colab](docs/deployment/colab.md) 挂载 Google Drive 后使用 `platform: colab`。
+
+所有平台都运行以下安装命令。终端会打印平台、虚拟环境和批量归档位置。只预览安装计划可加 `--dry-run`。
 
 ```bash
 uv run --no-project --python 3.12 main.py download
+```
+
+激活输出中 `venv` 指向的环境。默认使用以下命令，Colab 使用 `source /content/py-env/VLA-Manipulation/bin/activate`。
+
+```bash
 source .venv/bin/activate
 ```
 
@@ -43,7 +50,7 @@ python main.py baseline plan
 python main.py baseline run
 ```
 
-首次运行会生成 `outputs/runs/studies/benchmark_*/plan.json`。中断后在相同代码、设备和配置下重跑同一命令，程序会校验并跳过已完成的回合。只想先试一个回合时，可用 `python main.py baseline run --limit 1` 新增一个回合。
+首次运行会在 `archive` 目录生成 `studies/benchmark_*/plan.json`。中断后在相同代码、设备和配置下重跑同一命令，程序会校验并跳过已完成的回合。只想先试一个回合时，可用 `python main.py baseline run --limit 1` 新增一个回合。
 
 ## 训练 ACT
 
@@ -55,9 +62,9 @@ python main.py data check
 python main.py act train
 ```
 
-短跑可用 `python main.py act train --until 1000`，目标步数应为 1,000 的倍数。默认训练 8,000 步，每 1,000 步保存一次状态，每 2,000 步在固定验证集上评估动作误差。中断后用 `python main.py act resume` 恢复。训练结束时记录输出中的 `run`，对应 `outputs/runs/training/act_*/` 下的训练记录和选中权重。
+短跑可用 `python main.py act train --until 1000`，目标步数应为 1,000 的倍数。默认训练 8,000 步，每 1,000 步保存一次状态，每 2,000 步在固定验证集上评估动作误差。中断后用 `python main.py act resume` 恢复。训练结束时记录输出中的 `run`，对应归档目录中 `training/act_*/` 下的训练记录和选中权重。
 
-训练和 SwanLab 共用 `.venv`。在不提交的 `.env` 中设置 `SWANLAB_API_KEY` 和 `WHU_SWANLAB_WORKSPACE` 后，训练自动记录每步损失、梯度范数和定期验证误差。缺少凭据时写入离线日志。在 [SwanLab 看板](https://swanlab.cn/@NayukiChiba/VLA-Manipulation) 按 `Platform-Model-Stage-Hash` 查找实验，例如 `AutoDL-SmolVLA-Benchmark-b6ca1929`。续训和补传见 [SwanLab 记录](docs/deployment/tracking.md)。
+训练和 SwanLab 共用安装时选定的虚拟环境。在不提交的 `.env` 中设置 `SWANLAB_API_KEY` 和 `WHU_SWANLAB_WORKSPACE` 后，训练自动记录每步损失、梯度范数和定期验证误差。缺少凭据时写入离线日志。在 [SwanLab 看板](https://swanlab.cn/@NayukiChiba/VLA-Manipulation) 按 `Platform-Model-Stage-Hash` 查找实验，例如 `AutoDL-SmolVLA-Benchmark-b6ca1929`。续训和补传见 [SwanLab 记录](docs/deployment/tracking.md)。
 
 ## 比较改进方法
 
@@ -85,7 +92,7 @@ python main.py ablate run ACT_RUN
 
 ## 一次运行完整实验
 
-环境准备好后，在干净的 Git 检出中运行以下命令。使用这条流程时无需逐条执行前面的训练和对照命令。
+环境准备好后，在干净的 Git 检出中运行以下命令。允许仅在本机修改 `configs/platform.yaml` 并保持未暂存。使用这条流程时无需逐条执行前面的训练和对照命令。
 
 ```bash
 python main.py reproduce --plan
@@ -101,7 +108,7 @@ python main.py reproduce
 | 只新增一个消融回合 | `python main.py ablate run ACT_RUN --limit 1` |
 | 查看各步骤参数 | `python main.py --help`、`python main.py act train --help` |
 
-训练示范、运行记录和独立归档路径由 [configs/paths.yaml](configs/paths.yaml) 管理。示范默认在 `data/libero/`，训练和评测记录在 `outputs/runs/`。换机器后可以仅在本地创建 `configs/paths.local.yaml` 覆盖路径。详见[迁移与恢复](docs/project/reproduction.md)。
+训练示范、运行记录和独立归档路径由 [configs/paths.yaml](configs/paths.yaml) 管理。示范默认在 `data/libero/`。本地记录默认在 `outputs/runs/`，AutoDL 和 Colab 的批量结果分别写入数据盘和 Drive 项目目录。详见[迁移与恢复](docs/project/reproduction.md)。
 
 ## 本地测试
 

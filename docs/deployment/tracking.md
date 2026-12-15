@@ -14,7 +14,7 @@
 | `Train`、`TrainReplay` | ACT 训练或完整训练历史复算 | 训练计划或最后一次保存的训练记录 |
 | `BenchmarkSummary`、`AblationSummary` | 完整评测按种子统计 | 核验后的统计结果 |
 
-平台脚本会填入 `AutoDL` 或 `Colab`。直接运行默认使用 `Local`。异机补传时，在本机的 `.env` 中将 `VLA_SWANLAB_PLATFORM` 临时设为原始执行平台，如 `AutoDL`，补传后移除。平台名仅用英文字母和数字。
+`configs/swanlab.yaml` 的 `platform: auto` 会跟随 `configs/platform.yaml`，分别记作 `Local`、`AutoDL` 或 `Colab`。异机补传时，在本机的 `.env` 中将 `VLA_SWANLAB_PLATFORM` 临时设为原始执行平台，如 `AutoDL`，补传后移除。平台名仅用英文字母和数字。
 
 ## 区分预实验与正式数据
 

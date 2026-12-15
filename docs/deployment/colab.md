@@ -15,7 +15,7 @@ Drive 挂载点为 `/content/drive`。本项目仅在 `/content/drive/MyDrive/VL
 
 ## 启动与持久化
 
-1. 选择 GPU 运行时，在首次导入仿真包前为独立进程设置 `MUJOCO_GL=egl` 和 `MPLBACKEND=Agg`。检查 Python、驱动、PyTorch 和设备可见性。
+1. 选择 GPU 运行时，在 `configs/platform.yaml` 指定 `platform: colab`。平台适配器会为评测进程设置 EGL 和 Agg。检查 Python、驱动、PyTorch 和设备可见性。
 2. 将代码和解码后的示范放在会话本地磁盘。挂载个人 Drive，建立独立实验目录，先写入并重新读取一个小文件。
 3. 按[上游说明](https://huggingface.co/docs/lerobot/libero)准备 LeRobot、SmolVLA 与 LIBERO。锁定版本后重启内核，复核加载的包路径与 EGL 设置。
 4. 运行[单回合验收](./index.md#baseline)，将完成的配置、日志和回放复制到持久目录，比较文件大小和摘要。
@@ -27,10 +27,11 @@ Colab 内核会向子进程传递 `MPLBACKEND=module://matplotlib_inline.backend
 挂载 Drive 后，检查专属目录中有项目标志 `README.txt`，确认位置正确。平台入口会校验挂载点、拒绝链接路径、设置 NVIDIA EGL 与无窗口后端。请在 `/content` 临时磁盘中的仓库根目录执行。
 
 ```bash
-uv run --no-project --python 3.12 -m scripts.colab download --training
+printf 'platform: colab\n' > configs/platform.yaml
+uv run --no-project --python 3.12 main.py download --training
 source /content/py-env/VLA-Manipulation/bin/activate
-python -m scripts.colab baseline setup
-python -m scripts.colab baseline eval
+python main.py baseline setup
+python main.py baseline eval
 ```
 
 使用 notebook 时将激活与运行放入同一个 `%%bash` 单元格。只有安装依赖时可直接使用[常规安装入口](./index.md)。虚拟环境和示范数组可在下次会话重建。需要保存单回合时，在同一环境独立执行两次 `baseline eval`，记下各自编号。
@@ -65,9 +66,9 @@ python -m scripts.colab.archive "$first" "$second" --restore
 
 ## 在 Colab 恢复实验 {#reproduce}
 
-以下仅用于核对 T4 的原计划。脚本自动选择 `configs/experiments/preliminary.yaml`。正式实验统一使用 [AutoDL 单卡版本](./local-gpu.md#reproduce)。
+以下仅用于核对 T4 的原计划。使用 `VLA_EXPERIMENT=preliminary` 选择 `configs/experiments/preliminary.yaml`，保留 `platform: colab`。正式实验统一使用 [AutoDL 单卡版本](./local-gpu.md#reproduce)。
 
-在完整克隆的主线目录内先执行 `git fetch origin refs/pull/5/head`，以获取合并前的基准提交。按上文设置独立解释器与 EGL。挂载核验完成后，用 `python -m scripts.colab reproduce --plan` 查看预实验版本。去掉 `--plan` 后会执行下表各阶段，`--through` 的值指定最后一个阶段，默认到 `controlled`。
+在完整克隆的主线目录内先执行 `git fetch origin refs/pull/5/head`，以获取合并前的基准提交。按上文设置独立解释器与 EGL。挂载核验完成后，用 `VLA_STORAGE_BACKEND=colab VLA_EXPERIMENT=preliminary python main.py reproduce --plan` 查看预实验版本。去掉 `--plan` 后会执行下表各阶段，`--through` 的值指定最后一个阶段，默认到 `controlled`。
 
 | 阶段 | 提交 | 执行与复核 |
 | --- | --- | --- |
