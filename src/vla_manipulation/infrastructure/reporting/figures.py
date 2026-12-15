@@ -12,6 +12,7 @@ from src.vla_manipulation.application.use_cases.training.optimization import (
 from src.vla_manipulation.domain.reporting.report import episodes, evaluation
 from src.vla_manipulation.domain.reporting.review import public_row
 from src.vla_manipulation.domain.reporting.series import training_points
+from src.vla_manipulation.infrastructure.storage.eval import EVAL_DIR
 from src.vla_manipulation.infrastructure.storage.study_store import canonical, publish
 
 
@@ -40,11 +41,11 @@ def _load_training(folder: Path, protocol: dict):
     return record
 
 
-def _curve(studies: Path, protocol: dict, record: dict, read_study):
+def _curve(eval_dir: Path, protocol: dict, record: dict, read_study):
     curve = []
     for ref in record["validation"]:
         matches = []
-        for folder in sorted(studies.glob(f"curve_{ref['step']}_*")):
+        for folder in sorted(eval_dir.glob(f"curve_{ref['step']}_*")):
             data = json.loads((folder / "plan.json").read_bytes())
             act = {**protocol["act"], **ref}
             if (
@@ -71,12 +72,12 @@ def render_figures(root: Path, study: str, *, read_study, baseline_plan) -> dict
     """在归档目录内关联两种正式实验和 ACT 训练，验证完毕才输出。
 
     Args:
-        root: 同时含 studies 和 training 的 outputs 目录。
+        root: 同时含 eval 和 training 的 outputs 目录。
         study: 完整受控清单的目录名。
     """
     if not study.startswith("controlled_") or not study.isidentifier():
         raise ValueError("需要受控清单名")
-    source = root / "studies"
+    source = root / EVAL_DIR
     controlled = source / study
     paired, rows = read_study(controlled)
     protocol = json.loads((controlled / "plan.json").read_bytes())

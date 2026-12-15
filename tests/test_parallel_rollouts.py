@@ -8,7 +8,7 @@ import pytest
 
 from configs import paths
 from src.vla_manipulation.api import _wiring, ablate, audit, study
-from src.vla_manipulation.infrastructure.storage import studies
+from src.vla_manipulation.infrastructure.storage import eval as eval_storage
 from src.vla_manipulation.infrastructure.storage.study_store import FILES, canonical
 
 
@@ -50,7 +50,7 @@ def _sample_factory(protocol, archive, *_):
 def test_parallel_rollouts_resume_and_offline_review(monkeypatch, tmp_path):
     monkeypatch.setattr(_wiring, "clean_revision", lambda _: "f" * 40)
     monkeypatch.setattr(_wiring, "paths", paths._replace(runs_dir=tmp_path / "local"))
-    monkeypatch.setattr(studies, "archive_root", lambda: tmp_path / "archive")
+    monkeypatch.setattr(eval_storage, "archive_root", lambda: tmp_path / "archive")
     monkeypatch.setattr(_wiring, "create_rollout", _sample_factory)
     _configure(monkeypatch, 2)
     first = study(limit=2)
@@ -61,7 +61,7 @@ def test_parallel_rollouts_resume_and_offline_review(monkeypatch, tmp_path):
     other = study(limit=1)
     assert other["study"] != first["study"] and other["resumed"] == 0
     _configure(monkeypatch)
-    root = tmp_path / "archive/studies"
+    root = tmp_path / "archive/eval"
     status = audit(root / first["study"], progress=True)
     assert status["verified"] == 3 and status["errors"] == 0
     assert status["parallel"] == {"enabled": True, "workers": 2}

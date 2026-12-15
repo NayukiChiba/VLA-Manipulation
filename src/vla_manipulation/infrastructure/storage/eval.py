@@ -14,6 +14,8 @@ from src.vla_manipulation.infrastructure.storage.study_store import (
     unpack,
 )
 
+EVAL_DIR = "eval"
+
 
 @dataclass(frozen=True)
 class StudyArchive:
@@ -31,8 +33,8 @@ class StudyArchive:
         data = canonical(protocol)
         signature = sha256(data).hexdigest()
         name = prefix + "_" + signature[:16]
-        root = archive_root() / "studies" / name
-        local = output / "studies" / name
+        root = archive_root() / EVAL_DIR / name
+        local = output / EVAL_DIR / name
         print(f"study={name} commit={protocol['commit']}", flush=True)
         publish(root / "plan.json", data)
         publish(local / "plan.json", data)

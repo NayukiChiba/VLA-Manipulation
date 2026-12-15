@@ -13,7 +13,7 @@ from src.vla_manipulation.application.use_cases.evaluation.episode import run_ep
 from src.vla_manipulation.application.use_cases.policy.control import adapt
 from src.vla_manipulation.application.use_cases.policy.instruction import policy_input
 from src.vla_manipulation.domain.evaluation.study import Case
-from src.vla_manipulation.infrastructure.storage.studies import StudyArchive
+from src.vla_manipulation.infrastructure.storage.eval import StudyArchive
 from src.vla_manipulation.infrastructure.storage.study_store import archive_root
 
 

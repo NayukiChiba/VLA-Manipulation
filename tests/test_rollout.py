@@ -9,7 +9,7 @@ import pytest
 from src.vla_manipulation.application.use_cases.policy.instruction import policy_input
 from src.vla_manipulation.domain.evaluation.study import Case
 from src.vla_manipulation.infrastructure.simulation.rollout import create_rollout
-from src.vla_manipulation.infrastructure.storage import studies
+from src.vla_manipulation.infrastructure.storage import eval as eval_storage
 
 CASE = Case("libero_object", 0, 42, 31, 280)
 
@@ -36,13 +36,15 @@ def test_instruction_isolation():
 
 
 def test_archive_sessions(tmp_path, monkeypatch):
-    monkeypatch.setattr(studies, "archive_root", lambda: tmp_path / "remote")
+    monkeypatch.setattr(eval_storage, "archive_root", lambda: tmp_path / "remote")
     protocol = {"commit": "abc", "model": {}, "evaluation": {}}
 
     def open_archive():
-        return studies.StudyArchive.open(protocol, "benchmark", tmp_path / "local")
+        return eval_storage.StudyArchive.open(protocol, "benchmark", tmp_path / "local")
 
     archive = open_archive()
+    assert archive.root == tmp_path / "remote" / "eval" / archive.name
+    assert archive.local == tmp_path / "local" / "eval" / archive.name
     plan = (archive.root / "plan.json").read_bytes()
     assert plan == (archive.local / "plan.json").read_bytes()
     assert sha256(plan).hexdigest() == archive.signature
