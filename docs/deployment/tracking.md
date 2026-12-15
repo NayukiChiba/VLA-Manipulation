@@ -1,6 +1,14 @@
 # SwanLab 实验记录
 
-[项目看板](https://swanlab.cn/@NayukiChiba/VLA-Manipulation)中，[AutoDL-SmolVLA-Benchmark-b6ca1929](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/wok73vax)按清单顺序展示已核验的回合。横轴为回合序号。累计成功率会受任务先后顺序影响，完整分数按[实验协议](../project/experiments/protocol.md)另行计算。
+[项目看板](https://swanlab.cn/@NayukiChiba/VLA-Manipulation)中三个正式实验均已通过 CLI 回读，状态为 `FINISHED`。核对运行配置、设备与日志后，按[实测表](../project/experiments/protocol.md#measured)比较。
+
+| 实验 | 横轴和读法 |
+| --- | --- |
+| [AutoDL-SmolVLA-Benchmark-b6ca1929](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/wok73vax) | 1,200 个回合。累计成功率随任务顺序变化，最终为 82.75% |
+| [AutoDL-ACT-Train-0cd7513d](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/afa0ec54) | 8,000 个更新步。用训练损失检查优化过程，用验证集 L1 选择候选权重 |
+| [AutoDL-SmolVLAvsACT-Ablation-a60cf65e](https://swanlab.cn/@NayukiChiba/VLA-Manipulation/runs/s89u1cq7) | 900 个回合。进度混合了五种策略和三种工况，比较时须按策略、工况、种子分组 |
+
+在线实验用于查曲线和执行环境。离线复算读取原始归档。公开复核包提供逐回合记录和选定的视频，完整训练断点另行备份。
 
 ## 先判断这条命令会留下什么
 
