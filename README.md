@@ -4,6 +4,8 @@
 
 例如，把 “open the middle drawer of the cabinet” 换成 “Slide open the middle drawer of the cabinet”，保持场景和机器人初态不变，机械臂还能打开中间的抽屉吗？每个回合保存指令、动作、终止原因和视频，可以定位机械臂从哪一步开始偏离目标。
 
+[第一次运行与双视角回放](https://nayukichiba.github.io/VLA-Manipulation/project/quickstart.html) · [命令速查](docs/project/commands.md) · [复现路线](docs/project/index.md) · [源码导读](docs/project/architecture.md) · [SwanLab 曲线](docs/deployment/tracking.md)
+
 ## 安装
 
 安装 Git 和 [uv](https://docs.astral.sh/uv/)，进入项目根目录。
@@ -86,7 +88,7 @@ python main.py ablate run ACT_RUN
 | 动作调度 | 根据移动幅度和夹爪动作决定何时重新观察 |
 | 联合策略 | 同时启用指令处理和动作调度 |
 
-每组在 4 个任务上分别测试原句、同义改写和减弱光照，每个条件使用相同的 15 个初态，共 900 回合。开发回合单独统计。详见[实验协议](docs/project/protocol.md)和[指标复算](docs/project/reproduction.md)。
+每组在 4 个任务上分别测试原句、同义改写和减弱光照，每个条件使用相同的 15 个初态，共 900 回合。开发回合单独统计。详见[实验协议](docs/project/protocol.md)和[指标复算](docs/project/protocol.md#独立复算)。
 
 需要保存选出的模型时，运行 `python main.py act save ACT_RUN outputs/runs/model`。加载方式见[策略接口](docs/project/policy.md)。
 

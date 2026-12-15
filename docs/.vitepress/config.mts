@@ -7,33 +7,45 @@ export default defineConfig({
   base: process.env.DOCS_BASE || '/',
   themeConfig: {
     nav: [
-      { text: '项目文档', link: '/project/', activeMatch: '^/project/' },
+      { text: '项目文档', link: '/project/', activeMatch: '^/project/(?!commands|protocol)' },
+      { text: '命令速查', link: '/project/commands' },
       { text: '环境部署', link: '/deployment/', activeMatch: '^/deployment/' },
       { text: '实验协议', link: '/project/protocol' }
     ],
     sidebar: {
       '/project/': [
-        { text: '复现设计', items: [
-          { text: '项目与选型', link: '/project/' },
-          { text: '运行、路径与恢复', link: '/project/reproduction' },
-          { text: '工程架构与配置', link: '/project/architecture' },
-          { text: '模型与动作接口', link: '/project/policy' }
+        { text: '开始复现', items: [
+          { text: '路线与选型', link: '/project/' },
+          { text: '第一次运行', link: '/project/quickstart' },
+          { text: '命令速查', link: '/project/commands' },
+          { text: '配置与路径', link: '/project/configuration' },
+          { text: '分阶段执行与恢复', link: '/project/reproduction' }
         ] },
-        { text: '研究与评测', items: [
+        { text: '训练与评测', items: [
+          { text: 'SmolVLA 单回合与基准', link: '/project/baseline' },
+          { text: '示范下载与划分', link: '/project/dataset' },
+          { text: 'ACT 训练与选模', link: '/project/act' },
+          { text: '指令处理与动作调度', link: '/project/improvement' },
+          { text: '评测协议与统计复算', link: '/project/protocol' }
+        ] },
+        { text: '源码与论文', items: [
+          { text: '工程架构与 Python 接口', link: '/project/architecture' },
+          { text: '观测、动作与推理包', link: '/project/policy' },
           { text: '论文四维对照', link: '/project/reading' },
-          { text: '改进假设', link: '/project/improvement' },
-          { text: '四任务示范', link: '/project/dataset' },
-          { text: '无语言 ACT 对照', link: '/project/act' },
-          { text: '实验协议', link: '/project/protocol' },
           { text: '文献、权重与软件', link: '/project/references' }
         ] }
       ],
       '/deployment/': [
         { text: '环境部署', items: [
           { text: '环境与验收', link: '/deployment/' },
+          { text: 'Linux GPU 与 AutoDL', link: '/deployment/local-gpu' },
           { text: 'Google Colab', link: '/deployment/colab' },
-          { text: 'SwanLab 实验记录', link: '/deployment/tracking' },
-          { text: 'Linux GPU 与 AutoDL', link: '/deployment/local-gpu' }
+          { text: 'SwanLab 实验记录', link: '/deployment/tracking' }
+        ] },
+        { text: '安装完成后', items: [
+          { text: '第一次运行', link: '/project/quickstart' },
+          { text: '命令速查', link: '/project/commands' },
+          { text: '分阶段执行与恢复', link: '/project/reproduction' }
         ] }
       ]
     },
