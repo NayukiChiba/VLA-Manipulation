@@ -124,6 +124,7 @@ git status --short
 
 ```bash
 set -o pipefail
+umask 077
 mkdir -p outputs/runs/logs
 log="outputs/runs/logs/reproduce-$(date -u +%Y%m%dT%H%M%SZ).log"
 python main.py reproduce 2>&1 | tee "$log"
@@ -149,7 +150,7 @@ VLA_STORAGE_BACKEND=autodl python main.py reproduce
 
 ## 6　保留结果和排查错误 {#troubleshooting}
 
-备份时带走持久目录下的 `studies/`、`training/`，同时保留仓库内的单回合、配置快照、日志和复核摘要。SwanLab 曲线不能恢复优化器或随机数状态。结束实例前检查[独立备份与迁移](../project/reproduction.md)、[逐回合复算](../project/protocol.md#独立复算)和[平台存储说明](https://www.autodl.com/docs/instance_data/)。
+备份时保留整个 `VLA-Manipulation-archive/` 下的 `outputs/studies/`、`outputs/training/` 以及根目录的隐藏文件 `.vla-device.sha256`。仅复制 `outputs/` 会遗漏原设备标记，恢复时程序会拒绝初始化已有内容的目录。在原卡恢复前核对原始标记和备份来源，不要重建、修改或公开标记。另存仓库内的单回合、配置快照、日志和复核摘要。SwanLab 曲线不能恢复优化器或随机数状态。结束实例前检查[独立备份与迁移](../project/reproduction.md)、[逐回合复算](../project/protocol.md#独立复算)和[平台存储说明](https://www.autodl.com/docs/instance_data/)。
 
 | 现象 | 定位和处理 |
 | --- | --- |

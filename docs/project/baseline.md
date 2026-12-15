@@ -132,7 +132,17 @@ for path in sorted(paths.runs_dir.glob("smolvla_*/result.json")):
 
 ```bash
 python main.py baseline plan
+```
+
+只检查开发样本时执行下面一条。
+
+```bash
 python main.py baseline dev --limit 1
+```
+
+确认要写入正式清单后才执行下面一条。
+
+```bash
 python main.py baseline run --limit 1
 ```
 
