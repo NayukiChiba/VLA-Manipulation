@@ -13,7 +13,18 @@ LIBERO 桌面任务有成熟的任务与公开权重，可以先验证完整回�
 | 基座 | `lerobot/smolvla_libero` | 已训练的策略能否复现？换种表达后如何？ |
 | 对照 | 自行训练无语言 ACT | 只依靠视觉与本体状态能做到什么程度？ |
 | 改进 | 上层指令处理、下层动作调度 | 选错物体与执行偏差能否分别减少？ |
-| 记录 | 本地 CSV、SwanLab | 能否从曲线追溯到原始回合？ |
+| 记录 | 逐回合日志、训练断点与 SwanLab | 能否从曲线追溯到原始回合？ |
+
+## 从任务选择入口
+
+| 目标 | 操作 |
+| --- | --- |
+| 准备环境 | [安装与自检](../deployment/index.md)，用 `download` 安装依赖 |
+| 评测冻结模型 | [SmolVLA 基准](./protocol.md)，先试 `baseline eval`，再用 `baseline run` |
+| 训练对照策略 | [准备示范](./dataset.md)，用 [ACT 训练与恢复](./act.md) 中的 `act train` 或 `act resume` |
+| 做配对消融 | [五组对照](./protocol.md#五组对照)，先联调再正式执行 |
+| 一次跑完或接续 | [完整流程](./reproduction.md)，同一批次重用原有运行目录 |
+| 查看曲线 | [SwanLab 实验记录](../deployment/tracking.md)，区分回合成功率与训练误差 |
 
 ## 阅读路线
 

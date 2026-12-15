@@ -9,8 +9,8 @@ hero:
       text: 阅读项目文档
       link: /project/
     - theme: alt
-      text: 跑通基线
-      link: /deployment/local-gpu
+      text: 训练与续跑
+      link: /project/reproduction
     - theme: alt
       text: 查看评测方案
       link: /project/protocol
@@ -30,7 +30,7 @@ features:
   - title: 环境部署
     details: 从 Colab 或 Linux GPU 开始，逐项验证渲染、权重加载与完整回合。
     link: /deployment/
-  - title: 复核与回放
-    details: 从保存的回合重新计算指标，对照初始条件与关键帧检查策略表现。
-    link: /project/reproduction
+  - title: 实验记录
+    details: 查看基准回合、ACT 训练损失、验证误差以及各组评测记录。
+    link: /deployment/tracking
 ---

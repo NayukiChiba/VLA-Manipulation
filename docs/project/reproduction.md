@@ -35,7 +35,20 @@ archive_dir: "../shared experiments/runs"
 dataset_dir: "../shared experiments/dataset"
 ```
 
-`archive_dir` 指向包含 `training` 与 `studies` 的上级目录。将它设为 `null` 会跟随 `output_dir/runs`。`dataset_dir` 为 `null` 时跟随 `cache_dir/dataset`，默认 `.cache/dataset`。没有数据副本时可重新执行 `data prepare`，用 `data check` 核对[示范划分](./dataset.md)。模型下载器的缓存由各上游库管理。不要跨平台复制虚拟环境或把密钥放入路径文件。
+`archive_dir` 指向含 `training` 与 `studies` 的目录，默认跟随 `runs_dir`。训练示范由 `dataset_dir` 指定，默认 `data/libero/`。如果已有旧版示范，直接指向原来的示范目录，再执行 `python main.py data check` 核对[示范划分](./dataset.md)。新机器没有示范时执行 `python main.py data prepare`。不要复制虚拟环境或把密钥放入路径文件。
+
+### 目录如何生效
+
+`configs/paths.yaml` 提供默认值，`configs/paths.local.yaml` 只写本机差异。进程环境变量 `VLA_ARCHIVE_DIR` 等可以覆盖同名字段。引用会跟随上级目录移动，例如改动 `output_dir` 后，默认的 `runs_dir`、`figures_dir` 也会移动。只覆盖 `archive_dir` 时，单回合与批量记录会放在不同位置。
+
+| 目录 | 保存内容 | 中断后的作用 |
+| --- | --- | --- |
+| `runs_dir/<运行编号>/` | 单回合首尾图、回放、逐步动作与结果 | 独立检查单回合 |
+| `archive_dir/studies/<评测编号>/` | `plan.json`、每个已完成回合的 ZIP 与单独的错误记录 | 校验后跳过已完成的回合，未完成的回合从初态重跑 |
+| `archive_dir/training/act_…/` | 计划、`step_*.json`、`state_*.pt` 和候选权重 | 以最后一份完整索引为准，恢复优化器、模型、随机数和步号 |
+| `dataset_dir`、`libero_dir` | 训练示范和仿真器配置 | 按版本准备，不能替代回合包或训练断点 |
+
+例如第 3,450 步中断且最后一份有效状态为 3,000 步，恢复后第一次更新是第 3,001 步。评测的超时是有效失败，不会在恢复时重新抽取。旧提交按原有文件格式读取数据。
 
 ### 恢复已有进度
 
