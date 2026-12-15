@@ -214,10 +214,6 @@ __marimo__/
 # 计划部分
 plans/
 
-# 数据集
-datasets/
-!/src/vla_manipulation/infrastructure/datasets/
-
 # 默认忽略原始证据、私人交付和缓存，仅放行已核对的匿名小文件。
 outputs/
 !/outputs/
@@ -408,6 +404,7 @@ release/
 
 /configs/snapshots/
 /configs/paths.local.yaml
+# 数据集源码随 Git 管理，示范缓存写入 .cache/dataset/。
 /.cache/
 
 # 独立私有仓库与本地身份文件
