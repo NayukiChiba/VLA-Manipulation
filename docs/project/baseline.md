@@ -50,18 +50,7 @@ python main.py baseline eval
 python main.py baseline describe
 ```
 
-该命令以 `local_files_only=True` 查找锁定快照，检查处理器、状态和动作的统计量，列出张量分组与文件 SHA-256。用 `sha256["model.safetensors"]` 对照[仓库的模型记录](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/outputs/runs/reference/smolvla.json)。`serialized_elements` 按磁盘张量统计，不能直接当成独立可训练参数量。
-
-`describe` 跳过平台绑定。如果在 AutoDL 上刚跑通评测，另开进程却找不到模型，先确认宿主的 `HF_HOME` 是否与评测进程一致。可以在已激活的训练机解释器中先绑定当前平台，再检查文件。以下代码不调用模型推理。
-
-```python
-from src.vla_manipulation.launchers.download import configure_runtime
-
-configure_runtime()
-from src.vla_manipulation.api import describe_model
-
-print(describe_model()["sha256"]["model.safetensors"])
-```
+该命令只读当前环境可见的锁定快照，跳过平台绑定。若在 AutoDL 刚完成下载，新终端却找不到文件，先检查两个进程访问的模型位置。参照[核对权重和处理器](./policy.md#核对权重和处理器)在同一进程绑定运行环境，读取模型摘要和预处理设置。
 
 ## 3　复算真实回合 {#replay}
 
