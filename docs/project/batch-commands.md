@@ -6,6 +6,7 @@
 
 | 起点 | 运行入口 | 默认新增工作量上限 | 确认位置 |
 | --- | --- | ---: | --- |
+| 新机器直接运行到基准完成 | `uv run --no-project main.py reproduce --setup --through benchmark` | 自检与 1,200 个正式回合 | 自动准备环境和资源，结束时核验四套件 |
 | 只想核对实验设计 | `python main.py reproduce --plan` | 0 | 终端打印各阶段预算和执行版本 |
 | 只想验证四个场景 | `python main.py baseline dev` | 4 | `dev_…`，任务 0、初态 46 |
 | 要测完整 SmolVLA 基座 | `python main.py baseline run` | 1,200 | `benchmark_…`，每套件 300 个包 |
