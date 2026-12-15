@@ -96,7 +96,10 @@ def test_locked_environment(monkeypatch, tmp_path, installs, mode):
         assert len(installs) == 3
     else:
         assert len(installs) == 4
-        assert installs[-1][0][-2:] == ["main.py", "prepare"]
+        assert installs[-1][0][-2:] == [
+            "-m",
+            "src.vla_manipulation.launchers.bootstrap",
+        ]
         assert (tmp_path / "dev machine") in Path(installs[-1][0][0]).parents
     assert all(c[1]["check"] for c in installs)
 
