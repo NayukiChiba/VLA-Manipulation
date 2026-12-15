@@ -3,12 +3,9 @@
 import os
 from pathlib import Path
 
-from scripts.launch import project_paths
 
-
-def drive_root() -> Path:
+def drive_root(paths) -> Path:
     """仅允许已挂载、有项目标志的独立目录。"""
-    paths = project_paths()
     mount, root = paths.colab_mount, paths.colab_archive
     if (
         not os.path.ismount(mount)
@@ -29,7 +26,7 @@ def configure(paths) -> None:
         paths.colab_mount
     ):
         raise ValueError("请从 Colab 临时磁盘上的仓库运行")
-    root = drive_root()
+    root = drive_root(paths)
     if (
         not paths.archive_dir.is_relative_to(root)
         or paths.archive_dir == root

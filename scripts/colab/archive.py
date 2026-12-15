@@ -75,7 +75,7 @@ if __name__ == "__main__":
     cli.add_argument("second")
     cli.add_argument("--restore", action="store_true")
     args = cli.parse_args()
-    local, cloud = paths.root, drive_root()
+    local, cloud = paths.root, drive_root(paths)
     source, target = (cloud, local) if args.restore else (local, cloud)
     print(
         json.dumps(mirror(args.first, args.second, source, target), ensure_ascii=False)

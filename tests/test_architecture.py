@@ -43,8 +43,9 @@ def test_layer_boundaries():
                         path,
                         target,
                     )
-                elif layer == "launchers" and root == "configs":
-                    assert path.name == "bootstrap.py"
+                elif layer == "launchers" and root in {"configs", "scripts"}:
+                    assert path.name == "download.py"
+                    assert target == root
                 elif layer in {"application", "domain", "launchers"}:
                     assert root in sys.stdlib_module_names, (path, target)
 
