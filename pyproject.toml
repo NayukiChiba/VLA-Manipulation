@@ -20,7 +20,7 @@ line-ending = "auto"
 [project]
 name = "vla-manipulation"
 version = "0.1.0"
-description = "机器人视觉语言动作模型的论文精读、仿真复现与改进"
+description = "SmolVLA 桌面操作仿真、ACT 训练与策略评测"
 requires-python = ">=3.12,<3.13"
 readme = "README.md"
 license = { text = "MIT" }
@@ -33,6 +33,11 @@ dependencies = ["pyyaml>=6,<7", "python-dotenv>=1,<2"]
 
 # 可选依赖组（兼容 pip install ".[dev]" 方式安装）
 [project.optional-dependencies]
+# 完整仿真组无法安装时，可按任务单独安装以下依赖。
+analysis = ["matplotlib==3.11.2", "numpy==2.5.5", "pillow==13.0.0", "imageio-ffmpeg==0.6.0"]
+data = ["numpy==2.5.5", "av==15.1.0", "pyarrow==26.0.1", "huggingface-hub==2.7.0"]
+physics = ["mujoco==3.3.7"]
+policies = ["lerobot[smolvla]==0.7.1"]
 simulation = [
     "protobuf==7.37.0",
     "lerobot[libero,smolvla]==0.7.1",
