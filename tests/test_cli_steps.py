@@ -20,6 +20,7 @@ from src.vla_manipulation.launchers.cli import main
         ("baseline plan", "study", {"plan": True}),
         ("act data prepare", "prepare_data", {"check": False}),
         ("act data check", "prepare_data", {"check": True}),
+        ("act benchmark", "benchmark_act", {}),
         ("act train", "train", {"resume": False, "until": None}),
         ("act resume --until 2000", "train", {"resume": True, "until": 2000}),
         ("act check act_test", "check_act", {}),

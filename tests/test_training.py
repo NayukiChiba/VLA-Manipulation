@@ -106,3 +106,43 @@ def test_training_session_preserves_dataset_and_resume():
     info["sha256"] = "different"
     with pytest.raises(ValueError, match="摘要"):
         run()
+
+
+def test_benchmark_separate_from_training(monkeypatch, tmp_path):
+    import json
+    import sys
+    from types import SimpleNamespace
+
+    from src.vla_manipulation.api import _wiring, benchmark_act
+
+    data = {"cache": "sample", "sha256": _wiring.training_config["dataset_sha256"]}
+    loader = {"workers": 0, "candidates": [0, 2], "warmup": 1, "steps": 4}
+    monkeypatch.setattr(_wiring, "clean_revision", lambda _: "a" * 40)
+    monkeypatch.setattr(_wiring, "act_loader_config", loader)
+    monkeypatch.setattr(_wiring, "archive_root", lambda: tmp_path)
+    monkeypatch.setattr(_wiring, "prepare_data", lambda check: data if check else None)
+
+    def measure(cfg, dataset, folder, candidates, warmup, steps):
+        assert dataset.name == "sample" and folder.parent == tmp_path / "benchmarks"
+        assert (candidates, warmup, steps) == ([0, 2], 1, 4)
+        plan = json.loads((folder / "plan.json").read_bytes())
+        assert plan == {
+            "commit": "a" * 40,
+            "loader": loader,
+            "training": cfg,
+            "dataset": data,
+        }
+        return {"recommended_workers": 2}
+
+    monkeypatch.setitem(
+        sys.modules,
+        "src.vla_manipulation.infrastructure.training.benchmark",
+        SimpleNamespace(benchmark=measure),
+    )
+    first, second = benchmark_act(), benchmark_act()
+    assert first["benchmark"] != second["benchmark"]
+    assert second["recommended_workers"] == 2
+    assert not (tmp_path / "training").exists()
+    data["sha256"] = "invalid"
+    with pytest.raises(ValueError, match="清单摘要不匹配"):
+        benchmark_act()

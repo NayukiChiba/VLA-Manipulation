@@ -3,6 +3,7 @@
 from functools import partial
 from hashlib import sha256
 from pathlib import Path
+from uuid import uuid4
 
 from configs import (
     act_loader_config,
@@ -61,6 +62,7 @@ from src.vla_manipulation.infrastructure.storage.studies import StudyArchive
 from src.vla_manipulation.infrastructure.storage.study_store import (
     archive_root,
     canonical,
+    publish,
 )
 
 _settings = ExperimentSettings(
@@ -166,6 +168,31 @@ def audit(directory: Path, progress: bool = False) -> dict:
 def read_study(directory: Path, progress: bool = False) -> tuple[dict, list]:
     """一次只读核验，同时提供与汇总严格对应的回合行。"""
     return inspect_study(_settings, DirectoryReader(directory), progress)
+
+
+def benchmark_act() -> dict:
+    """在独立目录用相同训练样本比较各组加载进程数，不写入训练断点。"""
+    commit = clean_revision(paths.root)
+    data = prepare_data(check=True)
+    if data["sha256"] != training_config["dataset_sha256"]:
+        raise ValueError("训练数据清单摘要不匹配")
+    from src.vla_manipulation.infrastructure.training.benchmark import benchmark
+
+    loader = dict(act_loader_config)
+    cfg = dict(training_config)
+    folder = archive_root() / "benchmarks" / ("act_" + uuid4().hex[:16])
+    plan = {"commit": commit, "training": cfg, "dataset": data, "loader": loader}
+    publish(folder / "plan.json", canonical(plan))
+    print(f"benchmark={folder.name} commit={commit}", flush=True)
+    result = benchmark(
+        cfg,
+        paths.dataset_dir / data["cache"],
+        folder,
+        loader["candidates"],
+        loader["warmup"],
+        loader["steps"],
+    )
+    return {"benchmark": folder.name, **result}
 
 
 def train(resume: bool = False, until: int | None = None) -> dict:
