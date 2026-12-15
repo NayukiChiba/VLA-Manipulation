@@ -11,6 +11,17 @@
 | 准备开发环境 | [工程架构](docs/project/architecture.md) · [环境部署](docs/deployment/index.md) · [开发约定](AGENTS.md) |
 | 整理课程论文 | [论文索引](docs/course/reports.md) · [提交核对表](docs/course/checklist.md) |
 
+## 在 AutoDL 准备训练资源
+
+将完整仓库放在数据盘内，在仓库根目录运行下列命令。安装入口先检查单卡驱动，再用 uv 安装锁定环境并验证渲染、模型、示范与一条预留回放。详见 [Linux GPU 部署](docs/deployment/local-gpu.md)。
+
+```bash
+export VLA_EXPERIMENT=autodl
+uv run --no-project --python 3.12 main.py download --training
+```
+
+普通 `download` 用于下载已发布的匿名复核包，见[复核说明](docs/project/reproduction.md)。正式结果尚待实验验收。
+
 ## 在 Colab 复跑
 
 在 GPU 运行时的临时磁盘上完整克隆本仓库，进入仓库根目录。先按 [Colab 部署指南](docs/deployment/colab.md) 挂载 Drive，确认项目目录标志、剩余容量、CUDA 和 NVIDIA EGL。使用新的项目归档目录时首次运行需要联网。下列命令从完整历史取回原始基准提交并按锁文件安装依赖。
