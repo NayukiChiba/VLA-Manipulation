@@ -101,6 +101,10 @@ def select_examples(options: dict, rows: list[dict]) -> dict:
         (options[c]["loss"][0] for c in preference if options[c]["loss"]), None
     )
     sequences = {c: next(v[0] for v in options[c].values() if v) for c in CONDITIONS}
+    # 同一初态的改写经校验后可能还原为原句，两个回合键也可能对应同一段画面。
+    paired_videos = {
+        row["video_sha256"] for row in rows if improvement and row["key"] in improvement
+    }
     long = [
         row
         for row in rows
@@ -110,6 +114,7 @@ def select_examples(options: dict, rows: list[dict]) -> dict:
     long.sort(
         key=lambda r: (
             not r["success"],
+            r["video_sha256"] in paired_videos,
             r["config"]["case"]["condition"] != "standard",
             r["config"]["case"]["group"] != "combined",
             r["key"],
