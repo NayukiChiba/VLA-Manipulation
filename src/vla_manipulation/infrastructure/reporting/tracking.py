@@ -6,6 +6,8 @@ from pathlib import Path
 
 from dotenv import dotenv_values
 
+from src.vla_manipulation.domain.reporting.series import experiment_name
+
 
 @contextmanager
 def experiment(
@@ -95,8 +97,9 @@ def sync_series(
     kind: str, digest: str, points: list, settings: dict, env: Path, directory: Path
 ) -> dict:
     """按已核验的来源摘要记录完整指标序列。"""
-    config = {"sha256": digest, "points": len(points)}
-    with experiment(f"{kind}_{digest[:16]}", config, settings, env, directory) as run:
+    name = experiment_name(settings["platform"], kind, digest)
+    config = {"sha256": digest, "points": len(points), "platform": settings["platform"]}
+    with experiment(name, config, settings, env, directory) as run:
         actual_id = run.id
         for step, metrics in points:
             run.log(metrics, step=step)

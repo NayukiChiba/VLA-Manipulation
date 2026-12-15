@@ -54,7 +54,10 @@ def test_autodl_rejects_multiple_devices(monkeypatch):
         store._device_digest()
 
 
-def test_platform_launch_parameters(monkeypatch, tmp_path):
+@pytest.mark.parametrize(
+    ("backend", "label"), [("autodl", "AutoDL"), ("colab", "Colab")]
+)
+def test_platform_launch_parameters(monkeypatch, tmp_path, backend, label):
     import os
     import sys
 
@@ -64,10 +67,11 @@ def test_platform_launch_parameters(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "argv", ["launcher", "baseline", "plan"])
     calls = []
     monkeypatch.setattr(os, "execv", lambda exe, args: calls.append(args))
-    launch(tmp_path, tmp_path / ".lock", "fixture")
+    launch(tmp_path, tmp_path / ".lock", backend)
     assert calls[0][1:] == ["main.py", "baseline", "plan"]
     assert os.environ["VLA_ARCHIVE_DIR"] == str(tmp_path / "outputs")
-    assert os.environ["VLA_STORAGE_BACKEND"] == "fixture"
+    assert os.environ["VLA_STORAGE_BACKEND"] == backend
+    assert os.environ["VLA_SWANLAB_PLATFORM"] == label
 
 
 def test_default_archive_and_override(monkeypatch, tmp_path):

@@ -1,4 +1,6 @@
 project: VLA-Manipulation
+# 记录原始实验所在的平台，跨机器补传时可通过 VLA_SWANLAB_PLATFORM 指定。
+platform: 本地
 public: true
 mode: offline
 # 训练优先在线记录，无凭据时保存离线日志。上方 mode 仅控制事后复算。

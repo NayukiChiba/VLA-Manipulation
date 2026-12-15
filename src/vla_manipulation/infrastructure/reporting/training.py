@@ -9,7 +9,10 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 from configs import paths, swanlab_config
-from src.vla_manipulation.domain.reporting.series import training_metrics
+from src.vla_manipulation.domain.reporting.series import (
+    experiment_name,
+    training_metrics,
+)
 from src.vla_manipulation.infrastructure.reporting.tracking import experiment
 from src.vla_manipulation.infrastructure.storage.study_store import publish
 
@@ -75,6 +78,7 @@ def training_log(folder: Path, signature: str, cfg: dict, start: int, *, commit:
         os=platform.system(),
         arch=platform.machine(),
         policy="ACT",
+        platform=settings["platform"],
     )
     for package in ("lerobot", "torch", "torchvision", "numpy", "swanlab", "protobuf"):
         try:
@@ -82,7 +86,7 @@ def training_log(folder: Path, signature: str, cfg: dict, start: int, *, commit:
         except PackageNotFoundError:
             continue
     with experiment(
-        folder.name,
+        experiment_name(settings["platform"], "act", signature),
         public,
         settings,
         paths.env_file,
