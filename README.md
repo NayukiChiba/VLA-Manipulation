@@ -80,4 +80,4 @@ python main.py audit "$root/studies/benchmark_b6ca1929ef97b1f5" --progress
 
 中断后在同一台机器上恢复原环境，重新运行 `python main.py reproduce`。同一时间只运行一个实验进程。完整实验仍在执行，正式成功率与[下载复核包](docs/project/reproduction.md)将在全量检查后提供。
 
-[运行环境](docs/deployment/index.md) · [策略输入输出](docs/project/policy.md) · [工程结构与命令](docs/project/architecture.md) · [论文与课程要求](docs/course/index.md) · [第三方来源与许可](SOURCES.md)
+[运行环境](docs/deployment/index.md) · [策略输入输出](docs/project/policy.md) · [工程结构与命令](docs/project/architecture.md) · [实验结果复核](docs/project/reproduction.md) · [第三方来源与许可](SOURCES.md)
