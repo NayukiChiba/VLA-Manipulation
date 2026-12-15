@@ -10,7 +10,7 @@ from pathlib import Path
 from src.vla_manipulation.api import audit, study
 
 cases = study(plan=True)["cases"]
-sample = Path("outputs/runs/reference/benchmark_b6ca1929ef97b1f5")
+sample = Path("tests/fixtures/reference/benchmark_b6ca1929ef97b1f5")
 status = audit(sample, progress=True)
 print(status["verified"], len(cases))
 ```
