@@ -1,6 +1,7 @@
 """将命令行参数传给应用入口。"""
 
 import json
+import sys
 from pathlib import Path
 
 from src.vla_manipulation.launchers.args import parser
@@ -9,7 +10,11 @@ from src.vla_manipulation.launchers.args import parser
 def main() -> None:
     """解析命令并显示运行摘要，错误时返回非零状态。"""
     cli = parser()
-    args = cli.parse_args()
+
+    arguments = sys.argv[1:]
+    if arguments[:1] == ["export-model"]:
+        arguments[0] = "save-model"
+    args = cli.parse_args(arguments)
     try:
         from src.vla_manipulation.api import (
             ablate,
@@ -45,14 +50,13 @@ def main() -> None:
         elif args.command == "verify-model":
             result = smoke(Path(args.directory), args.group)
         elif args.command == "serve":
-            import sys
             from contextlib import redirect_stdout
 
             sink = sys.stdout
             with redirect_stdout(sys.stderr):
                 serve(Path(args.directory), args.group, sys.stdin, sink)
             return
-        elif args.command == "export-model":
+        elif args.command == "save-model":
             result = export_model(args.act_run, Path(args.directory))
         elif args.command == "describe-model":
             result = describe_model()
