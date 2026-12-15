@@ -51,7 +51,9 @@ def main() -> None:
                     args.act_run, development=args.step == "pilot", limit=args.limit
                 )
         elif args.command == "act":
-            if args.step in {"train", "resume"}:
+            if args.step == "data":
+                result = prepare_data(check=args.data_step == "check")
+            elif args.step in {"train", "resume"}:
                 result = train(resume=args.step == "resume", until=args.until)
             elif args.step == "check":
                 result = check_act(args.act_run)
@@ -59,8 +61,6 @@ def main() -> None:
                 result = ablate(args.act_run, development=True, curve=True)
             else:
                 result = export_model(args.act_run, Path(args.directory))
-        elif args.command == "data":
-            result = prepare_data(check=args.step == "check")
         elif args.command == "baseline":
             if args.step in {"setup", "eval"}:
                 result = run(args.step, args.device)
