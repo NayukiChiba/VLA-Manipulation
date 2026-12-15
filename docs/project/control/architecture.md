@@ -208,7 +208,7 @@ DOCS_BASE=/VLA-Manipulation/ npm --prefix docs run docs:build
 | 边写边看 | `npm --prefix docs run docs:dev` | 从 `/` 进入首页。保存 Markdown 后浏览器会自动刷新 |
 | 复核发布路径 | 执行上一节的构建命令，再运行 `DOCS_BASE=/VLA-Manipulation/ npm --prefix docs run docs:preview` | 从 `/VLA-Manipulation/` 进入。预览读取上一次构建的文件，更新内容后需重新构建并重启预览 |
 
-1. 运行原理、接口和实测写进 `docs/project/`，主机、存储和日志配置写进 `docs/deployment/`。新增页面后，在相应分区的 `index.md` 添加入口。跨页引用用相对路径，常用章节保留已有锚点。
+1. 运行原理、接口和实测写进 `docs/project/`，主机、存储和日志配置写进 `docs/deployment/`。新增页面时，在分区的 `index.md` 和[站点配置](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/docs/.vitepress/config.mts)的 `sidebar` 中按同一顺序添加入口。跨页引用用相对路径，常用章节保留已有锚点。
 2. 打开[基线控制循环](./baseline.md#eval)，确认页面展示的代码仍与源码一致。以 `<<<` 引入的片段在构建时从仓库读取。新增这类引用时，对照[文档发布工作流](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/.github/workflows/docs.yml)的路径过滤器，让源文件变更也能触发构建。
 3. 在预览站搜索 `act data` 和“夹爪”，点击结果检查标题和锚点。打开[原始回放](../experiments/sample.md#compare)，定位到第 95 步，左侧应停在第 83 帧，右侧显示第 95 帧。若页面能打开但视频缺失，检查构建和预览的 `DOCS_BASE` 是否一致以及媒体文件是否已纳入 Git。
 4. 提交 Markdown、配置或必要的样本文件。`docs/.vitepress/dist/` 是生成目录。拉取请求执行构建检查，合入 `main` 后由 GitHub Actions 发布到 Pages。
