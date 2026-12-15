@@ -57,10 +57,15 @@ python main.py act resume
 
 ## 从归档复算
 
-在已激活环境里替换下表的 `KIND` 和 `SOURCE`。默认 `mode: offline`。核对 `outputs/runs/tracking/<类型>_<摘要>/series.json` 后，在命令末尾加 `--online` 可单独上传复算结果。
+训练期间由程序自动记录。已有完整归档时，可用 Python 接口单独补传。下例先生成离线结果，将目录换成实际的归档位置。核对 `outputs/runs/tracking/<类型>_<摘要>/series.json` 后，指定 `online=True` 上传。
 
-```bash
-python main.py track KIND SOURCE
+```python
+from pathlib import Path
+
+from src.vla_manipulation.api import track
+
+source = Path("outputs/runs/studies/benchmark_b6ca1929ef97b1f5")
+print(track("benchmark", source))
 ```
 
 | KIND | SOURCE | 横轴与验收 |

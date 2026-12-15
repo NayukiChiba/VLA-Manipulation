@@ -14,7 +14,7 @@ source .venv/bin/activate
 python main.py reproduce --plan
 ```
 
-`--training` 要求完整仿真环境和 GPU 自检成功。它会检查实际 CUDA 运算、NVIDIA EGL 渲染、SmolVLA 权重和双相机回放，再核对示范划分、MiniLM 检索和 ResNet18 初始权重。已安装依赖时可单独运行 `python main.py prepare`。预留回合使用初态 0，超时照实记录。资源齐备后可[按阶段执行](../project/reproduction.md)或在干净检出中使用 `python main.py reproduce`。
+`--training` 要求完整仿真环境和 GPU 自检成功。它会检查实际 CUDA 运算、NVIDIA EGL 渲染、SmolVLA 权重和双相机回放，再核对示范划分、MiniLM 检索和 ResNet18 初始权重。已有环境会复用已满足的依赖。预留回合使用初态 0，超时照实记录。资源齐备后可[按阶段执行](../project/reproduction.md)或在干净检出中使用 `python main.py reproduce`。
 
 ## 在 AutoDL 恢复冻结实验 {#reproduce}
 
@@ -31,10 +31,7 @@ uv run --no-project --python 3.12 -m scripts.autodl download --training
 
 已有仓库与资产时，进入同一检出执行最后两条命令。版本固定为 `db4129c0707a7384407049fe6640235c7a4dad71`。基准清单为 `benchmark_b6ca1929ef97b1f5`，预期训练编号为 `act_3a017db91e580430`。使用完整 Git 历史，单写者进程锁保护串行复跑。先验收 1,200 回合，再训练、恢复、复核四个候选权重、联调和正式对照。预实验版本见 [Colab 恢复](./colab.md#reproduce)。
 
-```bash
-root=/root/autodl-tmp/VLA-Manipulation-archive/outputs
-.venv/bin/python main.py audit "$root/studies/benchmark_b6ca1929ef97b1f5" --progress
-```
+自动核验读取 `/root/autodl-tmp/VLA-Manipulation-archive/outputs` 下的归档。进度检查见[独立复算](../project/protocol.md#独立复算)。
 
 保留数据盘的 `studies/`、`training/` 和进程日志，另做[独立备份](../project/reproduction.md)。SwanLab 记录数值曲线。释放实例前先核对数据副本和[平台存储说明](https://www.autodl.com/docs/instance_data/)。
 

@@ -10,11 +10,9 @@ src/vla_manipulation/
 │   ├── cli.py                     # 分派命令，显示结果和错误
 │   ├── bootstrap.py               # 仅用标准库引导 uv 安装
 │   └── args/
-│       ├── runtime.py             # download、prepare、reproduce
-│       ├── evaluation/            # baseline、ablate、audit
-│       ├── training/              # data、act
-│       ├── policy/                # 推理和策略诊断
-│       └── reporting/             # 图表、视频、实验记录
+│       ├── runtime.py             # download、reproduce
+│       ├── evaluation/            # baseline、ablate
+│       └── training/              # data、act
 ├── api/
 │   ├── __init__.py                # 公开 Python 函数和 __all__
 │   └── _wiring.py                 # 绑定配置与具体依赖
@@ -51,10 +49,10 @@ tests/                             # 单元测试、离线复核和设备检查
 | `baseline run` | `evaluation/study.py` 校验协议，逐项跳过已验收的样本 | `simulation/rollout.py` 首次需要时加载策略，`storage/studies.py` 保存回合 |
 | `act train`、`act resume` | `training/session.py` 核对预算与数据，`optimization.py` 安排更新、验证和保存 | `training/act_training.py` 管理模型和优化器，`reporting/training.py` 记录曲线 |
 | `ablate run` | `evaluation/ablation.py` 绑定验证集选中的权重 | 五组共用场景、控制接口和存储 |
-| `audit` | `evaluation/audit.py` 核对清单后调用领域统计 | `storage/reader.py` 逐个读取回合，内存中无需保留整批视频 |
+| `reproduce` 阶段核验 | `evaluation/audit.py` 核对清单后调用领域统计 | `storage/reader.py` 逐个读取回合，内存中无需保留整批视频 |
 
 ## 依赖边界
 
-领域层只处理数据与规则。应用层通过参数和 `ports` 接口使用外部能力。基础设施层实现接口。启动层只从公开 API 调用业务功能。新增命令时，在对应的 `launchers/args/` 子包注册参数，在 `cli.py` 转发，在应用层实现步骤。依赖方向与离线导入由 `tests/test_architecture.py` 检查。
+领域层只处理数据与规则。应用层通过参数和 `ports` 接口使用外部能力。基础设施层实现接口。启动层只从公开 API 调用业务功能。离线统计、视频加工和外部服务只提供 Python 接口。新增训练命令时，在对应的 `launchers/args/` 子包注册参数，在 `cli.py` 转发，在应用层实现步骤。依赖方向与离线导入由 `tests/test_architecture.py` 检查。
 
 `configs/paths.yaml` 管理目录。单机默认将可重建的数据放在 `.cache/`，实验记录放在 `outputs/runs/`，图表和选出的回放放在 `outputs/figures/`。详见[换机与恢复](./reproduction.md)、[配置与部署](../deployment/index.md)及[实验协议](./protocol.md)。

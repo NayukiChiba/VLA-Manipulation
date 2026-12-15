@@ -64,8 +64,8 @@ python main.py ablate run ACT_RUN
 
 1. 离线核对 900 条样本。后续实际运行才绑定训练编号、验证选模、权重 SHA-256 与归一化统计。
 2. 对 2,000、4,000、6,000、8,000 步权重分别跑四个开发场景，目录前缀为 `curve_步号_`。曲线只描述开发集随训练的变化，验证集 L1 已经决定最终权重。
-3. 用选定的 ACT 和四组 VLA 执行 60 条联调，目录前缀为 `pilot_`。先运行 `python main.py audit "$PILOT_DIR"` 检查全部联调包。每个完整配对块含五组各三种条件。
-4. 启动 `controlled_` 正式清单。中断后如实记录异常并按同一版本续跑。指向对应清单目录执行 `python main.py audit "$CONTROLLED_DIR" --progress`。全部 900 条完成后去掉 `--progress` 才能计算成功率。
+3. 用选定的 ACT 和四组 VLA 执行 60 条联调，目录前缀为 `pilot_`。完整复跑会检查全部联调包。每个完整配对块含五组各三种条件。
+4. 启动 `controlled_` 正式清单。中断后如实记录异常并按同一版本续跑。全部 900 条通过核验后才计算成功率。
 
 在重置稳定后，将场景光源和头灯的环境光、漫反射及镜面反射系数乘 0.55，仅重新读取两路 RGB 相机。这个比例作用于光源，像素值还受材质、阴影与渲染影响。每次切换前后检查仿真位置、速度、本体状态相同且双路画面都发生变化。对同一配对块再检查所有策略的初始物理摘要、原始相机摘要，以及相同照明下实际输入的一致性。渲染设备变化导致摘要不同时保留异常，先排查，不能直接拼接。
 
@@ -82,15 +82,21 @@ python main.py ablate run ACT_RUN
 
 ## 独立复算
 
-使用 `audit` 读取持久化的回合包。保持目录名称与 `plan.json` 一致。该命令无需加载模型或启动仿真。以下假设已将本次完整归档复制到默认路径。
+`reproduce` 自动核对各阶段的回合包。单独分析归档时，可调用只读 Python 接口，无需模型或仿真环境。保持目录名称与 `plan.json` 一致。
 
-```bash
-study=outputs/runs/studies/benchmark_b6ca1929ef97b1f5
-python main.py audit "$study" --progress
-python main.py audit "$study"
+```python
+from pathlib import Path
+
+from src.vla_manipulation.api import audit
+
+study = Path("outputs/runs/studies/benchmark_b6ca1929ef97b1f5")
+status = audit(study, progress=True)
+print(status)
+if status["verified"] == status["total"]:
+    print(audit(study))
 ```
 
-第一条检查每个归档的文件摘要、视频摘要、步号、终止标志、实际配置和计时，输出已核对样本数、异常尝试数和下一编号。它不重复解码视频，解码在归档之前完成。第二条仅在 1,200 条均验收通过后输出完整 JSON。正式摘要 `b6ca1929ef97b1f5ef9ace9bbdb838061c1ba6ba72ed969e68c6126004e4d992` 对应执行提交 `db4129c0707a7384407049fe6640235c7a4dad71`。
+进度检查会核对每个归档的文件摘要、视频摘要、步号、终止标志、实际配置和计时，输出已核对样本数、异常尝试数和下一编号。它不重复解码视频，解码在归档之前完成。完整复算仅在 1,200 条均验收通过后返回全部统计。正式摘要 `b6ca1929ef97b1f5ef9ace9bbdb838061c1ba6ba72ed969e68c6126004e4d992` 对应执行提交 `db4129c0707a7384407049fe6640235c7a4dad71`。
 
 每个种子内合并所有动作块计算延迟中位数和 P95，P95 取升序第 ⌈0.95n⌉ 项。实际频率为总控制步数除以总循环时间。报告各个种子的原始数值和等权均值，样本方差分母为 2。若某个种子无成功样本，其成功步数及对应三种子聚合值为 `null`。回合数和成功数保留原值。
 
