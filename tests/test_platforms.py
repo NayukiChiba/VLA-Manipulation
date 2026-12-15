@@ -67,6 +67,7 @@ def test_autodl_rejects_multiple_devices(monkeypatch):
 def test_default_archive_and_override(monkeypatch, tmp_path):
     from configs._loader import load_paths
 
+    monkeypatch.setenv("VLA_PLATFORM", "local")
     monkeypatch.delenv("VLA_ARCHIVE_DIR", raising=False)
     paths = load_paths()
     assert paths.archive_dir == paths.output_dir / "runs"

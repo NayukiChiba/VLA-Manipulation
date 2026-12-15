@@ -61,8 +61,8 @@ def test_paths_follow_workspace_and_local_override(tmp_path, monkeypatch):
     directory.mkdir(parents=True)
     for key in Paths._fields:
         monkeypatch.delenv("VLA_" + key.upper(), raising=False)
-    for name in ("paths.yaml", "platform.yaml"):
-        shutil.copy(project_paths.root / "configs" / name, directory)
+    shutil.copy(project_paths.root / "configs/paths.yaml", directory)
+    (directory / "platform.yaml").write_text("platform: local")
     local = directory / "paths.local.yaml"
     local.write_text("output_dir: output here\ndataset_dir: nearby/dataset\n")
     assert load_paths(root).archive_dir == root / "output here/runs"
@@ -80,6 +80,7 @@ def test_paths_follow_workspace_and_local_override(tmp_path, monkeypatch):
 def test_path_links_follow_overrides(tmp_path, monkeypatch):
     from configs._loader import load_paths
 
+    monkeypatch.setenv("VLA_PLATFORM", "local")
     monkeypatch.setenv("VLA_CONFIG_DIR", str(tmp_path / "other settings"))
     monkeypatch.setenv("VLA_OUTPUT_DIR", str(tmp_path / "run files"))
     monkeypatch.setenv("VLA_AUTODL_DISK", str(tmp_path / "disk"))

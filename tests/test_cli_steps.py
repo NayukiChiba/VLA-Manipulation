@@ -29,12 +29,17 @@ from src.vla_manipulation.launchers.cli import main
     ],
 )
 def test_steps(command, operation, expected, monkeypatch):
+    from src.vla_manipulation.launchers import cli
+
+    bindings = []
+    monkeypatch.setattr(cli, "configure_runtime", lambda: bindings.append(True))
     seen = []
     monkeypatch.setattr(api, operation, lambda *a, **kw: seen.append((a, kw)))
     monkeypatch.setattr(sys, "argv", ["main.py", *command.split()])
     main()
     args = ("act_test",) if "act_test" in command else ()
     assert seen == [(args, expected)]
+    assert bindings == ([] if command.endswith(" plan") else [True])
 
 
 def test_verify_selected_weight(monkeypatch, tmp_path):
