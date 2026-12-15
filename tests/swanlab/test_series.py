@@ -13,20 +13,28 @@ from src.vla_manipulation.domain.reporting.series import (
 def test_experiment_names():
     digest = "1234abcd" + "0" * 56
     with pytest.raises(ValueError, match="SHA-256"):
-        experiment_name("本地", "act", "short")
+        experiment_name("Local", "act", "short")
     assert (
-        experiment_name("本地", "language", digest)
-        == "本地 · SmolVLA · 指令检索验证 · 1234abcd"
+        experiment_name("Local", "language", digest)
+        == "Local-SmolVLA-Retrieval-1234abcd"
     )
     assert (
         experiment_name("AutoDL", "benchmark", digest)
-        == "AutoDL · SmolVLA · 基准评测（按种子汇总） · 1234abcd"
+        == "AutoDL-SmolVLA-BenchmarkSummary-1234abcd"
     )
     assert (
         experiment_name("Colab", "controlled", digest)
-        == "Colab · SmolVLA + ACT · 对照评测（按种子汇总） · 1234abcd"
+        == "Colab-SmolVLAvsACT-AblationSummary-1234abcd"
     )
-    for invalid in (" ", "/private/path", "me@example.org", "name\nnext"):
+    for invalid in (
+        " ",
+        "本地",
+        "gpu-1",
+        "my pc",
+        "/private/path",
+        "me@example.org",
+        "name\nnext",
+    ):
         with pytest.raises(ValueError, match="平台"):
             experiment_name(invalid, "act", digest)
 
@@ -90,7 +98,7 @@ def test_project_isolation(tmp_path):
             "language",
             "a" * 64,
             [],
-            dict(mode="online", project="other", platform="本地"),
+            dict(mode="online", project="other", platform="Local"),
             tmp_path,
             tmp_path,
         )

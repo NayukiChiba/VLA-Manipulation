@@ -69,7 +69,7 @@ def test_online_resume(sdk, tmp_path, capsys):
         assert "SWANLAB_API_KEY" not in os.environ
     assert [s for s, _ in sdk] == ["init", 1, 2, "finish", "init", 3, 4, "finish"]
     first, second = sdk[0][1], sdk[4][1]
-    assert first["name"] == second["name"] == "AutoDL · ACT · 训练 · aaaaaaaa"
+    assert first["name"] == second["name"] == "AutoDL-ACT-Train-aaaaaaaa"
     assert first["config"]["platform"] == "AutoDL"
     assert first["mode"] == "online" and first["resume"] == "never"
     assert second["id"] == "test-id" and second["resume"] == "must"
@@ -135,7 +135,7 @@ def test_imported_metrics_keep_original_device(sdk, tmp_path):
         tmp_path / ".env",
         tmp_path,
     )
-    assert sdk[0][1]["name"] == "Colab · ACT · 训练复算 · aaaaaaaa"
+    assert sdk[0][1]["name"] == "Colab-ACT-TrainReplay-aaaaaaaa"
     settings = sdk[0][1]["settings"]
     assert not any(
         (
