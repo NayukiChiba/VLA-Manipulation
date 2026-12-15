@@ -1,4 +1,4 @@
-"""课程项目统一入口，训练安装只依赖标准库与 uv。"""
+"""项目统一入口，训练安装只依赖标准库与 uv。"""
 
 import subprocess
 import sys
@@ -7,7 +7,8 @@ from src.vla_manipulation.launchers.args import parser
 from src.vla_manipulation.launchers.cli import main
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["download"] and parser().parse_args().training:
+    if sys.argv[1:2] == ["download"]:
+        parser().parse_args()
         from src.vla_manipulation.launchers.bootstrap import install_training
 
         try:

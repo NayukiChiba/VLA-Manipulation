@@ -14,9 +14,7 @@ def check_host() -> None:
         RuntimeError: 主机不能运行训练或缺少所需命令。
     """
     if platform.system() != "Linux" or platform.machine() not in {"x86_64", "AMD64"}:
-        raise RuntimeError(
-            "训练需要 Linux x86_64 NVIDIA 主机，本机可使用 download 复核附件"
-        )
+        raise RuntimeError("训练需要 Linux x86_64 NVIDIA 主机")
     if os.environ.get("CUDA_VISIBLE_DEVICES", "0").strip() in {"", "-1"}:
         raise RuntimeError("当前进程隐藏了 GPU")
     for command in ("git", "uv", "nvidia-smi"):
