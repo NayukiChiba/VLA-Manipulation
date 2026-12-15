@@ -47,7 +47,7 @@
 
 ### 指令开发验证
 
-先看已保存的结果。在仓库根目录使用项目 Python，下面的例子只读 `outputs/runs/reference/language.json`，不需要模型或示范。
+先看已保存的结果。在仓库根目录使用项目 Python，下面的例子只读 `tests/fixtures/reference/language.json`，不需要模型或示范。
 
 ```python
 import json
@@ -55,7 +55,7 @@ from collections import Counter
 
 from configs import paths
 
-file = paths.root / "outputs/runs/reference/language.json"
+file = paths.root / "tests/fixtures/reference/language.json"
 report = json.loads(file.read_bytes())
 rows = report["records"]
 print(Counter(r["reason"] for r in rows))
@@ -112,7 +112,7 @@ print(paths.instructions_dir / f"{report['sha256']}.json")
 
 ### 用已保存的动作解释一次判断
 
-`outputs/runs/reference/schedule.json` 中，Object 开发回合的第 13 块有 10 步可用，第 1 步就遇到符号切换，计划执行 3 步，最后的稳定符号为 −1。以下代码打印原始判断并统计缩短的次数，无需仿真。
+`tests/fixtures/reference/schedule.json` 中，Object 开发回合的第 13 块有 10 步可用，第 1 步就遇到符号切换，计划执行 3 步，最后的稳定符号为 −1。以下代码打印原始判断并统计缩短的次数，无需仿真。
 
 ```python
 import json
@@ -120,7 +120,7 @@ from collections import Counter
 
 from configs import paths
 
-file = paths.root / "outputs/runs/reference/schedule.json"
+file = paths.root / "tests/fixtures/reference/schedule.json"
 report = json.loads(file.read_bytes())
 blocks = report["records"]["smolvla_standard_libero_object_t0_s42_i46"]
 print(next(r for r in blocks if r["chunk"] == 13))
@@ -165,4 +165,4 @@ print(paths.chunks_dir / f"{result['sha256']}.json")
 3. 同一初态下，先比较第一步动作，再定位两组第一次采用不同长度或不同动作的时刻。观察 `episode.mp4` 前后帧，检查是否选错目标、夹空、错放或仅仅变慢。控制步 `k` 完成后的画面对应从 0 编号的第 `k` 帧。终止后不再对齐。
 4. 汇总时同时列出成功和退步的场景。用[配对差值](./protocol.md#如何读配对差值)检查组合相对单项的净增益，另列检索耗时、动作块数与有效控制频率。若只有高分回退或缩短而没有成功率改善，应保留这一结果。
 
-两份历史诊断的完整 SHA-256 可在 [参考文件清单](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/outputs/runs/reference/SHA256SUMS) 中核对。
+两份历史诊断的完整 SHA-256 可在 [参考文件清单](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/tests/fixtures/reference/SHA256SUMS) 中核对。

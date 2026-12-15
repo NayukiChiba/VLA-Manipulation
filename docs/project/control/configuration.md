@@ -24,6 +24,7 @@ for name in (
     "venv_dir",
     "dataset_dir",
     "runs_dir",
+    "episodes_dir",
     "archive_dir",
     "run_lock",
     "sdk_dir",

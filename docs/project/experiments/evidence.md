@@ -12,10 +12,10 @@
 
 ## 1　找到原始包并确认身份 {#files}
 
-从仓库根目录打开[已提交的参考目录](https://github.com/NayukiChiba/VLA-Manipulation/tree/main/outputs/runs/reference/benchmark_b6ca1929ef97b1f5)。按[开发机离线步骤](../usage/quickstart.md#offline)准备 Python 3.12 环境。下列代码块均可独立运行，只读仓库内的样本。除视频解码外，全部使用项目基础依赖和 Python 标准库。
+从仓库根目录打开[已提交的参考目录](https://github.com/NayukiChiba/VLA-Manipulation/tree/main/tests/fixtures/reference/benchmark_b6ca1929ef97b1f5)。按[开发机离线步骤](../usage/quickstart.md#offline)准备 Python 3.12 环境。下列代码块均可独立运行，只读仓库内的样本。除视频解码外，全部使用项目基础依赖和 Python 标准库。
 
 ```text
-outputs/runs/reference/
+tests/fixtures/reference/
 ├── SHA256SUMS
 └── benchmark_b6ca1929ef97b1f5/
     ├── plan.json
@@ -43,7 +43,7 @@ from zipfile import ZipFile
 from configs import paths
 from src.vla_manipulation.api import audit
 
-study = paths.root / "outputs/runs/reference/benchmark_b6ca1929ef97b1f5"
+study = paths.root / "tests/fixtures/reference/benchmark_b6ca1929ef97b1f5"
 packet = study / "smolvla_standard_libero_spatial_t0_s42_i1.zip"
 status = audit(study, progress=True)
 print(status["verified"], status["total"], status["errors"])
@@ -100,7 +100,7 @@ from zipfile import ZipFile
 
 from configs import paths
 
-study = paths.root / "outputs/runs/reference/benchmark_b6ca1929ef97b1f5"
+study = paths.root / "tests/fixtures/reference/benchmark_b6ca1929ef97b1f5"
 packet = study / "smolvla_standard_libero_spatial_t0_s42_i1.zip"
 with ZipFile(packet) as archive:
     result = json.loads(archive.read("result.json"))
@@ -149,7 +149,7 @@ from zipfile import ZipFile
 
 from configs import paths
 
-study = paths.root / "outputs/runs/reference/benchmark_b6ca1929ef97b1f5"
+study = paths.root / "tests/fixtures/reference/benchmark_b6ca1929ef97b1f5"
 packet = study / "smolvla_standard_libero_spatial_t0_s42_i1.zip"
 with ZipFile(packet) as archive:
     result = json.loads(archive.read("result.json"))
@@ -183,7 +183,7 @@ print(after["step"], round(after["raw"][2], 4), command_mm, round(moved_mm, 2))
 
 ## 5　逐帧查看原视频 {#video}
 
-只想播放时，用系统归档工具打开[参考 ZIP](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/outputs/runs/reference/benchmark_b6ca1929ef97b1f5/smolvla_standard_libero_spatial_t0_s42_i1.zip)，把 `episode.mp4` 提取到单独的查看目录，按上表时间暂停。避免把额外文件写回原始清单。播放器若只显示整秒，可用下面的方法从头顺序解码，避免依赖拖动进度条的精度。
+只想播放时，用系统归档工具打开[参考 ZIP](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/tests/fixtures/reference/benchmark_b6ca1929ef97b1f5/smolvla_standard_libero_spatial_t0_s42_i1.zip)，把 `episode.mp4` 提取到单独的查看目录，按上表时间暂停。避免把额外文件写回原始清单。播放器若只显示整秒，可用下面的方法从头顺序解码，避免依赖拖动进度条的精度。
 
 这一段需要 `pyproject.toml` 的 `data` 可选依赖组提供 PyAV。在使用仓库本地虚拟环境的开发机上，缺少 `av` 时先执行 `uv sync --locked --inexact --extra data`。代码在内存中读取 ZIP，逐帧检查显示时间戳 `pts × time_base`，最后输出解码帧数和流时长（秒）。
 
@@ -196,7 +196,7 @@ import av
 
 from configs import paths
 
-study = paths.root / "outputs/runs/reference/benchmark_b6ca1929ef97b1f5"
+study = paths.root / "tests/fixtures/reference/benchmark_b6ca1929ef97b1f5"
 packet = study / "smolvla_standard_libero_spatial_t0_s42_i1.zip"
 with ZipFile(packet) as archive:
     video = archive.read("episode.mp4")
@@ -248,7 +248,7 @@ from zipfile import ZipFile
 
 from configs import paths
 
-study = paths.root / "outputs/runs/reference/benchmark_b6ca1929ef97b1f5"
+study = paths.root / "tests/fixtures/reference/benchmark_b6ca1929ef97b1f5"
 packet = study / "smolvla_standard_libero_spatial_t0_s42_i1.zip"
 with ZipFile(packet) as archive:
     result = json.loads(archive.read("result.json"))

@@ -141,7 +141,7 @@ for name in sorted(api.__all__):
 | 函数 | 输入和返回值 | 限制与示例 |
 | --- | --- | --- |
 | `prepare_training()` | 返回设备、预留回合、模型、示范、检索和视觉骨干自检结果 | 环境已安装才可用。含下载、仿真和预测，[安装器](../../deployment/index.md#resources)会自动调用 |
-| `run(command, device=None)`、`verify(first, second)` | `setup` 或 `eval` 返回单次运行摘要。`verify` 接受编号字符串，返回差异 | [单回合](./baseline.md#verify)，使用 `runs_dir` |
+| `run(command, device=None)`、`verify(first, second)` | `setup` 或 `eval` 返回单次运行摘要。`verify` 接受编号字符串，返回差异 | [单回合](./baseline.md#verify)，使用 `episodes_dir` |
 | `describe_model()` | 本地快照的文件摘要、处理器和张量分组 | 依赖现有快照，[核对版本](./policy.md#核对权重和处理器) |
 | `study(development=False, limit=None, plan=False)` | 返回基准清单或执行计数 | 仅 `plan=True` 为预览，开发清单单独设 `development=True` |
 | `prepare_data(check=False)` | 下载和解码，或检查清单与数组 | 只读须传 `check=True`，见[数据准备](./dataset.md#check) |

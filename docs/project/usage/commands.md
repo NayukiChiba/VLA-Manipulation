@@ -52,7 +52,7 @@ python main.py ablate run --help
 | `baseline describe` | 本机已有固定快照和读取依赖 | 读取处理器、分词、统计量和文件摘要，不调用策略 |
 | `baseline setup` | 仿真和场景资源 | 重置一次，保存首帧、初态、配置与摘要。不生成控制轨迹 |
 | `baseline eval` | 在 setup 条件上增加模型及骨干 | 额外执行一个预留回合，记录逐步动作和 MP4。每次生成新编号 |
-| `baseline verify FIRST SECOND` | `runs_dir` 下两份独立的 eval 记录 | 比较首次轨迹差异、初态和视频，不执行推理 |
+| `baseline verify FIRST SECOND` | `episodes_dir` 下两份独立的 eval 记录 | 比较首次轨迹差异、初态和视频，不执行推理 |
 | `baseline plan` | 核心配置 | 打印默认 1,200 项计划，未读取完成进度 |
 | `baseline dev` | CUDA、20 Hz、[通过工作区检查](./batch-commands.md#automatic) | 独立开发批次，每套任务 0、初态 46 共 4 项 |
 | `baseline run` | 同上 | 正式四套件基准，共 1,200 项。相同版本和设置下可接续 |
