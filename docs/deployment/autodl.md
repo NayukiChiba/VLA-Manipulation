@@ -252,4 +252,4 @@ rsync -rt "$host:$repo/outputs/runs/logs/" "$backup/logs/"
 rsync -rcni "$host:$repo/outputs/runs/logs/" "$backup/logs/"
 ```
 
-同样检查 `outputs/runs/audits/`、`outputs/runs/swanlab/`、`outputs/figures/`。需要单回合时按编号成对保存 `outputs/runs/<run_id>/` 和 `configs/snapshots/<run_id>/`。不要整仓复制 `.env`、Python 环境、SSH 配置或带私人信息的未筛选文件。备份前后都要保留原件，核实可读后再决定实例的后续安排。
+同样检查 `outputs/runs/audits/`、`outputs/runs/swanlab/`、`outputs/figures/`。需要单回合时按编号成对保存 `outputs/runs/episodes/<run_id>/` 和 `configs/snapshots/<run_id>/`。不要整仓复制 `.env`、Python 环境、SSH 配置或带私人信息的未筛选文件。备份前后都要保留原件，核实可读后再决定实例的后续安排。
