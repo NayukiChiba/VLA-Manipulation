@@ -31,6 +31,6 @@
 *.mp4 binary
 
 # 逐字节校验的实验记录跨平台保持同一份摘要
-outputs/runs/**/*.json text eol=lf
-outputs/runs/**/*.jsonl text eol=lf
-outputs/runs/**/SHA256SUMS text eol=lf
+tests/fixtures/**/*.json text eol=lf
+tests/fixtures/**/*.jsonl text eol=lf
+tests/fixtures/**/SHA256SUMS text eol=lf
