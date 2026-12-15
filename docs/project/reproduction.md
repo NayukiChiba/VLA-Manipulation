@@ -1,38 +1,66 @@
-# 下载和复核
+# 运行与复现
 
-目前处于实验阶段。下述流程用于发布后的 `reproduction-v1` 及发布前的独立验收，当前尚无正式附件。训练及完整复跑见 [Linux GPU 部署](../deployment/local-gpu.md#reproduce)。
+## 换电脑继续开发
 
-## 只用 CPU 复核
-
-在发布标签对应的代码目录安装 Python 3.12 和 uv。轻量环境只读已保存的统计与视频，不加载模型或运行仿真。
+新检出带有代码、依赖锁、配置、两次独立回放、示范划分和一条真实基准记录。开发与离线复核无需账号。安装 Git 和 uv 后在仓库根目录运行以下命令。
 
 ```bash
-uv sync --locked
-uv run --no-sync python main.py download
-uv run --no-sync python main.py verify
-uv run --no-sync python main.py play --video baseline_failure
-uv run --no-sync python main.py play --video improved_success
-uv run --no-sync python main.py play --video long_horizon
+uv sync --locked --inexact
+uv run --no-sync pytest -q
+uv run --no-sync python main.py baseline verify smolvla_libero_spatial_s42_20261214T153544449552Z smolvla_libero_spatial_s42_20261214T153657015265Z
+uv run --no-sync python main.py audit outputs/runs/reference/benchmark_b6ca1929ef97b1f5 --progress
+uv run --no-sync python main.py reproduce --plan
 ```
 
-已下载时可将安装命令改成 `python main.py download --file /path/to/vla-reproduction-v1.zip`，同目录需保留同名 `.zip.sha256`。目标为 `outputs/reproduction-v1/`。程序先核对整包 SHA-256、文件表和成员摘要，遇到不同内容的已有文件则保留原件并停止。桌面播放命令打开本地浏览器，无图形界面的机器直接查看输出中的 MP4 文件。
+两次预实验都在第 77 步成功。随仓库的评测样本只含 1 个回合，预期显示 `verified = 1` 和 `total = 1200`。去掉 `--progress` 会拒绝输出总体成绩。最后一条命令根据当前检出的版本计算计划。计划中的回合数与已经完成的数量分别核对。
 
-| 位置 | 用途 |
-| --- | --- |
-| `evaluation.md` | 按基准及子集列出各组的逐种子结果 |
-| `records/baseline.jsonl`、`records/paired.jsonl` | 逐回合成功、耗时、调用次数和指纹。受控记录含初态、指令和图像摘要 |
-| `records/figures.json`、`records/media.json` | 关联训练、评测与图表、关键帧和视频 |
-| `model/` | 验证选中的 ACT、示范划分及归一化信息。重新加载用[单回合命令](./policy.md) |
-| `SOURCES.md` | 第三方来源、许可与复跑范围 |
+## 哪些文件需要带走
 
-无参数的 `verify` 核对训练选择和素材摘要，按清单重建 1,200 条基准及 900 条受控记录，重新计算成功率、完成步数、模型延迟、控制频率、配对差值与交互项，与未舍入结果和 Markdown 表逐项比较。公开摘要支持统计复算。逐步仿真日志、所有原始视频与训练恢复状态留在独立归档目录，二次核查环境成功判据需查看原包或重新执行实验。两个独立回合的运行编号比对仍使用 `verify 第一次编号 第二次编号`。
+| 目标 | 随 Git 提供 | 还需准备 |
+| --- | --- | --- |
+| 开发、测试、查看协议 | 代码、依赖锁、默认配置、参考记录与校验值 | 重新创建本机虚拟环境 |
+| 重新训练 | 固定模型修订、数据划分和训练配置 | 在 [GPU 环境](../deployment/local-gpu.md)运行 `download` 获取外部资产 |
+| 复算整批评测或续跑 | 读取和校验程序 | 复制对应 `studies/<编号>/`，保留原名、清单、所有回合包和异常记录 |
+| 恢复 ACT 训练 | 训练协议与数据来源 | 复制完整 `training/act_<摘要>/`，含计划、索引、状态、候选权重和已有结果 |
+| 保留已生成的图与实验日志 | 经核验选入 Git 的参考文件 | 备份 `outputs/figures/`、`outputs/runs/tracking/`、`outputs/runs/diagnostics/`、`configs/snapshots/` 与外部日志 |
 
-## 维护者冻结材料
+单回合记录位于 `outputs/runs/<运行编号>/`。批量实验从 `archive_dir` 读取，默认为 `outputs/runs`。外置归档时请检查实际数据盘中的目录。本地同名目录可能只有清单。SwanLab 记录数值曲线，恢复所需的优化器、随机数状态、逐步动作和回放均依赖原始文件。
 
-在同一主线工作区先完成 `export-model`、`verify-model`、`figures`、`media` 和文件来源核查。设置 `STUDY` 为正式受控清单名，逐条比对仓库根目录的 [SOURCES.md](https://github.com/NayukiChiba/VLA-Manipulation/blob/main/SOURCES.md) 与实际运行记录，特别核对 ACT 视觉初始化和上游示范的来源声明。执行下列命令会在 `outputs/release/<受控清单名>/` 生成独立复核包及其校验文件，并在本地安装复核。
+### 在另一块磁盘上读取
+
+在新机器创建不提交的 `configs/paths.local.yaml`。只填需要覆盖的项，目录相对于仓库根目录，支持绝对路径和空格。以下示例让不同检出共享已有的只读归档与解码数据。
+
+```yaml
+archive_dir: "../shared experiments/runs"
+dataset_dir: "../shared experiments/dataset"
+```
+
+`archive_dir` 指向包含 `training` 与 `studies` 的上级目录。将它设为 `null` 会跟随 `output_dir/runs`。`dataset_dir` 为 `null` 时跟随 `cache_dir/dataset`，默认 `.cache/dataset`。没有数据副本时可重新执行 `data prepare`，用 `data check` 核对[示范划分](./dataset.md)。模型下载器的缓存由各上游库管理。不要跨平台复制虚拟环境或把密钥放入路径文件。
+
+### 恢复已有进度
+
+1. 只读分析可以使用原始归档的副本。继续写入前停止旧进程，确认同步完毕，保留原件。核对 `plan.json` 中的提交、权重、数据与配置，使用原提交对应的命令。新提交会生成不同的运行编号。
+2. 用 `python main.py audit "归档目录/studies/完整编号" --progress` 核验已完成回合。完整后去掉 `--progress` 查看按种子复算的指标。异常尝试和超时分别统计。
+3. 在相同实验条件下重新执行原来的 `baseline run` 或 `ablate run ACT_RUN`，逐包校验并跳过完成项。ACT 用 `act resume` 恢复最后一份完整状态。仅有推理用的 `.safetensors` 无法恢复训练。已结束的训练用 `act check ACT_RUN` 核对验证选模和权重。
+4. 使用冻结平台脚本启动的批次沿用[原平台入口](../deployment/local-gpu.md#reproduce)恢复。同一批次只允许一个写入进程，既有正式实验固定在同一设备。换卡后独立建档，避免把不同设备的画面摘要和延迟混入同一统计。
+
+## 从头执行
+
+激活准备好的训练环境，使用干净的完整 Git 检出。以下命令分别只查看预算、执行到基准结束、验证已有阶段并继续后续步骤。
 
 ```bash
-python main.py freeze "$STUDY" outputs/model SOURCES.md
+python main.py reproduce --plan
+python main.py reproduce --through benchmark
+python main.py reproduce
 ```
 
-冻结命令只选取指定文件，不会自动上传附件。发布前须独立复查代码及附件，排除个人信息、账号设置和私有路径。若缺少同指令失败与改进成功的成对视频，冻结会因缺文件停止。
+依次执行 1,200 个基准回合、8,000 步 ACT 训练、16 个检查点回放、60 个联调回合和 900 个正式对照回合。训练先在 1,000 步保存状态，再从独立进程恢复。逐步运行见[实验协议](./protocol.md)与[训练说明](./act.md)。
+
+完整评测后，替换下方的 `STUDY` 为受控评测编号。外置归档时也要换掉示例中的根目录。
+
+```bash
+python main.py figures outputs/runs STUDY
+python main.py media outputs/runs/studies/STUDY
+```
+
+图表保存在 `outputs/figures/STUDY/`，关键帧和回放保存在 `outputs/figures/media/STUDY/`。
