@@ -1,8 +1,13 @@
+# baseline setup 和 baseline eval 的单回合默认值。
+# 批量评测按清单逐项覆盖套件、任务、初态、种子和最大控制步数。
 suite: libero_spatial
-task_id: 0
-initial_state: 0
+task_id: 0         # 套件内从 0 开始的任务编号
+initial_state: 0   # 任务内的预置初态编号，安装自检固定使用 0
 seed: 42
-max_steps: 280
+max_steps: 280     # 最多执行 280 个控制步，按 20 Hz 对应 14 秒仿真时间
+
+# 正式控制频率固定为 20 Hz，策略可以一次预测多步动作。
 control_hz: 20
-control_mode: relative
+control_mode: relative  # 末端执行器按相对增量控制
+# 锁定 lerobot/libero-assets 的场景与物体资源版本。
 assets_revision: 0b3ea86be5fe169d0fd036ae63d1070ec09e90f6

@@ -1,5 +1,8 @@
+# 在 CPU 上编码可见指令，与训练集原句做余弦相似度检索。
 repo: sentence-transformers/all-MiniLM-L6-v2
 revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
-min_score: 0.65
-min_margin: 0.06
-max_tokens: 96
+
+# 候选同时达到两个阈值并通过语义约束时才替换，其他情况保留输入原文。
+min_score: 0.65  # 最佳候选的最低相似度
+min_margin: 0.06  # 第一名与第二名的最小相似度差
+max_tokens: 96  # 分词后截断长度，包含特殊标记
