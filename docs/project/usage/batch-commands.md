@@ -70,7 +70,7 @@ for cases, positions in (
 
 ## 2　按阶段运行或一次运行 {#automatic}
 
-下面开始需要[验收过的 GPU 环境](../../deployment/index.md#resources)。先记录 `git rev-parse HEAD`、`git status --short` 和归档位置。只有 `configs/platform.yaml` 可保留为未暂存的本机改动。不要让两个进程同时写同一个批次。
+下面开始需要[验收过的 GPU 环境](../../deployment/index.md#resources)。先记录 `git rev-parse HEAD`、`git status --short` 和归档位置。仅 `configs/platform.yaml` 和 `configs/parallel.yaml` 可保留未暂存的修改。同一批次只启动一条命令。要同时评测多个回合，按[单卡并行评测](../control/configuration.md#parallel)设置，默认串行。
 
 **自动执行**时按本次预算选择一行。想先完成基准、训练和小规模联调就选第四行。下次直接运行最后一行，程序会复核前序工作再补齐正式评测。
 
@@ -116,7 +116,7 @@ python main.py baseline run --limit 1
 | 第二次 | 1 | 1 | 1,200 | 校验初态 1，新增初态 2 |
 | 完整批次再次运行 | 0 | 1,200 | 1,200 | 所有包通过校验，无需再次推理 |
 
-`completed` 计已写入的有效回合，包含超时。`resumed` 只计这一次扫描到并核验通过的已有包。如果目录中间缺包，程序达到上限后遇到下一个缺项就会停止，后面可能还有未扫描的包。全局数量用[归档核验](#audit)读取。
+`completed` 计本次已写入的有效回合，包含超时。并行时所有工作进程共用同一个 `--limit` 额度。`resumed` 只计这一次扫描到并核验通过的已有包。如果目录中间缺包，程序达到上限后遇到下一个缺项就会停止，后面可能还有未扫描的包。全局数量用[归档核验](#audit)读取。
 
 ### 从一份训练结果进入五组比较 {#matrix}
 
