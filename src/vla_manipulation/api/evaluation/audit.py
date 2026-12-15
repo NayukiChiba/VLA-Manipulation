@@ -14,7 +14,7 @@ from configs import (
     study_config,
     training_config,
 )
-from src.vla_manipulation.api.controlled import design
+from src.vla_manipulation.api.evaluation.controlled import design
 from src.vla_manipulation.domain.evaluation.controlled import (
     CONDITIONS,
     GROUPS,

@@ -127,7 +127,7 @@ def run_matrix(cases: list, protocol: dict, prefix: str, limit: int | None) -> d
         if not is_act and actor is None:
             actor, details = load_policy(model_config, "cuda")
         if case.group in {"language", "combined"} and retrieve is None:
-            from src.vla_manipulation.api.language import make_retriever
+            from src.vla_manipulation.api.policies.language import make_retriever
 
             retrieve = make_retriever()
         settings = dict(evaluation_config)

@@ -96,7 +96,7 @@ def ablate(
         plan: 只打印不依赖训练结果的预登记清单。
         curve: 执行四个 ACT 验证权重的开发控制测试。
     """
-    from src.vla_manipulation.api.study import run_matrix
+    from src.vla_manipulation.api.evaluation.study import run_matrix
 
     if curve and (not development or limit is not None):
         raise ValueError("检查点曲线仅支持完整开发评测")

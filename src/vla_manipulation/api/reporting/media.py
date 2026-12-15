@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from configs import paths, study_config
-from src.vla_manipulation.api.audit import read_study
+from src.vla_manipulation.api.evaluation.audit import read_study
 from src.vla_manipulation.domain.evaluation.pairs import pair_rows
 from src.vla_manipulation.domain.evaluation.study import benchmark
 from src.vla_manipulation.domain.reporting.media import (

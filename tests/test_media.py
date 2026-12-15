@@ -113,7 +113,7 @@ def test_wording_missing_or_successful():
 
 @pytest.mark.parametrize("failed", [True, False])
 def test_wording_diagnostics_isolated(tmp_path, monkeypatch, failed):
-    api = importlib.import_module("src.vla_manipulation.api.media")
+    api = importlib.import_module("src.vla_manipulation.api.reporting.media")
     block = rows()
     for row in block.values():
         row.update(steps=42, reason="timeout", video_sha256="sha")

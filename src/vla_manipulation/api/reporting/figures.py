@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from configs import paths, reproduction_config, training_config
-from src.vla_manipulation.api.audit import read_study
+from src.vla_manipulation.api.evaluation.audit import read_study
 from src.vla_manipulation.application.training.optimization import choose_checkpoint
 from src.vla_manipulation.domain.reporting.report import episodes, evaluation
 from src.vla_manipulation.domain.reporting.review import public_row

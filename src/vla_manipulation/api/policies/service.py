@@ -12,8 +12,8 @@ from configs import (
     schedule_config,
     training_config,
 )
-from src.vla_manipulation.api.bundle import verify_bundle
-from src.vla_manipulation.api.model import describe_model
+from src.vla_manipulation.api.policies.model import describe_model
+from src.vla_manipulation.api.training.bundle import verify_bundle
 from src.vla_manipulation.application.policy.control import adapt
 from src.vla_manipulation.application.policy.service import stream
 from src.vla_manipulation.infrastructure.policies.retrieval import (

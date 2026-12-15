@@ -39,7 +39,7 @@ def test_reject_incomplete():
 def test_track_once(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from src.vla_manipulation.api import tracking
+    from src.vla_manipulation.api.reporting import tracking
 
     calls = []
     monkeypatch.setattr(

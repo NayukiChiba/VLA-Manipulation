@@ -11,8 +11,8 @@ from configs import (
     schedule_config,
     training_config,
 )
-from src.vla_manipulation.api.controlled import checkpoint
-from src.vla_manipulation.api.model import describe_model
+from src.vla_manipulation.api.evaluation.controlled import checkpoint
+from src.vla_manipulation.api.policies.model import describe_model
 from src.vla_manipulation.infrastructure.policies.retrieval import training_texts
 from src.vla_manipulation.infrastructure.storage.study_store import (
     canonical,
