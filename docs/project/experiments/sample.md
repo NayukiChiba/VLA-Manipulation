@@ -5,7 +5,7 @@ import EpisodeComparison from '../../.vitepress/components/EpisodeComparison.vue
 # 单任务回放与复算示例
 
 ::: info 完整评测仍在进行
-本页只取 SmolVLA 基准中已归档的 **Spatial 任务 0**，用 30 条记录演示读视频和复算指标。四套件基准计划 1,200 回合，五组受控对照另有 900 回合。两批分别验收，整体验证完成后才能评价改进效果。
+本页只取 SmolVLA 基准中已归档的 **Spatial 任务 0**，用 30 条记录演示读视频和复算指标。四套件 1,200 个基准回合和 900 个受控回合已分别核验。改进效果见[配对实测](./protocol.md#measured)。
 :::
 
 在这一项任务的标准条件下，SmolVLA 成功 28 次，初态 2 和 11 超时。下面先看其中两条轨迹，再用这个任务的完整分母[复算样本统计](#recompute)。
