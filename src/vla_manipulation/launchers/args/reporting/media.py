@@ -1,14 +1,8 @@
-"""指标、图表和回放参数。"""
+"""统计图和回放参数。"""
 
 
 def register(subs) -> None:
-    """注册指标、图表和回放命令。"""
-    tracking = subs.add_parser("track", help="从已核查的记录生成 SwanLab 指标")
-    tracking.add_argument(
-        "kind", choices=["language", "training", "benchmark", "controlled"]
-    )
-    tracking.add_argument("source")
-    tracking.add_argument("--online", action="store_true", help="上传至独立项目")
+    """注册统计图和回放命令。"""
     render = subs.add_parser(
         "media", help="生成图片和带时间戳的回放，正式清单另存基座原句与改写对照"
     )

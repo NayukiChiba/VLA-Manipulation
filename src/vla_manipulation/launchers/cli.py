@@ -1,6 +1,7 @@
 """将命令行参数传给应用入口。"""
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -13,6 +14,11 @@ def main() -> None:
 
     args = cli.parse_args()
     try:
+        if args.command == "download" and not args.training:
+            from src.vla_manipulation.launchers.bootstrap import install_training
+
+            install_training()
+            return
         from src.vla_manipulation.api import (
             ablate,
             audit,
@@ -91,7 +97,7 @@ def main() -> None:
         else:
             result = run(args.command, args.device)
         print(json.dumps(result, ensure_ascii=False, indent=2))
-    except (ValueError, RuntimeError, OSError) as exc:
+    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
         cli.exit(1, f"{exc}\n")
 
 

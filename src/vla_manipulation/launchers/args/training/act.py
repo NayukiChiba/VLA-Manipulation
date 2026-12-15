@@ -1,13 +1,8 @@
-"""示范准备和 ACT 训练、恢复、验证与导出。"""
+"""ACT 训练与选模参数。"""
 
 
 def register(subs) -> None:
-    """每个阶段单独提供帮助和需要的运行编号。"""
-    data = subs.add_parser("data", help="准备与检查示范").add_subparsers(
-        dest="step", required=True
-    )
-    data.add_parser("prepare", help="下载并解码四任务示范")
-    data.add_parser("check", help="只读校验轨迹划分和数组")
+    """注册ACT 训练与选模命令。"""
     act = subs.add_parser("act", help="训练和验证无语言 ACT").add_subparsers(
         dest="step", required=True
     )

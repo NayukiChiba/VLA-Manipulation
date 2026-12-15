@@ -1,11 +1,8 @@
-"""策略诊断、导出和推理参数。"""
+"""模型检查与推理参数。"""
 
 
 def register(subs) -> None:
-    """注册策略诊断、导出和推理命令。"""
-    subs.add_parser("check-language", help="核验开发改写和冲突回退")
-    check = subs.add_parser("check-schedule", help="使用开发记录诊断动作调度")
-    check.add_argument("directory", help="开发清单目录")
+    """注册模型检查与推理命令。"""
     subs.add_parser("describe-model", help="从本地缓存核验基座权重和处理器")
     server = subs.add_parser("serve", help="从标准输入读取单客户端仿真请求")
     server.add_argument("directory")
